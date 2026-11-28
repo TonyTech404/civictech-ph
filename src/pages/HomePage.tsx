@@ -1112,14 +1112,7 @@ export function HomePage({
                 gap: 28,
               }}
             >
-              {opinionStories.map((story) => {
-                const initials = story.author[lang]
-                  .split(/\s+/)
-                  .filter(Boolean)
-                  .slice(0, 2)
-                  .map((w) => w[0]?.toUpperCase() ?? '')
-                  .join('');
-                return (
+              {opinionStories.map((story) => (
                   <a
                     key={story.slug}
                     href={`/article/${story.slug}`}
@@ -1156,35 +1149,20 @@ export function HomePage({
                         paddingTop: 10,
                         display: 'flex',
                         alignItems: 'center',
+                        justifyContent: 'space-between',
                         gap: 8,
+                        flexWrap: 'wrap',
                       }}
                     >
-                      <span
-                        aria-hidden="true"
-                        style={{
-                          width: 26,
-                          height: 26,
-                          borderRadius: '50%',
-                          background: '#F4F6FA',
-                          border: '1px solid #D9E2F2',
-                          color: ACCENT,
-                          fontSize: 10,
-                          fontWeight: 700,
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          flex: 'none',
-                        }}
-                      >
-                        {initials || 'CT'}
-                      </span>
                       <span style={{ fontSize: 13, fontWeight: 600, color: '#333' }}>
                         {story.author[lang]}
                       </span>
+                      <span style={{ fontSize: 12, color: '#666' }}>
+                        {story.readTime[lang]}
+                      </span>
                     </div>
                   </a>
-                );
-              })}
+              ))}
             </div>
           </div>
           <aside

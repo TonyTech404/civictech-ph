@@ -967,24 +967,16 @@ function WriteStudio({
                 {isEn ? 'Pin as Long Read' : 'I-pin bilang Long Read'}
               </span>
             </label>
-          </div>
 
-          {editingSlug && (
-            <div
-              style={{
-                padding: '12px 14px',
-                border: '1px solid #E5E5E5',
-                background: '#FAFAFA',
-              }}
-            >
+            {editingSlug && (
               <label
                 style={{
-                  display: 'flex',
-                  alignItems: 'flex-start',
-                  gap: 10,
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 8,
                   fontSize: 13,
                   fontWeight: 600,
-                  color: '#111',
+                  color: '#222',
                   cursor: 'pointer',
                 }}
               >
@@ -992,25 +984,16 @@ function WriteStudio({
                   type="checkbox"
                   checked={updateAuthor}
                   onChange={(e) => setUpdateAuthor(e.target.checked)}
-                  style={{ width: 16, height: 16, marginTop: 2, accentColor: ACCENT, cursor: 'pointer' }}
+                  style={{ width: 16, height: 16, accentColor: ACCENT, cursor: 'pointer' }}
                 />
                 <span>
                   {isEn
                     ? 'Update author attribution to my name'
                     : 'I-update ang may-akda sa pangalan ko'}
-                  <span style={{ display: 'block', marginTop: 3, fontWeight: 400, fontSize: 12, color: '#555' }}>
-                    {updateAuthor
-                      ? isEn
-                        ? `Byline will change from "${originalAuthorName || 'Original author'}" to "${currentAuthorName}".`
-                        : `Papalitan ang byline mula "${originalAuthorName || 'Orihinal na may-akda'}" tungo sa "${currentAuthorName}".`
-                      : isEn
-                        ? `Keeping original author: "${originalAuthorName || 'Original author'}".`
-                        : `Mananatili ang orihinal na may-akda: "${originalAuthorName || 'Orihinal na may-akda'}".`}
-                  </span>
                 </span>
               </label>
-            </div>
-          )}
+            )}
+          </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
             <button
