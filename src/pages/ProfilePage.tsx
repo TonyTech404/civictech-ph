@@ -911,6 +911,7 @@ function ClerkProfileContent({
           }}
         >
           <div
+            className="profile-nl-header"
             style={{
               display: 'flex',
               flexWrap: 'wrap',
@@ -919,7 +920,7 @@ function ClerkProfileContent({
               gap: 14,
             }}
           >
-            <div>
+            <div style={{ flex: '1 1 200px', minWidth: 0 }}>
               <h2
                 style={{
                   margin: '0 0 4px',
@@ -1105,6 +1106,7 @@ function ClerkProfileContent({
           }}
         >
           <div
+            className="profile-nl-header"
             style={{
               display: 'flex',
               flexWrap: 'wrap',
@@ -1113,7 +1115,7 @@ function ClerkProfileContent({
               gap: 14,
             }}
           >
-            <div style={{ flex: '1 1 240px', minWidth: 0 }}>
+            <div style={{ flex: '1 1 200px', minWidth: 0 }}>
               <h2
                 style={{
                   margin: '0 0 4px',
