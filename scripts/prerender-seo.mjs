@@ -73,8 +73,6 @@ const ROUTES = [
     ['barangay-procurement', 'Inside a barangay that put its procurement records online'],
     ['one-login-gov', 'The case for one login across every government service'],
     ['last-mile-connectivity', 'Last mile, last in line: who gets left out when services go online'],
-    ['open-data-habit', 'Open data is not a website. It is a habit.'],
-    ['volunteers-built-it', 'Volunteers built it. Now government has to maintain it.'],
     ['ai-and-hearings', 'Let AI read the bills — but keep humans in the hearing room.'],
   ].map(([slug, title]) => ({
     path: `/article/${slug}`,

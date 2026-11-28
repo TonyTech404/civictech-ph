@@ -262,7 +262,7 @@ export function ArticlePage({
     );
   }
 
-  const isLead = article.slug === 'volunteers-national-budget';
+  const isLead = false;
   const d1Slugs = new Set(d1List.map((a) => a.slug));
   const allPool: CachedArticleItem[] = [
     ...d1List,

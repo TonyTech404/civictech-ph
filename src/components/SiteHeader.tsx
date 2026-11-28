@@ -220,7 +220,7 @@ export function SiteHeader({
   };
 
   const handleOpenArticle = (slug: string) => {
-    const path = slug === 'volunteers-national-budget' ? '/article' : `/article/${slug}`;
+    const path = `/article/${slug}`;
     window.history.pushState(null, '', path);
     window.dispatchEvent(new PopStateEvent('popstate'));
     window.scrollTo({ top: 0 });

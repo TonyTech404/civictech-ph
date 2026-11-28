@@ -214,7 +214,7 @@ export function AuthorPage({
                 }}
               >
                 <a
-                  href={story.slug === 'volunteers-national-budget' ? '/article' : `/article/${story.slug}`}
+                  href={`/article/${story.slug}`}
                   onClick={handleArticleClick(story.slug)}
                   className="story-card author-story-link"
                   style={{

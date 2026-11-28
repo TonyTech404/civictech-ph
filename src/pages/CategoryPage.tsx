@@ -265,7 +265,7 @@ export function CategoryPage({
                   }}
                 >
                   <a
-                    href={story.slug === 'volunteers-national-budget' ? '/article' : `/article/${story.slug}`}
+                    href={`/article/${story.slug}`}
                     onClick={handleArticleClick(story.slug)}
                     className="story-card category-story-link"
                     style={{

@@ -63,7 +63,6 @@ function getRouteFromPath(): RouteState {
   ) {
     return { kind: 'info', slug: path.slice(1) as InfoPageSlug };
   }
-  if (path === '/article') return { kind: 'article', slug: 'volunteers-national-budget' };
   if (path.startsWith('/article/')) {
     return { kind: 'article', slug: path.slice('/article/'.length) };
   }
@@ -220,10 +219,7 @@ export function App() {
       applyDocumentSeo(
         art
           ? {
-              path:
-                art.slug === 'volunteers-national-budget'
-                  ? '/article'
-                  : `/article/${art.slug}`,
+              path: `/article/${art.slug}`,
               title: {
                 en: `${art.title.en} — Civic Tech`,
                 fil: `${art.title.fil} — Civic Tech`,
@@ -335,10 +331,7 @@ export function App() {
       targetPath = next.slug === 'all' ? '/category' : `/category/${next.slug}`;
     }
     else if (next.kind === 'article') {
-      targetPath =
-        next.slug === 'volunteers-national-budget'
-          ? '/article'
-          : `/article/${next.slug}`;
+      targetPath = `/article/${next.slug}`;
     }
 
     const fullUrl = hash ? `${targetPath}${hash}` : targetPath;

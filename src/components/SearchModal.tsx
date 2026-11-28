@@ -217,7 +217,7 @@ export function SearchModal({
                 {matchingArticles.map((art) => (
                   <a
                     key={art.slug}
-                    href={art.slug === 'volunteers-national-budget' ? '/article' : `/article/${art.slug}`}
+                    href={`/article/${art.slug}`}
                     onClick={handleArticle(art.slug)}
                     style={{
                       padding: '10px 0',

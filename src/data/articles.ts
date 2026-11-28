@@ -136,48 +136,6 @@ export interface ArticleItem {
 
 export const ARTICLES: ArticleItem[] = [
   {
-    slug: 'volunteers-national-budget',
-    category: 'open-data',
-    kicker: { en: 'Open Data · Feature', fil: 'Bukas na Datos · Tampok' },
-    title: {
-      en: 'The volunteers rebuilding how Filipinos read the national budget',
-      fil: 'Ang mga boluntaryong nagbabago kung paano binabasa ng Pilipino ang pambansang badyet',
-    },
-    deck: {
-      en: 'A loose network of engineers, researchers and students is turning thousands of pages of appropriations into something anyone can search, compare and question.',
-      fil: 'Isang maluwag na grupo ng mga inhinyero, mananaliksik at estudyante ang nagpapalit sa libu-libong pahina ng badyet upang madaling mahanap, maikumpara at mausisa ng sinuman.',
-    },
-    author: { en: 'Civic Tech PH', fil: 'Civic Tech PH' },
-    date: { en: '25 November 2026', fil: '25 Nobyembre 2026' },
-    readTime: { en: '8 min read', fil: '8 minutong pagbabasa' },
-    photoLabel: {
-      en: 'Hero photo · Volunteers at a laptop-strewn table during a civic hackathon in Manila',
-      fil: 'Pangunahing larawan · Mga boluntaryo sa mesa na puno ng laptop sa isang civic hackathon sa Maynila',
-    },
-    quote: {
-      text: {
-        en: '“If people can’t find the line item, they can’t ask the question.”',
-        fil: '“Kung hindi mahanap ng tao ang line item, hindi sila makapagtatanong.”',
-      },
-      source: {
-        en: '— [Name], volunteer data lead',
-        fil: '— [Pangalan], boluntaryong tagapanguna sa datos',
-      },
-    },
-    body: {
-      en: [
-        'Every year, the General Appropriations Act arrives as a wall of PDFs. For most citizens — and many journalists — the question of where public money goes ends there, at a document too large to read and too fragmented to search.',
-        'That is the problem a group of volunteers set out to fix. Working evenings and weekends, they extract tables from scanned pages, reconcile agency names that change from year to year, and publish the result as open data that anyone can download.',
-        '[Article body continues. Replace with the reported story — interviews, context on the budget cycle, and what the data now makes possible for reporters and local officials.]',
-      ],
-      fil: [
-        'Bawat taon, dumarating ang General Appropriations Act bilang makakapal na PDF. Para sa karamihan ng mamamayan — at maraming mamamahayag — dito nagtatapos ang paghahanap kung saan napupunta ang pondo ng bayan.',
-        'Iyan ang problemang sinubukang ayusin ng isang grupo ng mga boluntaryo. Nagtatrabaho tuwing gabi at weekend, kinukuha nila ang mga talahanayan mula sa mga na-scan na pahina, inaayos ang nagbabagong pangalan ng mga ahensya, at inilalathala ito bilang bukas na datos.',
-        '[Magpapatuloy ang katawan ng artikulo. Palitan ng aktuwal na ulat — mga panayam, konteksto sa siklo ng badyet, at kung ano ang nagagawa ngayon ng datos para sa mga reporter at lokal na opisyal.]',
-      ],
-    },
-  },
-  {
     slug: 'transparent-canvassing',
     category: 'elections',
     kicker: { en: 'Elections', fil: 'Halalan' },
@@ -448,60 +406,6 @@ export const ARTICLES: ArticleItem[] = [
     },
   },
   {
-    slug: 'open-data-habit',
-    category: 'opinion',
-    kicker: { en: 'Opinion', fil: 'Opinyon' },
-    title: {
-      en: 'Open data is not a website. It is a habit.',
-      fil: 'Ang bukas na datos ay hindi website. Isa itong ugali.',
-    },
-    deck: {
-      en: 'Why publishing a portal once is not enough without regular updates and community feedback.',
-      fil: 'Bakit hindi sapat ang paglulunsad ng portal nang isang beses kung walang regular na update.',
-    },
-    author: { en: 'Liza Reyes', fil: 'Liza Reyes' },
-    date: { en: '24 November 2026', fil: '24 Nobyembre 2026' },
-    readTime: { en: '4 min read', fil: '4 minutong pagbabasa' },
-    photoLabel: { en: 'Opinion', fil: 'Opinyon' },
-    body: {
-      en: [
-        'Open data succeeds when agencies treat machine-readable publishing as part of daily operations rather than a one-off compliance checkbox.',
-        '[Placeholder opinion essay.]',
-      ],
-      fil: [
-        'Nagtatagumpay ang bukas na datos kapag itinuturing ng mga ahensya ang regular na paglalathala nito bilang bahagi ng pang-araw-araw na trabaho.',
-        '[Pansamantalang sanaysay ng opinyon.]',
-      ],
-    },
-  },
-  {
-    slug: 'volunteers-built-it',
-    category: 'opinion',
-    kicker: { en: 'Opinion', fil: 'Opinyon' },
-    title: {
-      en: 'Volunteers built it. Now government has to maintain it.',
-      fil: 'Mga boluntaryo ang nagtayo. Ngayon gobyerno ang dapat magpanatili.',
-    },
-    deck: {
-      en: 'Civic hackathons spark prototypes, but public institutions must own long-term stewardship.',
-      fil: 'Nagsisimula ang mga prototype sa hackathon, ngunit kailangan ng pangmatagalang pagmamay-ari ng institusyon.',
-    },
-    author: { en: 'Liza Reyes', fil: 'Liza Reyes' },
-    date: { en: '20 November 2026', fil: '20 Nobyembre 2026' },
-    readTime: { en: '4 min read', fil: '4 minutong pagbabasa' },
-    photoLabel: { en: 'Opinion', fil: 'Opinyon' },
-    body: {
-      en: [
-        'Civic technologists can prove what is possible in a weekend; sustaining public digital infrastructure requires dedicated budgets and civil service teams.',
-        '[Placeholder opinion essay.]',
-      ],
-      fil: [
-        'Kayang patunayan ng mga civic technologist kung ano ang posible sa isang weekend; ang pagpapanatili nito ay nangangailangan ng nakalaang pondo at koponan.',
-        '[Pansamantalang sanaysay ng opinyon.]',
-      ],
-    },
-  },
-  {
     slug: 'ai-and-hearings',
     category: 'opinion',
     kicker: { en: 'Opinion', fil: 'Opinyon' },
@@ -531,7 +435,6 @@ export const ARTICLES: ArticleItem[] = [
 ];
 
 export const ARTICLE_PHOTOS: Record<string, string> = {
-  'volunteers-national-budget': '/images/congress-session.jpg',
   'transparent-canvassing': '/images/election-observers.jpg',
   'foi-explained': '/images/manila-city-hall.jpg',
   'gov-ph-mobile': '/images/digital-services.jpg',
@@ -541,7 +444,6 @@ export const ARTICLE_PHOTOS: Record<string, string> = {
   'barangay-procurement': '/images/manila-city-hall.jpg',
   'one-login-gov': '/images/digital-services.jpg',
   'last-mile-connectivity': '/images/manila-transit.jpg',
-  'open-data-habit': '/images/election-observers.jpg',
 };
 
 export function getArticlePhoto(slug: string): string {
