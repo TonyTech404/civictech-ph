@@ -13,7 +13,7 @@ interface MobileMenuProps {
   lang: Lang;
   onLangChange: (lang: Lang) => void;
   onOpenCategory: (slug: CategorySlug) => void;
-  onSubscribe: () => void;
+  onSubscribe?: () => void;
   onOpenSearch?: () => void;
   onOpenCivicTools?: () => void;
   onBackHome?: () => void;
@@ -43,7 +43,6 @@ export function MobileMenu({
   lang,
   onLangChange,
   onOpenCategory,
-  onSubscribe,
   onOpenSearch,
   onOpenCivicTools,
   onBackHome,
@@ -76,12 +75,6 @@ export function MobileMenu({
     e.preventDefault();
     onLangChange(next);
     setLangOpen(false);
-  };
-
-  const handleSubscribe = (e: MouseEvent<HTMLAnchorElement>) => {
-    e.preventDefault();
-    setOpen(false);
-    onSubscribe();
   };
 
   const handleNavigatePath = (path: string) => (e: MouseEvent<HTMLAnchorElement>) => {
@@ -368,8 +361,8 @@ export function MobileMenu({
               </div>
 
               <a
-                href="/#newsletter"
-                onClick={handleSubscribe}
+                href="/newsletter"
+                onClick={handleNavigatePath('/newsletter')}
                 style={{
                   display: 'flex',
                   alignItems: 'center',
@@ -470,19 +463,6 @@ export function MobileMenu({
                     {lang === 'en' ? 'Civic Tools & CSO' : 'Mga Civic Tool at CSO'}
                   </a>
                 )}
-                <a
-                  href="/newsletter"
-                  onClick={handleNavigatePath('/newsletter')}
-                  style={{
-                    padding: '11px 0',
-                    borderBottom: '1px solid #F0F0F0',
-                    fontSize: 15,
-                    fontWeight: 500,
-                    color: '#111',
-                  }}
-                >
-                  Newsletter
-                </a>
                 <a
                   href="/contact"
                   onClick={handleNavigatePath('/contact')}
