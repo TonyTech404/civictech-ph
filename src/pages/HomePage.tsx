@@ -502,12 +502,12 @@ export function HomePage({
             }}
           >
             {latestStories.map((story) => (
-              <article key={story.slug}>
+              <article key={story.slug} style={{ display: 'flex' }}>
                 <a
                   href={`/article/${story.slug}`}
                   onClick={handleOpenArticle(story.slug)}
                   className="story-card"
-                  style={{ display: 'block' }}
+                  style={{ display: 'flex', flexDirection: 'column', width: '100%' }}
                 >
                   <div className="ph ph--photo" style={{ aspectRatio: '3 / 2' }}>
                     <img
@@ -543,7 +543,7 @@ export function HomePage({
                   <p style={{ margin: '10px 0 0', fontSize: 15, lineHeight: 1.5, color: '#444' }}>
                     {story.deck[lang]}
                   </p>
-                  <p style={{ margin: '10px 0 0', fontSize: 12, color: '#666' }}>
+                  <p style={{ margin: 'auto 0 0', paddingTop: 12, fontSize: 12, color: '#666' }}>
                     <span style={{ fontWeight: 600, color: '#222' }}>{story.author[lang]}</span>
                     {' · '}
                     {story.date[lang]}
@@ -603,12 +603,12 @@ export function HomePage({
               }}
             >
               {videoStories.map((story) => (
-                <article key={story.slug}>
+                <article key={story.slug} style={{ display: 'flex' }}>
                   <a
                     href={`/article/${story.slug}`}
                     onClick={handleOpenArticle(story.slug)}
                     className="story-card"
-                    style={{ display: 'block' }}
+                    style={{ display: 'flex', flexDirection: 'column', width: '100%' }}
                   >
                     <div
                       className="ph ph--photo"
@@ -664,7 +664,7 @@ export function HomePage({
                     <p style={{ margin: '10px 0 0', fontSize: 15, lineHeight: 1.5, color: '#444' }}>
                       {story.deck[lang]}
                     </p>
-                    <p style={{ margin: '10px 0 0', fontSize: 12, color: '#666' }}>
+                    <p style={{ margin: 'auto 0 0', paddingTop: 12, fontSize: 12, color: '#666' }}>
                       <span style={{ fontWeight: 600, color: '#222' }}>{story.author[lang]}</span>
                       {' · '}
                       {story.date[lang]}
@@ -727,12 +727,12 @@ export function HomePage({
               {eventStories.map((story) => {
                 const meta = [story.eventDate, story.eventLocation].filter(Boolean).join(' · ');
                 return (
-                  <article key={story.slug}>
+                  <article key={story.slug} style={{ display: 'flex' }}>
                     <a
                       href={`/article/${story.slug}`}
                       onClick={handleOpenArticle(story.slug)}
                       className="story-card"
-                      style={{ display: 'block' }}
+                      style={{ display: 'flex', flexDirection: 'column', width: '100%' }}
                     >
                       <div className="ph ph--photo" style={{ aspectRatio: '3 / 2' }}>
                         <img
@@ -768,7 +768,7 @@ export function HomePage({
                       <p style={{ margin: '10px 0 0', fontSize: 15, lineHeight: 1.5, color: '#444' }}>
                         {story.deck[lang]}
                       </p>
-                      <p style={{ margin: '10px 0 0', fontSize: 12, color: '#666' }}>
+                      <p style={{ margin: 'auto 0 0', paddingTop: 12, fontSize: 12, color: '#666' }}>
                         <span style={{ fontWeight: 600, color: '#222' }}>{story.author[lang]}</span>
                         {' · '}
                         {story.date[lang]}
