@@ -12,6 +12,7 @@ import { parseVideoEmbed, resolveArticleImage } from '../data/videoEmbed';
 import {
   mapD1RowToArticle,
   readCachedD1Articles,
+  writeCachedD1Articles,
   type CachedArticleItem,
   type D1ApiArticle,
 } from '../data/articlesCache';
@@ -48,9 +49,28 @@ export function ArticlePage({
   const [d1Article, setD1Article] = useState<CachedArticleItem | null>(
     () => readCachedD1Articles()?.find((a) => a.slug === articleSlug) ?? null
   );
+  const [d1List, setD1List] = useState<CachedArticleItem[]>(() => readCachedD1Articles() ?? []);
   const [loading, setLoading] = useState<boolean>(() => !staticArticle && !d1Article);
   const [readProgress, setReadProgress] = useState(0);
   const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    let ignore = false;
+    fetch('/api/articles')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: { ok?: boolean; articles?: D1ApiArticle[] } | null) => {
+        if (ignore || !Array.isArray(data?.articles)) return;
+        const mapped = data.articles.map(mapD1RowToArticle);
+        setD1List(mapped);
+        writeCachedD1Articles(mapped);
+      })
+      .catch(() => {
+        // ignore in local Vite dev
+      });
+    return () => {
+      ignore = true;
+    };
+  }, []);
 
   useEffect(() => {
     let ignore = false;
@@ -193,7 +213,12 @@ export function ArticlePage({
   }
 
   const isLead = article.slug === 'volunteers-national-budget';
-  const otherArticles = ARTICLES.filter((a) => a.slug !== article.slug);
+  const d1Slugs = new Set(d1List.map((a) => a.slug));
+  const allPool: CachedArticleItem[] = [
+    ...d1List,
+    ...ARTICLES.filter((a) => !d1Slugs.has(a.slug)),
+  ];
+  const otherArticles = allPool.filter((a) => a.slug !== article.slug);
   const sameCategory = otherArticles.filter((a) => a.category === article.category);
   const diffCategory = otherArticles.filter((a) => a.category !== article.category);
   const relatedStories = [...sameCategory, ...diffCategory].slice(0, 3);
