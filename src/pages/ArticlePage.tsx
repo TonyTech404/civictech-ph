@@ -198,9 +198,7 @@ export function ArticlePage({
             </div>
           )}
         </main>
-        <div style={{ maxWidth: 1380, margin: '0 auto', padding: '0 24px' }}>
-          <NewsletterBand lang={lang} />
-        </div>
+        <NewsletterBand lang={lang} fullBleed />
         <Footer
           lang={lang}
           onBackHome={onBackHome}
@@ -875,9 +873,7 @@ export function ArticlePage({
         </div>
       </section>
 
-      <div style={{ maxWidth: 1380, margin: '0 auto', padding: '0 24px' }}>
-        <NewsletterBand lang={lang} />
-      </div>
+      <NewsletterBand lang={lang} fullBleed />
 
       <Footer
         lang={lang}

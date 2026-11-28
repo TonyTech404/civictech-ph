@@ -7,9 +7,14 @@ const HAS_CLERK = Boolean(import.meta.env.VITE_CLERK_PUBLISHABLE_KEY);
 
 interface NewsletterBandProps {
   lang: Lang;
+  fullBleed?: boolean;
 }
 
-function NewsletterBandInner({ lang, firstName }: NewsletterBandProps & { firstName?: string }) {
+function NewsletterBandInner({
+  lang,
+  firstName,
+  fullBleed = false,
+}: NewsletterBandProps & { firstName?: string }) {
   const t = TRANSLATIONS[lang];
   const [nlEmail, setNlEmail] = useState('');
   const [nlSubmitting, setNlSubmitting] = useState(false);
@@ -43,10 +48,10 @@ function NewsletterBandInner({ lang, firstName }: NewsletterBandProps & { firstN
       id="newsletter"
       aria-labelledby="nl"
       style={{
-        margin: '40px 0',
+        margin: fullBleed ? '40px 0 0' : '40px 0',
         padding: '52px 24px',
         background: '#F4F6FA',
-        border: '1px solid #E5E5E5',
+        border: fullBleed ? 'none' : '1px solid #E5E5E5',
         borderTop: `3px solid ${ACCENT}`,
         textAlign: 'center',
       }}
@@ -186,14 +191,20 @@ function NewsletterBandInner({ lang, firstName }: NewsletterBandProps & { firstN
   );
 }
 
-function NewsletterBandWithClerk({ lang }: NewsletterBandProps) {
+function NewsletterBandWithClerk({ lang, fullBleed }: NewsletterBandProps) {
   const { user } = useUser();
-  return <NewsletterBandInner lang={lang} firstName={user?.firstName || undefined} />;
+  return (
+    <NewsletterBandInner
+      lang={lang}
+      firstName={user?.firstName || undefined}
+      fullBleed={fullBleed}
+    />
+  );
 }
 
-export function NewsletterBand({ lang }: NewsletterBandProps) {
+export function NewsletterBand({ lang, fullBleed }: NewsletterBandProps) {
   if (HAS_CLERK) {
-    return <NewsletterBandWithClerk lang={lang} />;
+    return <NewsletterBandWithClerk lang={lang} fullBleed={fullBleed} />;
   }
-  return <NewsletterBandInner lang={lang} />;
+  return <NewsletterBandInner lang={lang} fullBleed={fullBleed} />;
 }

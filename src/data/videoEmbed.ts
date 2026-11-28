@@ -36,7 +36,7 @@ export function parseVideoEmbed(rawUrl?: string): VideoEmbedInfo | null {
       return {
         provider: 'youtube',
         embedUrl: `https://www.youtube-nocookie.com/embed/${id}`,
-        thumbnailUrl: `https://img.youtube.com/vi/${id}/hqdefault.jpg`,
+        thumbnailUrl: `https://img.youtube.com/vi/${id}/mqdefault.jpg`,
       };
     }
   }
@@ -53,7 +53,7 @@ export function parseVideoEmbed(rawUrl?: string): VideoEmbedInfo | null {
       return {
         provider: 'youtube',
         embedUrl: `https://www.youtube-nocookie.com/embed/${id}`,
-        thumbnailUrl: `https://img.youtube.com/vi/${id}/hqdefault.jpg`,
+        thumbnailUrl: `https://img.youtube.com/vi/${id}/mqdefault.jpg`,
       };
     }
   }
