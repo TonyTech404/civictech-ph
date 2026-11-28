@@ -13,18 +13,18 @@ export type CategorySlug =
   | 'events';
 
 export const ARTICLE_SUBCATEGORIES: CategorySlug[] = [
+  'open-data',
+  'budget',
+  'elections',
   'policy',
   'digital-services',
+  'tools',
   'community',
 ];
 
 export const TOP_NAV_CATEGORIES: CategorySlug[] = [
-  'open-data',
-  'budget',
-  'elections',
   'videos',
   'events',
-  'tools',
   'opinion',
 ];
 

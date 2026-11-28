@@ -20,6 +20,7 @@ import { ContactPage } from './pages/ContactPage';
 import { DirectoryPage } from './pages/DirectoryPage';
 import { HomePage } from './pages/HomePage';
 import { InfoPage } from './pages/InfoPage';
+import { NewsletterPage } from './pages/NewsletterPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { SubmitPage } from './pages/SubmitPage';
 import { WritePage } from './pages/WritePage';
@@ -36,6 +37,7 @@ type RouteState =
   | { kind: 'article'; slug: string }
   | { kind: 'author'; slug: string }
   | { kind: 'contact' }
+  | { kind: 'newsletter' }
   | { kind: 'info'; slug: InfoPageSlug }
   | { kind: 'not-found' };
 
@@ -46,6 +48,7 @@ function getRouteFromPath(): RouteState {
   if (path === '/profile') return { kind: 'profile' };
   if (path === '/write') return { kind: 'write' };
   if (path === '/contact') return { kind: 'contact' };
+  if (path === '/newsletter') return { kind: 'newsletter' };
   if (path === '/login') return { kind: 'auth', mode: 'login' };
   if (path === '/signup') return { kind: 'auth', mode: 'signup' };
   if (path === '/civictools/submit') return { kind: 'submit' };
@@ -90,6 +93,24 @@ export function App() {
 
   useEffect(() => {
     if (route.kind === 'sso-callback') return;
+    if (route.kind === 'newsletter') {
+      applyDocumentSeo(
+        {
+          path: '/newsletter',
+          title: {
+            en: 'Newsletter & About — Civic Tech by BetterGov.ph',
+            fil: 'Newsletter at Tungkol — Civic Tech ng BetterGov.ph',
+          },
+          description: {
+            en: 'Subscribe to The Civic Tech Weekly and learn about the mission and vision of Civic Tech PH by BetterGov.ph.',
+            fil: 'Mag-subscribe sa The Civic Tech Weekly at alamin ang misyon at bisyon ng Civic Tech PH ng BetterGov.ph.',
+          },
+          type: 'website',
+        },
+        lang
+      );
+      return;
+    }
     if (route.kind === 'not-found') {
       applyDocumentSeo(
         {
@@ -495,6 +516,20 @@ export function App() {
         lang={lang}
         onLangChange={handleLangChange}
         onBackHome={() => navigate({ kind: 'home' })}
+        onOpenSubmit={(hash) => navigate({ kind: 'submit' }, hash)}
+        onOpenCategory={(slug) => navigate({ kind: 'category', slug })}
+        onOpenInfo={(slug) => navigate({ kind: 'info', slug })}
+      />
+    );
+  }
+
+  if (route.kind === 'newsletter') {
+    return (
+      <NewsletterPage
+        lang={lang}
+        onLangChange={handleLangChange}
+        onBackHome={() => navigate({ kind: 'home' })}
+        onOpenCivicTools={() => navigate({ kind: 'civictools' })}
         onOpenSubmit={(hash) => navigate({ kind: 'submit' }, hash)}
         onOpenCategory={(slug) => navigate({ kind: 'category', slug })}
         onOpenInfo={(slug) => navigate({ kind: 'info', slug })}

@@ -1,9 +1,8 @@
 import { Show, UserButton, useUser } from '@clerk/react';
-import { useEffect, useRef, useState, type MouseEvent } from 'react';
+import { useState, type MouseEvent } from 'react';
 import {
   ARTICLE_SUBCATEGORIES,
   getCategoryBySlug,
-  TOP_NAV_CATEGORIES,
   type CategorySlug,
 } from '../data/articles';
 import { TRANSLATIONS, type Lang } from '../data/i18n';
@@ -207,35 +206,11 @@ export function SiteHeader({
   activeCategory,
 }: SiteHeaderProps) {
   const [searchOpen, setSearchOpen] = useState(false);
-  const [articlesOpen, setArticlesOpen] = useState(false);
-  const articlesMenuRef = useRef<HTMLDivElement>(null);
-  const hoverOpenAtRef = useRef(0);
   const t = TRANSLATIONS[lang];
 
   const isArticleSubActive = Boolean(
     activeCategory && ARTICLE_SUBCATEGORIES.includes(activeCategory)
   );
-
-  useEffect(() => {
-    if (!articlesOpen) return;
-    const onPointerDown = (e: globalThis.MouseEvent) => {
-      if (
-        articlesMenuRef.current &&
-        !articlesMenuRef.current.contains(e.target as Node)
-      ) {
-        setArticlesOpen(false);
-      }
-    };
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setArticlesOpen(false);
-    };
-    document.addEventListener('mousedown', onPointerDown);
-    window.addEventListener('keydown', onKeyDown);
-    return () => {
-      document.removeEventListener('mousedown', onPointerDown);
-      window.removeEventListener('keydown', onKeyDown);
-    };
-  }, [articlesOpen]);
 
   const handleOpenAuthPage = () => {
     window.history.pushState(null, '', '/login');
@@ -257,13 +232,11 @@ export function SiteHeader({
 
   const handleCategory = (slug: CategorySlug) => (e: MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault();
-    setArticlesOpen(false);
     onOpenCategory(slug);
   };
 
   const handleAllArticles = (e: MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault();
-    setArticlesOpen(false);
     window.history.pushState(null, '', '/category');
     window.dispatchEvent(new PopStateEvent('popstate'));
     window.scrollTo({ top: 0 });
@@ -336,78 +309,43 @@ export function SiteHeader({
           </span>
         </div>
 
-        {/* Desktop Categories: Articles ▾ Budget Videos Events Tools Opinion */}
+        {/* Desktop Navigation */}
         <nav aria-label="Sections" className="site-nav">
-          <div
-            ref={articlesMenuRef}
-            className="site-nav-dropdown"
-            onMouseEnter={() => {
-              if (!articlesOpen) {
-                hoverOpenAtRef.current = Date.now();
-                setArticlesOpen(true);
-              }
+          <a
+            href="/"
+            onClick={handleBackHome}
+            aria-current={window.location.pathname === '/' ? 'page' : undefined}
+            style={{
+              color: window.location.pathname === '/' ? ACCENT : undefined,
+              fontWeight: window.location.pathname === '/' ? 600 : undefined,
+              borderBottom:
+                window.location.pathname === '/' ? `2px solid ${ACCENT}` : '2px solid transparent',
             }}
-            onMouseLeave={() => setArticlesOpen(false)}
           >
-            <button
-              type="button"
-              className="site-nav-dropdown-btn"
-              aria-expanded={articlesOpen}
-              aria-haspopup="menu"
-              onClick={() => {
-                if (articlesOpen && Date.now() - hoverOpenAtRef.current < 350) return;
-                setArticlesOpen((prev) => !prev);
-              }}
-              style={{
-                color: isArticleSubActive ? ACCENT : undefined,
-                fontWeight: isArticleSubActive ? 600 : undefined,
-                borderBottom: isArticleSubActive
+            {lang === 'en' ? 'Home' : 'Tahanan'}
+          </a>
+
+          <a
+            href="/category"
+            onClick={handleAllArticles}
+            aria-current={
+              window.location.pathname === '/category' || isArticleSubActive ? 'page' : undefined
+            }
+            style={{
+              color:
+                window.location.pathname === '/category' || isArticleSubActive ? ACCENT : undefined,
+              fontWeight:
+                window.location.pathname === '/category' || isArticleSubActive ? 600 : undefined,
+              borderBottom:
+                window.location.pathname === '/category' || isArticleSubActive
                   ? `2px solid ${ACCENT}`
                   : '2px solid transparent',
-              }}
-            >
-              <span>{lang === 'en' ? 'Articles' : 'Mga Artikulo'}</span>
-              <span aria-hidden="true" style={{ fontSize: 10, color: '#666' }}>
-                ▾
-              </span>
-            </button>
+            }}
+          >
+            {lang === 'en' ? 'Articles' : 'Mga Artikulo'}
+          </a>
 
-            {articlesOpen && (
-              <div className="site-nav-dropdown-menu" role="menu">
-                {ARTICLE_SUBCATEGORIES.map((slug) => {
-                  const cat = getCategoryBySlug(slug);
-                  if (!cat) return null;
-                  const isActive = activeCategory === cat.slug;
-                  return (
-                    <a
-                      key={cat.slug}
-                      href={`/category/${cat.slug}`}
-                      role="menuitem"
-                      onClick={handleCategory(cat.slug)}
-                      aria-current={isActive ? 'page' : undefined}
-                      style={{
-                        color: isActive ? ACCENT : undefined,
-                        fontWeight: isActive ? 600 : undefined,
-                        background: isActive ? '#F4F6FA' : undefined,
-                      }}
-                    >
-                      {cat.label[lang]}
-                    </a>
-                  );
-                })}
-                <a
-                  href="/category"
-                  role="menuitem"
-                  onClick={handleAllArticles}
-                  className="site-nav-dropdown-all"
-                >
-                  {lang === 'en' ? 'All Articles →' : 'Lahat ng Artikulo →'}
-                </a>
-              </div>
-            )}
-          </div>
-
-          {TOP_NAV_CATEGORIES.map((slug) => {
+          {(['videos', 'events', 'opinion'] as CategorySlug[]).map((slug) => {
             const cat = getCategoryBySlug(slug);
             if (!cat) return null;
             const isActive = activeCategory === cat.slug;
@@ -427,6 +365,67 @@ export function SiteHeader({
               </a>
             );
           })}
+
+          <a
+            href="/civictools"
+            onClick={(e) => {
+              e.preventDefault();
+              onOpenCivicTools();
+            }}
+            aria-current={window.location.pathname === '/civictools' ? 'page' : undefined}
+            style={{
+              color: window.location.pathname === '/civictools' ? ACCENT : undefined,
+              fontWeight: window.location.pathname === '/civictools' ? 600 : undefined,
+              borderBottom:
+                window.location.pathname === '/civictools'
+                  ? `2px solid ${ACCENT}`
+                  : '2px solid transparent',
+            }}
+          >
+            {lang === 'en' ? 'Civic Tools & CSO' : 'Mga Civic Tool at CSO'}
+          </a>
+
+          <a
+            href="/newsletter"
+            onClick={(e) => {
+              e.preventDefault();
+              window.history.pushState(null, '', '/newsletter');
+              window.dispatchEvent(new PopStateEvent('popstate'));
+              window.scrollTo({ top: 0 });
+            }}
+            aria-current={window.location.pathname === '/newsletter' ? 'page' : undefined}
+            style={{
+              color: window.location.pathname === '/newsletter' ? ACCENT : undefined,
+              fontWeight: window.location.pathname === '/newsletter' ? 600 : undefined,
+              borderBottom:
+                window.location.pathname === '/newsletter'
+                  ? `2px solid ${ACCENT}`
+                  : '2px solid transparent',
+            }}
+          >
+            Newsletter
+          </a>
+
+          <a
+            href="/contact"
+            onClick={(e) => {
+              e.preventDefault();
+              window.history.pushState(null, '', '/contact');
+              window.dispatchEvent(new PopStateEvent('popstate'));
+              window.scrollTo({ top: 0 });
+            }}
+            aria-current={window.location.pathname === '/contact' ? 'page' : undefined}
+            style={{
+              color: window.location.pathname === '/contact' ? ACCENT : undefined,
+              fontWeight: window.location.pathname === '/contact' ? 600 : undefined,
+              borderBottom:
+                window.location.pathname === '/contact'
+                  ? `2px solid ${ACCENT}`
+                  : '2px solid transparent',
+            }}
+          >
+            {lang === 'en' ? 'Contact' : 'Makipag-ugnayan'}
+          </a>
         </nav>
 
         {/* Desktop Right Actions (GovInsider layout: Search, Language, Login / Sign Up) */}

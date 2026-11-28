@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type MouseEvent } from 'react';
 import { Footer } from '../components/Footer';
 import { SiteHeader } from '../components/SiteHeader';
 import {
+  ARTICLE_SUBCATEGORIES,
   ARTICLES,
   CATEGORIES,
   getCategoryBySlug,
@@ -130,7 +131,15 @@ export function CategoryPage({
           boxSizing: 'border-box',
         }}
       >
-        <div className="category-header category-desk-band">
+        <div
+          className="category-header category-desk-band"
+          style={{
+            textAlign: 'center',
+            marginBottom: 32,
+            paddingBottom:
+              isAll || ARTICLE_SUBCATEGORIES.includes(categorySlug as CategorySlug) ? 0 : undefined,
+          }}
+        >
           <p
             style={{
               margin: '0 0 8px',
@@ -154,11 +163,11 @@ export function CategoryPage({
               letterSpacing: '-0.02em',
             }}
           >
-            {isAll ? (lang === 'en' ? 'All Articles' : 'Lahat ng Artikulo') : category!.label[lang]}
+            {isAll ? (lang === 'en' ? 'Articles' : 'Mga Artikulo') : category!.label[lang]}
           </h1>
           <p
             className="category-desc"
-            style={{ margin: '12px 0 0', maxWidth: 680, fontSize: 16, lineHeight: 1.5, color: '#444' }}
+            style={{ margin: '10px auto 0', maxWidth: 960, fontSize: 16, lineHeight: 1.5, color: '#555' }}
           >
             {isAll
               ? lang === 'en'
@@ -166,6 +175,73 @@ export function CategoryPage({
                 : 'Lahat ng nailathalang ulat, paliwanag, at pagsusuri sa bawat seksyon.'
               : category!.description[lang]}
           </p>
+          {(isAll || ARTICLE_SUBCATEGORIES.includes(categorySlug as CategorySlug)) && (
+            <nav
+              className="category-subnav"
+              aria-label={lang === 'en' ? 'Browse categories' : 'Pumili ng kategorya'}
+              style={{
+                marginTop: 24,
+                borderTop: '1px solid #EAEAEA',
+                borderBottom: '1px solid #EAEAEA',
+                padding: '0 8px',
+                display: 'flex',
+                flexWrap: 'wrap',
+                justifyContent: 'center',
+                gap: '4px 24px',
+              }}
+            >
+              <a
+                href="/category"
+                onClick={(e) => {
+                  e.preventDefault();
+                  window.history.pushState(null, '', '/category');
+                  window.dispatchEvent(new PopStateEvent('popstate'));
+                  window.scrollTo({ top: 0 });
+                }}
+                aria-current={isAll ? 'page' : undefined}
+                style={{
+                  padding: '12px 2px',
+                  fontSize: 12,
+                  fontWeight: isAll ? 700 : 600,
+                  letterSpacing: '0.1em',
+                  textTransform: 'uppercase',
+                  color: isAll ? ACCENT : '#333',
+                  borderBottom: isAll ? `2px solid ${ACCENT}` : '2px solid transparent',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {lang === 'en' ? 'All' : 'Lahat'}
+              </a>
+              {ARTICLE_SUBCATEGORIES.map((slug) => {
+                const cat = getCategoryBySlug(slug);
+                if (!cat) return null;
+                const active = !isAll && cat.slug === categorySlug;
+                return (
+                  <a
+                    key={cat.slug}
+                    href={`/category/${cat.slug}`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onOpenCategory(cat.slug);
+                    }}
+                    aria-current={active ? 'page' : undefined}
+                    style={{
+                      padding: '12px 2px',
+                      fontSize: 12,
+                      fontWeight: active ? 700 : 600,
+                      letterSpacing: '0.1em',
+                      textTransform: 'uppercase',
+                      color: active ? ACCENT : '#333',
+                      borderBottom: active ? `2px solid ${ACCENT}` : '2px solid transparent',
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    {cat.label[lang]}
+                  </a>
+                );
+              })}
+            </nav>
+          )}
         </div>
 
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 40, alignItems: 'flex-start' }}>

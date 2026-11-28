@@ -914,6 +914,22 @@ a:hover .ph--photo img {
     margin-top: 20px !important;
   }
 
+  .newsletter-page-main {
+    padding: 20px 16px 40px !important;
+  }
+
+  .newsletter-page-title {
+    font-size: 28px !important;
+  }
+
+  .newsletter-page-grid {
+    gap: 28px !important;
+  }
+
+  .newsletter-page-aside {
+    padding: 22px 18px !important;
+  }
+
   .author-story-link {
     flex-direction: row-reverse !important;
     flex-wrap: nowrap !important;
@@ -1098,6 +1114,17 @@ a:hover .ph--photo img {
   .category-desc {
     font-size: 14px !important;
     margin-top: 8px !important;
+  }
+
+  .category-subnav {
+    margin-top: 16px !important;
+    gap: 2px 14px !important;
+    padding: 0 !important;
+  }
+
+  .category-subnav a {
+    padding: 9px 2px !important;
+    font-size: 11px !important;
   }
 
   .category-story {

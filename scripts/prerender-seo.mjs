@@ -19,6 +19,13 @@ const ROUTES = [
     type: 'website',
   },
   {
+    path: '/newsletter',
+    title: 'Newsletter & About — Civic Tech by BetterGov.ph',
+    description:
+      'Subscribe to The Civic Tech Weekly and learn about the mission and vision of Civic Tech PH by BetterGov.ph.',
+    type: 'website',
+  },
+  {
     path: '/civictools',
     title: 'Civic Tech & CSO Directory — Civic Tech by BetterGov.ph',
     description:
