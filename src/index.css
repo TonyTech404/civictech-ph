@@ -1273,3 +1273,13 @@ a:hover .ph--photo img {
     padding-right: 4px;
   }
 }
+
+/* Mobile: show the full banner image instead of cropping it */
+@media (max-width: 768px) {
+  .home-banner-img {
+    aspect-ratio: auto !important;
+    height: auto !important;
+    max-height: none !important;
+    object-fit: contain !important;
+  }
+}

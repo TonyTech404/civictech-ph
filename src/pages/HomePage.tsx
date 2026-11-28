@@ -217,6 +217,7 @@ export function HomePage({
                   <img
                     src={active.imageUrl}
                     alt={active.alt || 'Featured banner'}
+                    className="home-banner-img"
                     style={{
                       width: '100%',
                       maxHeight: 260,
