@@ -2,8 +2,13 @@ import { useAuth, useClerk, useUser } from '@clerk/react';
 import { useEffect, useState, type FormEvent, type MouseEvent } from 'react';
 import { Footer } from '../components/Footer';
 import { SiteHeader } from '../components/SiteHeader';
-import { ARTICLES, type CategorySlug } from '../data/articles';
-import { mapD1RowToArticle, type CachedArticleItem, type D1ApiArticle } from '../data/articlesCache';
+import { type CategorySlug } from '../data/articles';
+import {
+  mapD1RowToArticle,
+  readCachedD1Articles,
+  type CachedArticleItem,
+  type D1ApiArticle,
+} from '../data/articlesCache';
 import type { Lang } from '../data/i18n';
 import type { InfoPageSlug } from '../data/infoPages';
 
@@ -1335,9 +1340,9 @@ function NewsletterStudioCard({
   const [loading, setLoading] = useState(false);
   const [activeCount, setActiveCount] = useState<number | null>(null);
   const [configured, setConfigured] = useState(false);
-  const [stories, setStories] = useState<CachedArticleItem[]>(ARTICLES);
+  const [stories, setStories] = useState<CachedArticleItem[]>(() => readCachedD1Articles() ?? []);
   const [selectedSlugs, setSelectedSlugs] = useState<string[]>(() =>
-    ARTICLES.slice(0, 3).map((a) => a.slug)
+    (readCachedD1Articles() ?? []).slice(0, 3).map((a) => a.slug)
   );
   const [subject, setSubject] = useState('Civic Tech PH Weekly Briefing');
   const [intro, setIntro] = useState(
@@ -1369,10 +1374,8 @@ function NewsletterStudioCard({
         const artData = (await artRes.json()) as { ok?: boolean; articles?: D1ApiArticle[] };
         if (artData.ok && artData.articles) {
           const d1 = artData.articles.map(mapD1RowToArticle);
-          const d1Slugs = new Set(d1.map((s) => s.slug));
-          const merged = [...d1, ...ARTICLES.filter((a) => !d1Slugs.has(a.slug))];
-          setStories(merged);
-          setSelectedSlugs(merged.slice(0, 3).map((a) => a.slug));
+          setStories(d1);
+          setSelectedSlugs(d1.slice(0, 3).map((a) => a.slug));
         }
       }
     } catch {

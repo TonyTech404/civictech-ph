@@ -1,5 +1,11 @@
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
-import { ARTICLES, type ArticleItem } from '../data/articles';
+import {
+  mapD1RowToArticle,
+  readCachedD1Articles,
+  writeCachedD1Articles,
+  type CachedArticleItem,
+  type D1ApiArticle,
+} from '../data/articlesCache';
 import { DIRECTORY_ENTRIES } from '../data/directory';
 import { getLocalizedSummary } from '../data/directoryI18n';
 import { SECTOR_LABELS, STATUS_LABELS, type Lang } from '../data/i18n';
@@ -22,11 +28,23 @@ export function SearchModal({
   onOpenCivicTools,
 }: SearchModalProps) {
   const [query, setQuery] = useState('');
+  const [d1Articles, setD1Articles] = useState<CachedArticleItem[]>(
+    () => readCachedD1Articles() ?? []
+  );
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!open) return;
     setQuery('');
+    fetch('/api/articles')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: { ok?: boolean; articles?: D1ApiArticle[] } | null) => {
+        if (!data?.ok || !data.articles) return;
+        const mapped = data.articles.map(mapD1RowToArticle);
+        setD1Articles(mapped);
+        writeCachedD1Articles(mapped);
+      })
+      .catch(() => {});
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     const timer = requestAnimationFrame(() => inputRef.current?.focus());
@@ -44,12 +62,14 @@ export function SearchModal({
   const trimmed = query.trim().toLowerCase();
 
   const matchingArticles = useMemo(() => {
-    if (!trimmed) return ARTICLES.slice(0, 3);
-    return ARTICLES.filter((a: ArticleItem) => {
-      const hay = `${a.title[lang]} ${a.deck[lang]} ${a.kicker[lang]} ${a.title.en} ${a.deck.en}`.toLowerCase();
-      return hay.includes(trimmed);
-    }).slice(0, 4);
-  }, [trimmed, lang]);
+    if (!trimmed) return d1Articles.slice(0, 3);
+    return d1Articles
+      .filter((a) => {
+        const hay = `${a.title[lang]} ${a.deck[lang]} ${a.kicker[lang]} ${a.title.en} ${a.deck.en}`.toLowerCase();
+        return hay.includes(trimmed);
+      })
+      .slice(0, 4);
+  }, [trimmed, lang, d1Articles]);
 
   const matchingDirectory = useMemo(() => {
     if (!trimmed) return DIRECTORY_ENTRIES.slice(0, 4);

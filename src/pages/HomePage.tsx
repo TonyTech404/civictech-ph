@@ -3,7 +3,6 @@ import { Footer } from '../components/Footer';
 import { NewsletterBand } from '../components/NewsletterBand';
 import { SiteHeader } from '../components/SiteHeader';
 import {
-  ARTICLES,
   getCategoryBySlug,
   type CategorySlug,
 } from '../data/articles';
@@ -113,34 +112,24 @@ export function HomePage({
       });
   }, []);
 
-  const d1Slugs = new Set(d1Stories.map((s) => s.slug));
-  const feedStories: CachedArticleItem[] = [
-    ...d1Stories,
-    ...ARTICLES.filter((a) => !d1Slugs.has(a.slug)),
-  ];
-  const leadStory = feedStories[0] ?? ARTICLES[0];
+  const feedStories: CachedArticleItem[] = d1Stories;
+  const leadStory: CachedArticleItem | undefined = feedStories[0];
   const topStories = feedStories.slice(1, 6);
-  const topSlugs = new Set([leadStory.slug, ...topStories.map((s) => s.slug)]);
+  const topSlugs = new Set(
+    [leadStory?.slug, ...topStories.map((s) => s.slug)].filter(Boolean) as string[]
+  );
   const latestStories = feedStories
     .filter((s) => !topSlugs.has(s.slug) && s.category !== 'videos' && s.category !== 'events')
     .slice(0, 4);
-  const longReadStory: CachedArticleItem =
-    feedStories.find((s) => s.isLongRead) ??
-    feedStories.find((s) => s.slug === 'last-mile-connectivity') ??
-    ARTICLES.find((a) => a.slug === 'last-mile-connectivity') ??
-    leadStory;
+  const longReadStory: CachedArticleItem | undefined =
+    feedStories.find((s) => s.isLongRead) ?? leadStory;
   const allVideoStories = feedStories.filter((s) => s.category === 'videos');
   const allEventStories = feedStories.filter((s) => s.category === 'events');
   const videoStories = allVideoStories.slice(0, 3);
   const eventStories = allEventStories.slice(0, 3);
   const moreVideoStories = allVideoStories.slice(3, 5);
   const moreEventStories = allEventStories.slice(3, 6);
-  const opinionStories = [
-    ...feedStories.filter((s) => s.category === 'opinion'),
-    ...ARTICLES.filter(
-      (a) => a.category === 'opinion' && !feedStories.some((s) => s.slug === a.slug)
-    ),
-  ].slice(0, 3);
+  const opinionStories = feedStories.filter((s) => s.category === 'opinion').slice(0, 3);
 
   const featuredTools = [
     ...DIRECTORY_ENTRIES.filter((e) => e.kind === 'project' && e.website).slice(0, 3),
@@ -303,7 +292,7 @@ export function HomePage({
             >
               {lang === 'en' ? 'Headlines' : 'Mga Balita'}
             </p>
-            {loadingFeed ? (
+            {loadingFeed || !leadStory ? (
               <div aria-busy="true" aria-label="Loading lead story">
                 <div style={{ aspectRatio: '16 / 9', width: '100%', background: '#F4F6FA' }} />
                 <div style={{ height: 14, width: 90, background: '#F4F6FA', margin: '20px 0 12px' }} />
@@ -783,6 +772,7 @@ export function HomePage({
         )}
 
         {/* Feature band */}
+        {longReadStory && (
         <section aria-labelledby="feature" className="long-read-band">
           <a
             href={`/article/${longReadStory.slug}`}
@@ -846,6 +836,7 @@ export function HomePage({
             </p>
           </div>
         </section>
+        )}
 
         {/* Older Videos + Events (#4 onwards) */}
         {(moreVideoStories.length > 0 || moreEventStories.length > 0) && (

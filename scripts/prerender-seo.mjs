@@ -64,23 +64,6 @@ const ROUTES = [
     type: 'website',
   })),
   ...[
-    ['transparent-canvassing', 'What a transparent canvassing dashboard should actually show'],
-    ['foi-explained', 'Freedom of Information, explained: how to file a request that gets answered'],
-    ['gov-ph-mobile', 'Why so many .gov.ph websites still break on a phone'],
-    ['spotting-scam-texts', 'A field guide to spotting scam texts that impersonate government agencies'],
-    ['mapping-public-transport', 'Mapping public transport routes when the official data runs out'],
-    ['reading-bicam-report', 'Reading the bicam report: a line-by-line guide for first-timers'],
-    ['barangay-procurement', 'Inside a barangay that put its procurement records online'],
-    ['one-login-gov', 'The case for one login across every government service'],
-    ['last-mile-connectivity', 'Last mile, last in line: who gets left out when services go online'],
-    ['ai-and-hearings', 'Let AI read the bills — but keep humans in the hearing room.'],
-  ].map(([slug, title]) => ({
-    path: `/article/${slug}`,
-    title: `${title} — Civic Tech`,
-    description: `${title} — Civic Tech by BetterGov.ph.`,
-    type: 'article',
-  })),
-  ...[
     ['login', 'Login', 'Sign in to your Civic Tech by BetterGov.ph account.'],
     ['signup', 'Sign up', 'Create a Civic Tech by BetterGov.ph account.'],
     ['profile', 'Account Profile', 'Manage your Civic Tech by BetterGov.ph reader account.'],
