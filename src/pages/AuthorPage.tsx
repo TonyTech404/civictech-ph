@@ -126,6 +126,7 @@ export function AuthorPage({
       />
 
       <main
+        className="author-page-main"
         style={{
           width: '100%',
           maxWidth: 1020,
@@ -136,8 +137,9 @@ export function AuthorPage({
         }}
       >
         <div className="category-desk-band">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 18, flexWrap: 'wrap' }}>
+          <div className="author-header-row" style={{ display: 'flex', alignItems: 'center', gap: 18, flexWrap: 'wrap' }}>
             <div
+              className="author-avatar"
               aria-hidden="true"
               style={{
                 width: 64,
@@ -156,7 +158,7 @@ export function AuthorPage({
             >
               {initials || 'CT'}
             </div>
-            <div style={{ minWidth: 0, flex: '1 1 280px' }}>
+            <div style={{ minWidth: 0, flex: '1 1 240px' }}>
               <p
                 style={{
                   margin: '0 0 6px',
@@ -177,6 +179,7 @@ export function AuthorPage({
                     : 'mga artikulo'}
               </p>
               <h1
+                className="author-name"
                 style={{
                   margin: 0,
                   fontFamily: 'Newsreader, Georgia, serif',
@@ -187,14 +190,14 @@ export function AuthorPage({
               >
                 {authorName}
               </h1>
-              <p style={{ margin: '10px 0 0', fontSize: 15, lineHeight: 1.55, color: '#444' }}>
+              <p className="author-bio" style={{ margin: '10px 0 0', fontSize: 15, lineHeight: 1.55, color: '#444' }}>
                 {authorBio}
               </p>
             </div>
           </div>
         </div>
 
-        <div style={{ marginTop: 32 }}>
+        <div className="author-stories-list" style={{ marginTop: 32 }}>
           {matching.length === 0 ? (
             <p style={{ margin: 0, fontSize: 15, color: '#555' }}>
               {lang === 'en'
@@ -213,7 +216,7 @@ export function AuthorPage({
                 <a
                   href={story.slug === 'volunteers-national-budget' ? '/article' : `/article/${story.slug}`}
                   onClick={handleArticleClick(story.slug)}
-                  className="story-card"
+                  className="story-card author-story-link"
                   style={{
                     display: 'flex',
                     flexWrap: 'wrap',
@@ -222,7 +225,7 @@ export function AuthorPage({
                   }}
                 >
                   <div
-                    className="ph ph--photo"
+                    className="ph ph--photo author-story-thumb"
                     style={{ flex: '1 1 220px', maxWidth: 280, aspectRatio: '3 / 2' }}
                   >
                     <img
@@ -231,7 +234,7 @@ export function AuthorPage({
                       loading="lazy"
                     />
                   </div>
-                  <div style={{ flex: '999 1 280px', minWidth: 0 }}>
+                  <div className="author-story-body" style={{ flex: '999 1 280px', minWidth: 0 }}>
                     <p
                       style={{
                         margin: '0 0 6px',
@@ -245,7 +248,7 @@ export function AuthorPage({
                       {story.kicker[lang]}
                     </p>
                     <h2
-                      className="story-title"
+                      className="story-title author-story-title"
                       style={{
                         margin: 0,
                         fontFamily: 'Newsreader, Georgia, serif',
@@ -256,7 +259,10 @@ export function AuthorPage({
                     >
                       {story.title[lang]}
                     </h2>
-                    <p style={{ margin: '10px 0 0', fontSize: 15, lineHeight: 1.5, color: '#444' }}>
+                    <p
+                      className="author-story-deck"
+                      style={{ margin: '10px 0 0', fontSize: 15, lineHeight: 1.5, color: '#444' }}
+                    >
                       {story.deck[lang]}
                     </p>
                     <p style={{ margin: '10px 0 0', fontSize: 12, color: '#666' }}>

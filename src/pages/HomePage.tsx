@@ -120,14 +120,21 @@ export function HomePage({
   ];
   const leadStory = feedStories[0] ?? ARTICLES[0];
   const topStories = feedStories.slice(1, 6);
-  const latestStories = feedStories.slice(6, 10);
+  const topSlugs = new Set([leadStory.slug, ...topStories.map((s) => s.slug)]);
+  const latestStories = feedStories
+    .filter((s) => !topSlugs.has(s.slug) && s.category !== 'videos' && s.category !== 'events')
+    .slice(0, 4);
   const longReadStory: CachedArticleItem =
     feedStories.find((s) => s.isLongRead) ??
     feedStories.find((s) => s.slug === 'last-mile-connectivity') ??
     ARTICLES.find((a) => a.slug === 'last-mile-connectivity') ??
     leadStory;
-  const videoStories = feedStories.filter((s) => s.category === 'videos').slice(0, 3);
-  const eventStories = feedStories.filter((s) => s.category === 'events').slice(0, 3);
+  const allVideoStories = feedStories.filter((s) => s.category === 'videos');
+  const allEventStories = feedStories.filter((s) => s.category === 'events');
+  const videoStories = allVideoStories.slice(0, 3);
+  const eventStories = allEventStories.slice(0, 3);
+  const moreVideoStories = allVideoStories.slice(3, 5);
+  const moreEventStories = allEventStories.slice(3, 6);
   const opinionStories = [
     ...feedStories.filter((s) => s.category === 'opinion'),
     ...ARTICLES.filter(
@@ -463,7 +470,7 @@ export function HomePage({
                 textTransform: 'uppercase',
               }}
             >
-              {t.home.latest}
+              {lang === 'en' ? 'Latest Articles' : 'Mga Pinakabagong Artikulo'}
             </h2>
             <a href="/category" onClick={handleOpenAll} style={{ fontSize: 13, fontWeight: 600, color: ACCENT }}>
               {t.home.viewAll}
@@ -530,6 +537,233 @@ export function HomePage({
           </div>
         </section>
 
+        {/* Latest Videos */}
+        {videoStories.length > 0 && (
+          <section
+            aria-labelledby="latest-videos"
+            className="home-section"
+            style={{ padding: '40px 0', borderBottom: '1px solid #E5E5E5' }}
+          >
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'baseline',
+                justifyContent: 'space-between',
+                borderBottom: '2px solid #111',
+                paddingBottom: 10,
+                marginBottom: 24,
+              }}
+            >
+              <h2
+                id="latest-videos"
+                style={{
+                  margin: 0,
+                  fontSize: 12,
+                  fontWeight: 600,
+                  letterSpacing: '0.12em',
+                  textTransform: 'uppercase',
+                }}
+              >
+                {lang === 'en' ? 'Latest Videos' : 'Mga Pinakabagong Video'}
+              </h2>
+              <a
+                href="/category/videos"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onOpenCategory('videos');
+                }}
+                style={{ fontSize: 13, fontWeight: 600, color: ACCENT }}
+              >
+                {t.home.viewAll}
+              </a>
+            </div>
+            <div
+              className="home-latest-grid"
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))',
+                gap: 32,
+              }}
+            >
+              {videoStories.map((story) => (
+                <article key={story.slug}>
+                  <a
+                    href={`/article/${story.slug}`}
+                    onClick={handleOpenArticle(story.slug)}
+                    className="story-card"
+                    style={{ display: 'block' }}
+                  >
+                    <div
+                      className="ph ph--photo"
+                      style={{ aspectRatio: '16 / 9', position: 'relative' }}
+                    >
+                      <img
+                        src={resolveArticleImage(story.photoUrl, story.slug)}
+                        alt={story.title[lang]}
+                        loading="lazy"
+                      />
+                      <span
+                        aria-hidden="true"
+                        style={{
+                          position: 'absolute',
+                          left: 10,
+                          bottom: 10,
+                          background: 'rgba(13, 27, 42, 0.9)',
+                          color: '#fff',
+                          fontSize: 10,
+                          fontWeight: 700,
+                          letterSpacing: '0.1em',
+                          padding: '5px 9px',
+                          textTransform: 'uppercase',
+                        }}
+                      >
+                        ▶ {lang === 'en' ? 'Watch' : 'Panoorin'}
+                      </span>
+                    </div>
+                    <p
+                      style={{
+                        margin: '14px 0 6px',
+                        fontSize: 11,
+                        fontWeight: 600,
+                        letterSpacing: '0.12em',
+                        textTransform: 'uppercase',
+                        color: ACCENT,
+                      }}
+                    >
+                      {story.kicker[lang]}
+                    </p>
+                    <h3
+                      className="story-title"
+                      style={{
+                        margin: 0,
+                        fontFamily: 'Newsreader, Georgia, serif',
+                        fontSize: 23,
+                        lineHeight: 1.2,
+                        fontWeight: 500,
+                      }}
+                    >
+                      {story.title[lang]}
+                    </h3>
+                    <p style={{ margin: '10px 0 0', fontSize: 15, lineHeight: 1.5, color: '#444' }}>
+                      {story.deck[lang]}
+                    </p>
+                    <p style={{ margin: '10px 0 0', fontSize: 12, color: '#666' }}>
+                      <span style={{ fontWeight: 600, color: '#222' }}>{story.author[lang]}</span>
+                      {' · '}
+                      {story.date[lang]}
+                    </p>
+                  </a>
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Latest Events */}
+        {eventStories.length > 0 && (
+          <section
+            aria-labelledby="latest-events"
+            className="home-section"
+            style={{ padding: '40px 0', borderBottom: '1px solid #E5E5E5' }}
+          >
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'baseline',
+                justifyContent: 'space-between',
+                borderBottom: '2px solid #111',
+                paddingBottom: 10,
+                marginBottom: 24,
+              }}
+            >
+              <h2
+                id="latest-events"
+                style={{
+                  margin: 0,
+                  fontSize: 12,
+                  fontWeight: 600,
+                  letterSpacing: '0.12em',
+                  textTransform: 'uppercase',
+                }}
+              >
+                {lang === 'en' ? 'Latest Events' : 'Mga Pinakabagong Event'}
+              </h2>
+              <a
+                href="/category/events"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onOpenCategory('events');
+                }}
+                style={{ fontSize: 13, fontWeight: 600, color: ACCENT }}
+              >
+                {t.home.viewAll}
+              </a>
+            </div>
+            <div
+              className="home-latest-grid"
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))',
+                gap: 32,
+              }}
+            >
+              {eventStories.map((story) => {
+                const meta = [story.eventDate, story.eventLocation].filter(Boolean).join(' · ');
+                return (
+                  <article key={story.slug}>
+                    <a
+                      href={`/article/${story.slug}`}
+                      onClick={handleOpenArticle(story.slug)}
+                      className="story-card"
+                      style={{ display: 'block' }}
+                    >
+                      <div className="ph ph--photo" style={{ aspectRatio: '3 / 2' }}>
+                        <img
+                          src={resolveArticleImage(story.photoUrl, story.slug)}
+                          alt={story.title[lang]}
+                          loading="lazy"
+                        />
+                      </div>
+                      <p
+                        style={{
+                          margin: '14px 0 6px',
+                          fontSize: 11,
+                          fontWeight: 600,
+                          letterSpacing: '0.12em',
+                          textTransform: 'uppercase',
+                          color: ACCENT,
+                        }}
+                      >
+                        {meta || story.kicker[lang]}
+                      </p>
+                      <h3
+                        className="story-title"
+                        style={{
+                          margin: 0,
+                          fontFamily: 'Newsreader, Georgia, serif',
+                          fontSize: 23,
+                          lineHeight: 1.2,
+                          fontWeight: 500,
+                        }}
+                      >
+                        {story.title[lang]}
+                      </h3>
+                      <p style={{ margin: '10px 0 0', fontSize: 15, lineHeight: 1.5, color: '#444' }}>
+                        {story.deck[lang]}
+                      </p>
+                      <p style={{ margin: '10px 0 0', fontSize: 12, color: '#666' }}>
+                        <span style={{ fontWeight: 600, color: '#222' }}>{story.author[lang]}</span>
+                        {' · '}
+                        {story.date[lang]}
+                      </p>
+                    </a>
+                  </article>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
         {/* Feature band */}
         <section aria-labelledby="feature" className="long-read-band">
           <a
@@ -595,219 +829,112 @@ export function HomePage({
           </div>
         </section>
 
-        {/* Videos */}
-        {videoStories.length > 0 && (
+        {/* Older Videos + Events (#4 onwards) */}
+        {(moreVideoStories.length > 0 || moreEventStories.length > 0) && (
           <section
-            className="home-section"
-            style={{ padding: '40px 0', borderBottom: '1px solid #E5E5E5' }}
+            className="home-section home-opinion-section"
+            style={{
+              padding: '40px 0',
+              display: 'flex',
+              flexWrap: 'wrap',
+              gap: 48,
+              borderBottom: '1px solid #E5E5E5',
+            }}
           >
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'baseline',
-                borderBottom: '2px solid #111',
-                paddingBottom: 10,
-                marginBottom: 24,
-              }}
-            >
-              <h2
-                style={{
-                  margin: 0,
-                  fontSize: 12,
-                  fontWeight: 600,
-                  letterSpacing: '0.12em',
-                  textTransform: 'uppercase',
-                }}
-              >
-                {lang === 'en' ? 'Videos' : 'Mga Video'}
-              </h2>
-              <a
-                href="/category/videos"
-                onClick={(e) => {
-                  e.preventDefault();
-                  onOpenCategory('videos');
-                }}
-                style={{ fontSize: 12, fontWeight: 600, color: ACCENT }}
-              >
-                {t.home.viewAll} →
-              </a>
-            </div>
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))',
-                gap: 28,
-              }}
-            >
-              {videoStories.map((story) => (
-                <a
-                  key={story.slug}
-                  href={`/article/${story.slug}`}
-                  onClick={handleOpenArticle(story.slug)}
-                  className="story-card"
-                  style={{ display: 'block' }}
+            {moreVideoStories.length > 0 && (
+              <div style={{ flex: '999 1 560px', minWidth: 0 }}>
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'baseline',
+                    borderBottom: '2px solid #111',
+                    paddingBottom: 10,
+                    marginBottom: 20,
+                  }}
                 >
-                  <div
-                    className="ph ph--photo"
-                    style={{ aspectRatio: '16 / 9', position: 'relative' }}
-                  >
-                    <img
-                      src={resolveArticleImage(story.photoUrl, story.slug)}
-                      alt={story.title[lang]}
-                      loading="lazy"
-                    />
-                    <span
-                      aria-hidden="true"
-                      style={{
-                        position: 'absolute',
-                        left: 10,
-                        bottom: 10,
-                        background: 'rgba(13, 27, 42, 0.9)',
-                        color: '#fff',
-                        fontSize: 10,
-                        fontWeight: 700,
-                        letterSpacing: '0.1em',
-                        padding: '5px 9px',
-                        textTransform: 'uppercase',
-                      }}
-                    >
-                      ▶ {lang === 'en' ? 'Watch' : 'Panoorin'}
-                    </span>
-                  </div>
-                  <p
+                  <h2
                     style={{
-                      margin: '12px 0 6px',
-                      fontSize: 11,
+                      margin: 0,
+                      fontSize: 12,
                       fontWeight: 600,
                       letterSpacing: '0.12em',
                       textTransform: 'uppercase',
-                      color: ACCENT,
                     }}
                   >
-                    {story.kicker[lang]}
-                  </p>
-                  <h3
-                    className="story-title"
-                    style={{
-                      margin: 0,
-                      fontFamily: 'Newsreader, Georgia, serif',
-                      fontSize: 22,
-                      lineHeight: 1.24,
-                      fontWeight: 500,
-                    }}
-                  >
-                    {story.title[lang]}
-                  </h3>
-                  <p
-                    style={{
-                      margin: '8px 0 0',
-                      fontSize: 14,
-                      lineHeight: 1.48,
-                      color: '#555',
-                      display: '-webkit-box',
-                      WebkitLineClamp: 2,
-                      WebkitBoxOrient: 'vertical',
-                      overflow: 'hidden',
-                    }}
-                  >
-                    {story.deck[lang]}
-                  </p>
-                  <p style={{ margin: '8px 0 0', fontSize: 12, color: '#666' }}>
-                    {story.date[lang]}
-                  </p>
-                </a>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {/* Events */}
-        {eventStories.length > 0 && (
-          <section
-            className="home-section"
-            style={{ padding: '40px 0', borderBottom: '1px solid #E5E5E5' }}
-          >
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'baseline',
-                borderBottom: '2px solid #111',
-                paddingBottom: 10,
-                marginBottom: 24,
-              }}
-            >
-              <h2
-                style={{
-                  margin: 0,
-                  fontSize: 12,
-                  fontWeight: 600,
-                  letterSpacing: '0.12em',
-                  textTransform: 'uppercase',
-                }}
-              >
-                {lang === 'en' ? 'Events' : 'Mga Event'}
-              </h2>
-              <a
-                href="/category/events"
-                onClick={(e) => {
-                  e.preventDefault();
-                  onOpenCategory('events');
-                }}
-                style={{ fontSize: 12, fontWeight: 600, color: ACCENT }}
-              >
-                {t.home.viewAll} →
-              </a>
-            </div>
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))',
-                gap: 28,
-              }}
-            >
-              {eventStories.map((story) => {
-                const meta = [story.eventDate, story.eventLocation].filter(Boolean).join(' · ');
-                return (
+                    {lang === 'en' ? 'Videos' : 'Mga Video'}
+                  </h2>
                   <a
-                    key={story.slug}
-                    href={`/article/${story.slug}`}
-                    onClick={handleOpenArticle(story.slug)}
-                    className="story-card"
-                    style={{
-                      display: 'flex',
-                      flexDirection: 'column',
-                      background: '#F4F6FA',
-                      borderTop: `2px solid ${ACCENT}`,
+                    href="/category/videos"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onOpenCategory('videos');
                     }}
+                    style={{ fontSize: 12, fontWeight: 600, color: ACCENT }}
                   >
-                    <div className="ph ph--photo" style={{ aspectRatio: '16 / 9' }}>
-                      <img
-                        src={resolveArticleImage(story.photoUrl, story.slug)}
-                        alt={story.title[lang]}
-                        loading="lazy"
-                      />
-                    </div>
-                    <div style={{ padding: '16px 18px 18px', flex: 1, display: 'flex', flexDirection: 'column' }}>
+                    {t.home.viewAll}
+                  </a>
+                </div>
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 240px), 1fr))',
+                    gap: 28,
+                  }}
+                >
+                  {moreVideoStories.map((story) => (
+                    <a
+                      key={story.slug}
+                      href={`/article/${story.slug}`}
+                      onClick={handleOpenArticle(story.slug)}
+                      className="story-card"
+                      style={{ display: 'block' }}
+                    >
+                      <div
+                        className="ph ph--photo"
+                        style={{ aspectRatio: '16 / 9', position: 'relative' }}
+                      >
+                        <img
+                          src={resolveArticleImage(story.photoUrl, story.slug)}
+                          alt={story.title[lang]}
+                          loading="lazy"
+                        />
+                        <span
+                          aria-hidden="true"
+                          style={{
+                            position: 'absolute',
+                            left: 10,
+                            bottom: 10,
+                            background: 'rgba(13, 27, 42, 0.9)',
+                            color: '#fff',
+                            fontSize: 10,
+                            fontWeight: 700,
+                            letterSpacing: '0.1em',
+                            padding: '5px 9px',
+                            textTransform: 'uppercase',
+                          }}
+                        >
+                          ▶ {lang === 'en' ? 'Watch' : 'Panoorin'}
+                        </span>
+                      </div>
                       <p
                         style={{
-                          margin: '0 0 6px',
+                          margin: '12px 0 6px',
                           fontSize: 11,
-                          fontWeight: 700,
-                          letterSpacing: '0.1em',
+                          fontWeight: 600,
+                          letterSpacing: '0.12em',
                           textTransform: 'uppercase',
                           color: ACCENT,
                         }}
                       >
-                        {meta || story.kicker[lang]}
+                        {story.kicker[lang]}
                       </p>
                       <h3
                         className="story-title"
                         style={{
                           margin: 0,
                           fontFamily: 'Newsreader, Georgia, serif',
-                          fontSize: 22,
+                          fontSize: 21,
                           lineHeight: 1.24,
                           fontWeight: 500,
                         }}
@@ -816,7 +943,7 @@ export function HomePage({
                       </h3>
                       <p
                         style={{
-                          margin: '8px 0 14px',
+                          margin: '8px 0 0',
                           fontSize: 14,
                           lineHeight: 1.48,
                           color: '#555',
@@ -828,14 +955,108 @@ export function HomePage({
                       >
                         {story.deck[lang]}
                       </p>
-                      <span style={{ marginTop: 'auto', fontSize: 12, fontWeight: 600, color: ACCENT }}>
-                        {lang === 'en' ? 'Event details →' : 'Detalye ng event →'}
-                      </span>
-                    </div>
+                      <p style={{ margin: '8px 0 0', fontSize: 12, color: '#666' }}>
+                        {story.date[lang]}
+                      </p>
+                    </a>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {moreEventStories.length > 0 && (
+              <aside style={{ flex: '1 1 320px', minWidth: 0 }}>
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'baseline',
+                    borderBottom: '2px solid #111',
+                    paddingBottom: 10,
+                    marginBottom: 20,
+                  }}
+                >
+                  <h2
+                    style={{
+                      margin: 0,
+                      fontSize: 12,
+                      fontWeight: 600,
+                      letterSpacing: '0.12em',
+                      textTransform: 'uppercase',
+                    }}
+                  >
+                    {lang === 'en' ? 'Events' : 'Mga Event'}
+                  </h2>
+                  <a
+                    href="/category/events"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onOpenCategory('events');
+                    }}
+                    style={{ fontSize: 12, fontWeight: 600, color: ACCENT }}
+                  >
+                    {t.home.viewAll}
                   </a>
-                );
-              })}
-            </div>
+                </div>
+                <div style={{ background: '#F4F6FA', padding: '4px 20px 8px' }}>
+                  {moreEventStories.map((story, idx) => {
+                    const meta = [story.eventDate, story.eventLocation].filter(Boolean).join(' · ');
+                    return (
+                      <a
+                        key={story.slug}
+                        href={`/article/${story.slug}`}
+                        onClick={handleOpenArticle(story.slug)}
+                        className="story-card"
+                        style={{
+                          display: 'block',
+                          padding: '16px 0',
+                          borderBottom:
+                            idx === moreEventStories.length - 1 ? 'none' : '1px solid #E2E5EC',
+                        }}
+                      >
+                        <p
+                          style={{
+                            margin: '0 0 6px',
+                            fontSize: 11,
+                            fontWeight: 700,
+                            letterSpacing: '0.1em',
+                            textTransform: 'uppercase',
+                            color: ACCENT,
+                          }}
+                        >
+                          {meta || story.kicker[lang]}
+                        </p>
+                        <h3
+                          className="story-title"
+                          style={{
+                            margin: 0,
+                            fontFamily: 'Newsreader, Georgia, serif',
+                            fontSize: 19,
+                            lineHeight: 1.25,
+                            fontWeight: 500,
+                          }}
+                        >
+                          {story.title[lang]}
+                        </h3>
+                        <p
+                          style={{
+                            margin: '6px 0 8px',
+                            fontSize: 13,
+                            lineHeight: 1.45,
+                            color: '#555',
+                          }}
+                        >
+                          {story.deck[lang]}
+                        </p>
+                        <span style={{ fontSize: 12, fontWeight: 600, color: ACCENT }}>
+                          {lang === 'en' ? 'Event details →' : 'Detalye ng event →'}
+                        </span>
+                      </a>
+                    );
+                  })}
+                </div>
+              </aside>
+            )}
           </section>
         )}
 
