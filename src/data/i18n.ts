@@ -261,6 +261,10 @@ const en = {
     github: 'GitHub',
     discord: 'Discord',
     reportProblem: 'Report a problem',
+    privacyPolicy: 'Privacy Policy',
+    termsOfUse: 'Terms of Use',
+    copyright: '© 2026 civictech.ph · BetterGov.ph. All rights reserved.',
+    openLicense: 'Independent Civic Journalism & Open-source Public Directory.',
   },
 } as const;
 
@@ -462,6 +466,10 @@ const fil: TranslationSchema = {
     github: 'GitHub',
     discord: 'Discord',
     reportProblem: 'Mag-ulat ng problema',
+    privacyPolicy: 'Patakaran sa Privacy',
+    termsOfUse: 'Mga Tuntunin sa Paggamit',
+    copyright: '© 2026 civictech.ph · BetterGov.ph. Nakalaan ang lahat ng karapatan.',
+    openLicense: 'Malayang civic journalism at bukas na pampublikong direktoryo.',
   },
 };
 

@@ -57,7 +57,9 @@ function getRouteFromPath(): RouteState {
     path === '/mission' ||
     path === '/editorial-standards' ||
     path === '/corrections' ||
-    path === '/volunteer'
+    path === '/volunteer' ||
+    path === '/privacy' ||
+    path === '/terms'
   ) {
     return { kind: 'info', slug: path.slice(1) as InfoPageSlug };
   }

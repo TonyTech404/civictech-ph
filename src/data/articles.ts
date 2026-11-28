@@ -19,13 +19,13 @@ export const ARTICLE_SUBCATEGORIES: CategorySlug[] = [
   'policy',
   'digital-services',
   'tools',
+  'opinion',
   'community',
 ];
 
 export const TOP_NAV_CATEGORIES: CategorySlug[] = [
   'videos',
   'events',
-  'opinion',
 ];
 
 export interface CategoryMeta {

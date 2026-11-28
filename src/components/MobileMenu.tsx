@@ -1,6 +1,7 @@
 import { useEffect, useState, type MouseEvent } from 'react';
 import { createPortal } from 'react-dom';
 import {
+  TOP_NAV_CATEGORIES,
   getCategoryBySlug,
   type CategorySlug,
 } from '../data/articles';
@@ -434,7 +435,7 @@ export function MobileMenu({
                   {lang === 'en' ? 'Articles' : 'Mga Artikulo'}
                 </a>
 
-                {(['videos', 'events', 'opinion'] as CategorySlug[]).map((slug) => {
+                {TOP_NAV_CATEGORIES.map((slug) => {
                   const cat = getCategoryBySlug(slug);
                   if (!cat) return null;
                   return (

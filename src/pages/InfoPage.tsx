@@ -34,7 +34,11 @@ export function InfoPage({
     e.preventDefault();
     if (!page.cta) return;
     if (page.cta.route === 'civictools') onOpenCivicTools();
-    else if (page.cta.route === 'submit') {
+    else if (page.cta.route === 'contact') {
+      window.history.pushState(null, '', '/contact');
+      window.dispatchEvent(new PopStateEvent('popstate'));
+      window.scrollTo({ top: 0 });
+    } else if (page.cta.route === 'submit') {
       const hashIdx = page.cta.href.indexOf('#');
       onOpenSubmit(hashIdx >= 0 ? page.cta.href.slice(hashIdx) : undefined);
     } else onBackHome();
@@ -50,13 +54,22 @@ export function InfoPage({
         onOpenCivicTools={onOpenCivicTools}
       />
 
-      <main className="info-main" style={{ maxWidth: 740, margin: '0 auto', padding: '48px 24px 72px' }}>
-        <div className="category-desk-band" style={{ marginBottom: 32 }}>
+      <main
+        className="info-main"
+        style={{
+          width: '100%',
+          maxWidth: 1180,
+          margin: '0 auto',
+          padding: '40px 24px 72px',
+          boxSizing: 'border-box',
+        }}
+      >
+        <div className="category-desk-band" style={{ textAlign: 'center' }}>
           <p
             style={{
-              margin: '0 0 12px',
+              margin: '0 0 8px',
               fontSize: 12,
-              fontWeight: 600,
+              fontWeight: 700,
               letterSpacing: '0.12em',
               textTransform: 'uppercase',
               color: ACCENT,
@@ -65,26 +78,26 @@ export function InfoPage({
             {page.kicker[lang]}
           </p>
           <h1
-            className="directory-title"
+            className="info-title"
             style={{
               margin: 0,
               fontFamily: 'Newsreader, Georgia, serif',
-              fontWeight: 500,
-              fontSize: 48,
-              lineHeight: 1.08,
+              fontWeight: 600,
+              fontSize: 40,
+              lineHeight: 1.1,
               letterSpacing: '-0.02em',
             }}
           >
             {page.title[lang]}
           </h1>
           <p
-            className="article-deck"
+            className="info-deck"
             style={{
-              margin: '18px 0 0',
-              fontFamily: 'Newsreader, Georgia, serif',
-              fontSize: 21,
-              lineHeight: 1.45,
-              color: '#333',
+              margin: '12px auto 0',
+              maxWidth: 720,
+              fontSize: 16,
+              lineHeight: 1.55,
+              color: '#444',
             }}
           >
             {page.deck[lang]}
@@ -92,29 +105,32 @@ export function InfoPage({
         </div>
 
         <div
-          className="body info-body"
+          className="info-body"
           style={{
-            marginTop: 32,
-            fontFamily: 'Newsreader, Georgia, serif',
-            fontSize: 20,
+            marginTop: 28,
+            fontSize: 16,
             lineHeight: 1.65,
-            color: '#1A1A1A',
+            color: '#222',
           }}
         >
           {page.sections.map((section) => (
-            <section key={section.heading.en} style={{ marginBottom: 32 }}>
+            <section key={section.heading.en} style={{ marginBottom: 28 }}>
               <h2
                 style={{
-                  margin: '0 0 14px',
-                  fontSize: 28,
-                  lineHeight: 1.2,
+                  margin: '0 0 10px',
+                  fontFamily: 'Newsreader, Georgia, serif',
+                  fontSize: 22,
+                  lineHeight: 1.25,
                   fontWeight: 600,
+                  color: '#111',
                 }}
               >
                 {section.heading[lang]}
               </h2>
               {section.paragraphs[lang].map((p, i) => (
-                <p key={i}>{p}</p>
+                <p key={i} style={{ margin: '0 0 12px' }}>
+                  {p}
+                </p>
               ))}
             </section>
           ))}

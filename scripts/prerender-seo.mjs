@@ -91,6 +91,8 @@ const ROUTES = [
     ['editorial-standards', 'Editorial standards', 'How we report, verify data, separate opinion from reporting, and maintain independence across Civic Tech.'],
     ['corrections', 'Corrections', 'When we get a fact, link, or directory detail wrong, we fix it promptly and note the change openly.'],
     ['volunteer', 'Volunteer', 'Help build, curate, and document Philippine civic technology with BetterGov.ph.'],
+    ['privacy', 'Privacy Policy', 'How civictech.ph collects, uses, and protects your information with zero third-party ad tracking under the Philippine Data Privacy Act (RA 10173).'],
+    ['terms', 'Terms of Use', 'Terms governing access to civictech.ph, copyright and open licensing, directory submissions, and public-interest disclaimers.'],
   ].map(([slug, title, description]) => ({
     path: `/${slug}`,
     title: `${title} — Civic Tech by BetterGov.ph`,

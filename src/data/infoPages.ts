@@ -4,7 +4,9 @@ export type InfoPageSlug =
   | 'mission'
   | 'editorial-standards'
   | 'corrections'
-  | 'volunteer';
+  | 'volunteer'
+  | 'privacy'
+  | 'terms';
 
 export interface InfoSection {
   heading: Localized;
@@ -20,7 +22,7 @@ export interface InfoPageContent {
   cta?: {
     label: Localized;
     href: string;
-    route: 'civictools' | 'submit' | 'home';
+    route: 'civictools' | 'submit' | 'home' | 'contact';
   };
 }
 
@@ -211,6 +213,172 @@ export const INFO_PAGES: Record<InfoPageSlug, InfoPageContent> = {
       label: { en: 'Submit a Project or CSO →', fil: 'Magsumite ng Proyekto o CSO →' },
       href: '/civictools/submit',
       route: 'submit',
+    },
+  },
+  privacy: {
+    slug: 'privacy',
+    kicker: { en: 'Legal · Data & Privacy', fil: 'Legal · Datos at Privacy' },
+    title: { en: 'Privacy Policy', fil: 'Patakaran sa Privacy' },
+    deck: {
+      en: 'Effective November 2026. How civictech.ph collects, uses, and protects your information with zero third-party ad tracking, in alignment with the Philippine Data Privacy Act of 2012 (RA 10173).',
+      fil: 'Epektibo Nobyembre 2026. Paano kinokolekta, ginagamit, at pinoprotektahan ng civictech.ph ang iyong impormasyon nang walang ad tracking, alinsunod sa Data Privacy Act of 2012 (RA 10173).',
+    },
+    sections: [
+      {
+        heading: {
+          en: '1. Information we collect and why',
+          fil: '1. Impormasyong kinokolekta namin at bakit',
+        },
+        paragraphs: {
+          en: [
+            'You can read articles and browse the /civictools directory without creating an account. We collect personal information only when you voluntarily provide it through specific site features:',
+            '• Reader & Contributor Accounts: When you sign in, authentication is handled by Clerk, which processes your email address, name, and session credentials to verify access.',
+            '• Newsletter Subscriptions: When you subscribe to The Civic Tech Weekly, we store your email address and subscription status so we can deliver dispatches and process one-click unsubscribes.',
+            '• Newsroom & Tip Line (/contact): Messages, story tips, and correction requests submitted through our contact form include the name, email address, and message details you choose to share.',
+            '• Directory Submissions (/civictools/submit): Project and CSO submissions create public Pull Requests on GitHub and should not include private personal data.',
+          ],
+          fil: [
+            'Maaari kang magbasa ng mga artikulo at mag-browse sa direktoryo ng /civictools nang hindi gumagawa ng account. Kinokolekta lamang namin ang personal na impormasyon kapag boluntaryo mo itong ibinigay:',
+            '• Account ng Mambabasa at Kontribyutor: Kapag nag-sign in ka, pinangangasiwaan ng Clerk ang pagpapatunay gamit ang iyong email, pangalan, at session credentials.',
+            '• Subscription sa Newsletter: Kapag nag-subscribe ka sa The Civic Tech Weekly, iniimbak namin ang iyong email address upang maipadala ang newsletter at maproseso ang pag-unsubscribe.',
+            '• Newsroom at Tip Line (/contact): Ang mga mensahe, tip sa balita, at kahilingan sa pagwawasto ay naglalaman ng pangalan, email, at detalyeng pinili mong ipadala.',
+            '• Pagsusumite sa Direktoryo (/civictools/submit): Gumagawa ito ng pampublikong Pull Request sa GitHub kaya hindi dapat maglagay ng pribadong personal na datos.',
+          ],
+        },
+      },
+      {
+        heading: {
+          en: '2. Zero ad tracking & infrastructure processors',
+          fil: '2. Walang ad tracking at mga tagaproseso ng imprastraktura',
+        },
+        paragraphs: {
+          en: [
+            'civictech.ph runs zero third-party advertising networks, behavioral tracking pixels, or data-broker scripts. We never sell, rent, or trade reader data.',
+            'To operate the platform reliably, we rely on essential infrastructure providers: Cloudflare Pages and D1 (hosting and database storage), Clerk (user authentication), Resend (transactional and newsletter email delivery), and GitHub (open-source code and public directory review). Each provider processes data solely as needed to deliver the service.',
+          ],
+          fil: [
+            'Walang third-party advertising network, behavioral tracking pixel, o data-broker script sa civictech.ph. Hindi kami kailanman nagbebenta o nagpapahiram ng datos ng mambabasa.',
+            'Upang mapatakbo nang maayos ang plataporma, gumagamit kami ng mga pangunahing tagapagbigay ng imprastraktura: Cloudflare Pages at D1 (hosting at database), Clerk (authentication), Resend (pagpapadala ng newsletter), at GitHub (open-source code at pagsusuri ng direktoryo).',
+          ],
+        },
+      },
+      {
+        heading: {
+          en: '3. Your rights under the Data Privacy Act (RA 10173)',
+          fil: '3. Mga karapatan mo sa ilalim ng Data Privacy Act (RA 10173)',
+        },
+        paragraphs: {
+          en: [
+            'Under the Philippine Data Privacy Act of 2012, you have the right to be informed, to access personal data we hold about you, to request correction of inaccurate records, and to request erasure or withdrawal of consent.',
+            'You can unsubscribe from our newsletter at any time via the unsubscribe link in every email, manage or delete your account from your profile settings, or contact our editorial team directly to request data access or removal.',
+          ],
+          fil: [
+            'Sa ilalim ng Philippine Data Privacy Act of 2012, may karapatan kang malaman, ma-access, maitama, o maipabura ang iyong personal na datos na hawak namin.',
+            'Maaari kang mag-unsubscribe sa newsletter anumang oras gamit ang link sa bawat email, pamahalaan o tanggalin ang iyong account sa profile settings, o makipag-ugnayan sa aming editorial team.',
+          ],
+        },
+      },
+      {
+        heading: {
+          en: '4. Data retention, security & contact',
+          fil: '4. Pagpapanatili ng datos, seguridad at pakikipag-ugnayan',
+        },
+        paragraphs: {
+          en: [
+            'All traffic to civictech.ph is encrypted via HTTPS/TLS, and editorial and subscriber databases are protected by role-based access controls. We retain personal data only for as long as necessary to fulfill the purpose for which it was collected or as required by applicable law.',
+            'For privacy inquiries, data access requests, or security disclosures, please reach us through our Contact page.',
+          ],
+          fil: [
+            'Lahat ng koneksyon sa civictech.ph ay naka-encrypt gamit ang HTTPS/TLS, at ang mga database ay protektado ng role-based access controls. Pinapanatili lamang namin ang datos hangga’t kinakailangan para sa layunin nito.',
+            'Para sa mga katanungan tungkol sa privacy, pag-access ng datos, o seguridad, makipag-ugnayan sa amin sa pamamagitan ng pahina ng Contact.',
+          ],
+        },
+      },
+    ],
+    cta: {
+      label: { en: 'Contact our team →', fil: 'Makipag-ugnayan sa amin →' },
+      href: '/contact',
+      route: 'contact',
+    },
+  },
+  terms: {
+    slug: 'terms',
+    kicker: { en: 'Legal · Terms & Licensing', fil: 'Legal · Mga Tuntunin at Lisensya' },
+    title: { en: 'Terms of Use', fil: 'Mga Tuntunin sa Paggamit' },
+    deck: {
+      en: 'Effective November 2026. The terms governing your access to civictech.ph, editorial licensing, directory submissions, and public-interest disclaimers.',
+      fil: 'Epektibo Nobyembre 2026. Mga tuntuning sumasaklaw sa paggamit ng civictech.ph, lisensya ng nilalaman, pagsusumite sa direktoryo, at mga paalala.',
+    },
+    sections: [
+      {
+        heading: {
+          en: '1. Acceptance of terms',
+          fil: '1. Pagtanggap sa mga tuntunin',
+        },
+        paragraphs: {
+          en: [
+            'By accessing or using civictech.ph — including our newsroom reporting, newsletter, account features, and the Civic Tools & CSO directory — you agree to these Terms of Use and our Privacy Policy. civictech.ph is an independent, volunteer-run publication of BetterGov.ph.',
+          ],
+          fil: [
+            'Sa pag-access o paggamit ng civictech.ph — kabilang ang aming mga ulat, newsletter, account, at direktoryo ng Civic Tools & CSO — sumasang-ayon ka sa mga Tuntuning ito at sa aming Patakaran sa Privacy. Ang civictech.ph ay isang malayang publikasyon ng BetterGov.ph.',
+          ],
+        },
+      },
+      {
+        heading: {
+          en: '2. Copyright, attribution & open licensing',
+          fil: '2. Karapatang-ari, pagkilala at bukas na lisensya',
+        },
+        paragraphs: {
+          en: [
+            'Unless otherwise indicated, original reporting, essays, photography, and editorial graphics published on civictech.ph are © 2026 civictech.ph · BetterGov.ph. All rights reserved.',
+            'You may quote brief excerpts and share links for reporting, research, education, or civic advocacy with clear attribution and a link back to the original article. Commercial republication, syndication, or automated bulk harvesting of articles requires prior written permission from the editorial team.',
+            'The underlying platform source code and public directory dataset are maintained openly on GitHub under their respective open-source licenses.',
+          ],
+          fil: [
+            'Maliban kung iba ang nakasaad, ang orihinal na mga ulat, sanaysay, larawan, at grapiko sa civictech.ph ay © 2026 civictech.ph · BetterGov.ph. Nakalaan ang lahat ng karapatan.',
+            'Maaari kang sumipi ng maiikling bahagi at magbahagi ng link para sa pananaliksik, edukasyon, o adbokasiya na may malinaw na pagkilala at link pabalik sa orihinal na artikulo. Kinakailangan ang nakasulat na pahintulot para sa komersyal na muling paglalathala.',
+            'Ang source code ng plataporma at pampublikong dataset ng direktoryo ay bukas sa GitHub sa ilalim ng kani-kanilang open-source na lisensya.',
+          ],
+        },
+      },
+      {
+        heading: {
+          en: '3. Community submissions & acceptable use',
+          fil: '3. Mga kontribusyon ng komunidad at tamang paggamit',
+        },
+        paragraphs: {
+          en: [
+            'When submitting projects, Civil Society Organizations, news tips, or updates, you confirm that the information provided is accurate to the best of your knowledge and does not infringe third-party rights or contain unlawful, defamatory, or malicious material.',
+            'You agree not to disrupt site availability, bypass access controls, impersonate civictech.ph or BetterGov.ph contributors, or use automated tools to scrape or overload our APIs.',
+          ],
+          fil: [
+            'Kapag nagsusumite ng proyekto, Civil Society Organization, tip sa balita, o update, pinatutunayan mong tama ang impormasyon sa abot ng iyong kaalaman at hindi ito lumalabag sa karapatan ng iba.',
+            'Sumasang-ayon kang hindi guluhin ang operasyon ng site, iwasan ang access controls, magpanggap bilang kontribyutor ng civictech.ph o BetterGov.ph, o mag-overload ng aming mga API.',
+          ],
+        },
+      },
+      {
+        heading: {
+          en: '4. External links, disclaimers & governing law',
+          fil: '4. Mga panlabas na link, paalala at batas na sumasaklaw',
+        },
+        paragraphs: {
+          en: [
+            'civictech.ph links to external government portals, CSO websites, and open-source repositories for public reference. Listing a project or linking to a third-party site does not constitute an endorsement or warranty of its availability, accuracy, or security.',
+            'All content is provided "as is" for informational and civic-interest purposes and does not constitute legal or financial advice. These Terms are governed by the laws of the Republic of the Philippines.',
+          ],
+          fil: [
+            'Nagbibigay ang civictech.ph ng mga link sa opisyal na portal ng gobyerno, website ng CSO, at open-source repository bilang pampublikong sanggunian. Ang pagkakalista sa direktoryo ay hindi garantiya ng seguridad o katumpakan ng panlabas na site.',
+            'Ang lahat ng nilalaman ay ibinibigay para sa impormasyon lamang at hindi bumubuo ng legal o pinansyal na payo. Ang mga Tuntuning ito ay saklaw ng mga batas ng Republika ng Pilipinas.',
+          ],
+        },
+      },
+    ],
+    cta: {
+      label: { en: 'Contact our team →', fil: 'Makipag-ugnayan sa amin →' },
+      href: '/contact',
+      route: 'contact',
     },
   },
 };

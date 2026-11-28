@@ -2,6 +2,7 @@ import { Show, UserButton, useUser } from '@clerk/react';
 import { useState, type MouseEvent } from 'react';
 import {
   ARTICLE_SUBCATEGORIES,
+  TOP_NAV_CATEGORIES,
   getCategoryBySlug,
   type CategorySlug,
 } from '../data/articles';
@@ -345,7 +346,7 @@ export function SiteHeader({
             {lang === 'en' ? 'Articles' : 'Mga Artikulo'}
           </a>
 
-          {(['videos', 'events', 'opinion'] as CategorySlug[]).map((slug) => {
+          {TOP_NAV_CATEGORIES.map((slug) => {
             const cat = getCategoryBySlug(slug);
             if (!cat) return null;
             const isActive = activeCategory === cat.slug;

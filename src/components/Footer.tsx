@@ -168,6 +168,46 @@ export function Footer({
           </div>
         </div>
       </div>
+
+      <div
+        style={{
+          borderTop: '1px solid #E5E5E5',
+          background: '#FAFAFA',
+        }}
+      >
+        <div
+          className="footer-legal-inner"
+          style={{
+            maxWidth: 1380,
+            margin: '0 auto',
+            padding: '18px 24px',
+            display: 'flex',
+            flexWrap: 'wrap',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            gap: '12px 24px',
+            fontSize: 13,
+            color: '#555',
+          }}
+        >
+          <span style={{ fontWeight: 500, color: '#222' }}>{t.footer.copyright}</span>
+          <span className="footer-legal-tagline" style={{ flex: '1 1 260px', textAlign: 'center' }}>
+            {t.footer.openLicense}
+          </span>
+          <nav
+            className="footer-legal-links"
+            aria-label={lang === 'en' ? 'Legal links' : 'Mga legal na link'}
+            style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px 20px' }}
+          >
+            <a href="/privacy" onClick={handleOpenInfo('privacy')} style={{ color: '#444' }}>
+              {t.footer.privacyPolicy}
+            </a>
+            <a href="/terms" onClick={handleOpenInfo('terms')} style={{ color: '#444' }}>
+              {t.footer.termsOfUse}
+            </a>
+          </nav>
+        </div>
+      </div>
     </footer>
   );
 }

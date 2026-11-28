@@ -730,17 +730,25 @@ a:hover .ph--photo img {
   }
 
   .info-main {
-    padding: 28px 16px 48px !important;
+    padding: 24px 16px 48px !important;
+  }
+
+  .info-title {
+    font-size: 28px !important;
+  }
+
+  .info-deck {
+    font-size: 15px !important;
   }
 
   .info-body {
     margin-top: 24px !important;
-    font-size: 18px !important;
+    font-size: 15px !important;
     line-height: 1.6 !important;
   }
 
   .info-body h2 {
-    font-size: 22px !important;
+    font-size: 20px !important;
   }
 
   .info-cta {
@@ -1016,6 +1024,22 @@ a:hover .ph--photo img {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 24px;
+  }
+
+  .footer-legal-inner {
+    flex-direction: column !important;
+    justify-content: center !important;
+    text-align: center !important;
+    gap: 10px !important;
+    padding: 18px 16px !important;
+  }
+
+  .footer-legal-tagline {
+    flex: none !important;
+  }
+
+  .footer-legal-links {
+    justify-content: center !important;
   }
 
   .filter-show-label {
