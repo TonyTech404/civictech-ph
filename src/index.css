@@ -1034,10 +1034,6 @@ a:hover .ph--photo img {
     padding: 18px 16px !important;
   }
 
-  .footer-legal-tagline {
-    flex: none !important;
-  }
-
   .footer-legal-links {
     justify-content: center !important;
   }

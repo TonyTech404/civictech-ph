@@ -191,9 +191,6 @@ export function Footer({
           }}
         >
           <span style={{ fontWeight: 500, color: '#222' }}>{t.footer.copyright}</span>
-          <span className="footer-legal-tagline" style={{ flex: '1 1 260px', textAlign: 'center' }}>
-            {t.footer.openLicense}
-          </span>
           <nav
             className="footer-legal-links"
             aria-label={lang === 'en' ? 'Legal links' : 'Mga legal na link'}
