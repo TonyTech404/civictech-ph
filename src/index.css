@@ -1272,6 +1272,24 @@ a:hover .ph--photo img {
   .write-mobile-hidden {
     display: none !important;
   }
+
+  .write-form-actions {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px !important;
+    width: 100%;
+  }
+
+  .write-form-actions > button {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0 12px !important;
+    justify-content: center;
+  }
+
+  .write-form-notice {
+    grid-column: 1 / -1;
+  }
 }
 
 @media (min-width: 860px) {

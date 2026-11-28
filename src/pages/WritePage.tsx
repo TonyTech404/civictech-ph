@@ -995,7 +995,7 @@ function WriteStudio({
             )}
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
+          <div className="write-form-actions" style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
             <button
               type="submit"
               disabled={saving}
@@ -1043,6 +1043,7 @@ function WriteStudio({
             {notice && (
               <span
                 role="status"
+                className="write-form-notice"
                 style={{
                   fontSize: 13,
                   fontWeight: 600,
