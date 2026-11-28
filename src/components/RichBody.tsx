@@ -212,28 +212,13 @@ export function RichBody({ blocks, dropCap = false }: RichBodyProps) {
           );
         }
 
-        // Plain paragraph (apply drop cap only on the very first plain paragraph if enabled)
+        // Plain paragraph (apply drop cap via CSS ::first-letter so screen readers don't split the first word)
         const shouldDropCap = dropCap && !usedDropCap && idx === 0 && /^[A-Za-z0-9]/.test(block);
         if (shouldDropCap) {
           usedDropCap = true;
-          const firstChar = block.charAt(0);
-          const rest = block.slice(1);
           return (
-            <p key={idx}>
-              <span
-                className="article-dropcap"
-                style={{
-                  float: 'left',
-                  fontSize: 76,
-                  lineHeight: 0.85,
-                  fontWeight: 600,
-                  padding: '8px 10px 0 0',
-                  color: ACCENT,
-                }}
-              >
-                {firstChar}
-              </span>
-              {renderLines(rest)}
+            <p key={idx} className="article-lead-p">
+              {renderLines(block)}
             </p>
           );
         }

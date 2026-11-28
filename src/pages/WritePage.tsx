@@ -1,5 +1,5 @@
 import { useAuth, useUser } from '@clerk/react';
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { Footer } from '../components/Footer';
 import { RichBody } from '../components/RichBody';
 import { SiteHeader } from '../components/SiteHeader';
@@ -7,6 +7,7 @@ import { CATEGORIES, type CategorySlug } from '../data/articles';
 import { clearCachedD1Articles } from '../data/articlesCache';
 import type { Lang } from '../data/i18n';
 import type { InfoPageSlug } from '../data/infoPages';
+import { optimizeImageToWebp } from '../lib/imageToWebp';
 
 const ACCENT = '#0B3D91';
 const HAS_CLERK = Boolean(import.meta.env.VITE_CLERK_PUBLISHABLE_KEY);
@@ -67,11 +68,67 @@ function WriteStudio({
   const [eventLocation, setEventLocation] = useState('');
   const [eventUrl, setEventUrl] = useState('');
   const [saving, setSaving] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState(false);
+  const [uploadNote, setUploadNote] = useState<string | null>(null);
   const [mobileTab, setMobileTab] = useState<'add' | 'edit'>('add');
   const [bodyTab, setBodyTab] = useState<'write' | 'preview'>('write');
   const [archiveCategory, setArchiveCategory] = useState<string>('all');
   const bodyRef = useRef<HTMLTextAreaElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [notice, setNotice] = useState<{ text: string; isError: boolean } | null>(null);
+
+  const handleImageUpload = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    setNotice(null);
+    setUploadNote(null);
+    setUploadingImage(true);
+    try {
+      const optimized = await optimizeImageToWebp(file);
+      const token = await getToken();
+      const res = await fetch('/api/upload-image', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({
+          base64: optimized.base64,
+          mimeType: optimized.mimeType,
+          filename: title.trim() || file.name,
+        }),
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        url?: string;
+        error?: string;
+      };
+      if (!res.ok || !data.ok || !data.url) {
+        setNotice({
+          text: data.error || (isEn ? 'Failed to upload image.' : 'Hindi nai-upload ang larawan.'),
+          isError: true,
+        });
+        return;
+      }
+      setPhotoUrl(data.url);
+      const outKb = Math.max(1, Math.round(optimized.outputBytes / 1024));
+      const origKb = Math.max(1, Math.round(optimized.originalBytes / 1024));
+      setUploadNote(
+        isEn
+          ? `Uploaded ${optimized.ext.toUpperCase()} (${outKb} KB, down from ${origKb} KB)`
+          : `Nai-upload ang ${optimized.ext.toUpperCase()} (${outKb} KB mula sa ${origKb} KB)`
+      );
+    } catch (err) {
+      setNotice({
+        text: err instanceof Error ? err.message : isEn ? 'Could not process image.' : 'Hindi maproseso ang larawan.',
+        isError: true,
+      });
+    } finally {
+      setUploadingImage(false);
+    }
+  };
 
   const insertFormat = (before: string, after = '', placeholder = '') => {
     const el = bodyRef.current;
@@ -538,18 +595,62 @@ function WriteStudio({
                     ? 'Cover photo URL'
                     : 'URL ng larawan'}
               </label>
-              <input
-                id="write-photo"
-                type="url"
-                value={photoUrl}
-                onChange={(e) => setPhotoUrl(e.target.value)}
-                placeholder={
-                  category === 'videos'
-                    ? 'https://youtube.com/watch?v=... or https://example.com/video.mp4'
-                    : 'https://example.com/photo.jpg'
-                }
-                style={inputStyle}
-              />
+              <div style={{ display: 'flex', gap: 8, alignItems: 'stretch' }}>
+                <input
+                  id="write-photo"
+                  type="url"
+                  value={photoUrl}
+                  onChange={(e) => setPhotoUrl(e.target.value)}
+                  placeholder={
+                    category === 'videos'
+                      ? 'https://youtube.com/watch?v=... or https://example.com/video.mp4'
+                      : 'https://example.com/photo.jpg'
+                  }
+                  style={{ ...inputStyle, flex: 1, minWidth: 0 }}
+                />
+                {category !== 'videos' && (
+                  <>
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept="image/*"
+                      onChange={handleImageUpload}
+                      style={{ display: 'none' }}
+                    />
+                    <button
+                      type="button"
+                      disabled={uploadingImage}
+                      onClick={() => fileInputRef.current?.click()}
+                      style={{
+                        flex: 'none',
+                        padding: '0 14px',
+                        minHeight: 42,
+                        border: `1px solid ${ACCENT}`,
+                        background: uploadingImage ? '#E8EEF8' : '#fff',
+                        color: ACCENT,
+                        fontFamily: 'inherit',
+                        fontSize: 13,
+                        fontWeight: 600,
+                        whiteSpace: 'nowrap',
+                        cursor: uploadingImage ? 'wait' : 'pointer',
+                      }}
+                    >
+                      {uploadingImage
+                        ? isEn
+                          ? 'Uploading…'
+                          : 'Ina-upload…'
+                        : isEn
+                          ? 'Upload'
+                          : 'Mag-upload'}
+                    </button>
+                  </>
+                )}
+              </div>
+              {uploadNote && category !== 'videos' && (
+                <p style={{ margin: '6px 0 0', fontSize: 12, color: ACCENT, fontWeight: 500 }}>
+                  {uploadNote}
+                </p>
+              )}
             </div>
           </div>
 

@@ -131,6 +131,33 @@ a:hover .ph--photo img {
 }
 
 /* Unified GovInsider-style desktop header + mobile burger layout */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 2000;
+  background: #0B3D91;
+  color: #fff;
+  padding: 10px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  left: 12px;
+  top: 12px;
+}
+
+.article-lead-p::first-letter {
+  float: left;
+  font-size: 76px;
+  line-height: 0.85;
+  font-weight: 600;
+  padding: 8px 10px 0 0;
+  color: #0B3D91;
+}
+
 .site-header-inner {
   max-width: 1380px;
   margin: 0 auto;
@@ -480,6 +507,96 @@ a:hover .ph--photo img {
 
 .mobile-user-btn {
   display: none;
+}
+
+@media (min-width: 769px) and (max-width: 1160px) {
+  .site-header-inner {
+    padding: 12px 18px;
+    gap: 14px;
+  }
+
+  .site-brand-sub {
+    display: none;
+  }
+
+  .site-nav {
+    flex-wrap: nowrap;
+    gap: 4px 12px;
+    font-size: 13.5px;
+  }
+
+  .site-nav-dropdown-btn {
+    font-size: 13.5px;
+  }
+
+  .home-latest-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 24px !important;
+  }
+}
+
+/* Tablet portrait: automatically switch to hamburger menu */
+@media (min-width: 769px) and (max-width: 1024px) and (orientation: portrait) {
+  .mobile-burger-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    margin-left: -10px;
+    background: transparent;
+    border: none;
+    color: #111;
+    cursor: pointer;
+    flex: none;
+  }
+
+  .mobile-auth-btn {
+    order: 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    padding: 0 12px;
+    border: 1px solid #D4D4D4;
+    background: #fff;
+    color: #111;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    flex: none;
+    box-sizing: border-box;
+  }
+
+  .mobile-user-btn {
+    order: 2;
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+  }
+
+  .site-header-inner {
+    padding: 10px 18px;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .site-brand {
+    order: 1;
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .site-brand-sub {
+    display: inline;
+  }
+
+  .site-nav,
+  .site-actions {
+    display: none;
+  }
 }
 
 @media (max-width: 768px) {

@@ -209,6 +209,7 @@ export function SiteHeader({
   const [searchOpen, setSearchOpen] = useState(false);
   const [articlesOpen, setArticlesOpen] = useState(false);
   const articlesMenuRef = useRef<HTMLDivElement>(null);
+  const hoverOpenAtRef = useRef(0);
   const t = TRANSLATIONS[lang];
 
   const isArticleSubActive = Boolean(
@@ -284,6 +285,9 @@ export function SiteHeader({
           background: '#fff',
         }}
       >
+        <a href="#main-content" className="skip-link">
+          {lang === 'en' ? 'Skip to content' : 'Tumuloy sa nilalaman'}
+        </a>
         <div className="site-header-inner">
           <MobileMenu
             lang={lang}
@@ -337,7 +341,12 @@ export function SiteHeader({
           <div
             ref={articlesMenuRef}
             className="site-nav-dropdown"
-            onMouseEnter={() => setArticlesOpen(true)}
+            onMouseEnter={() => {
+              if (!articlesOpen) {
+                hoverOpenAtRef.current = Date.now();
+                setArticlesOpen(true);
+              }
+            }}
             onMouseLeave={() => setArticlesOpen(false)}
           >
             <button
@@ -345,7 +354,10 @@ export function SiteHeader({
               className="site-nav-dropdown-btn"
               aria-expanded={articlesOpen}
               aria-haspopup="menu"
-              onClick={() => setArticlesOpen((prev) => !prev)}
+              onClick={() => {
+                if (articlesOpen && Date.now() - hoverOpenAtRef.current < 350) return;
+                setArticlesOpen((prev) => !prev);
+              }}
               style={{
                 color: isArticleSubActive ? ACCENT : undefined,
                 fontWeight: isArticleSubActive ? 600 : undefined,

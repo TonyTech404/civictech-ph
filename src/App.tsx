@@ -10,6 +10,8 @@ import { readCachedD1Articles } from './data/articlesCache';
 import type { Lang } from './data/i18n';
 import { INFO_PAGES, type InfoPageSlug } from './data/infoPages';
 import { applyDocumentSeo, ROUTE_SEO } from './data/seo';
+import { Footer } from './components/Footer';
+import { SiteHeader } from './components/SiteHeader';
 import { ArticlePage } from './pages/ArticlePage';
 import { AuthPage } from './pages/AuthPage';
 import { AuthorPage } from './pages/AuthorPage';
@@ -34,10 +36,12 @@ type RouteState =
   | { kind: 'article'; slug: string }
   | { kind: 'author'; slug: string }
   | { kind: 'contact' }
-  | { kind: 'info'; slug: InfoPageSlug };
+  | { kind: 'info'; slug: InfoPageSlug }
+  | { kind: 'not-found' };
 
 function getRouteFromPath(): RouteState {
   const path = window.location.pathname.replace(/\/+$/, '') || '/';
+  if (path === '/') return { kind: 'home' };
   if (path === '/sso-callback') return { kind: 'sso-callback' };
   if (path === '/profile') return { kind: 'profile' };
   if (path === '/write') return { kind: 'write' };
@@ -67,7 +71,7 @@ function getRouteFromPath(): RouteState {
     const cat = getCategoryBySlug(slug);
     if (cat) return { kind: 'category', slug: cat.slug };
   }
-  return { kind: 'home' };
+  return { kind: 'not-found' };
 }
 
 function getInitialLang(): Lang {
@@ -86,6 +90,21 @@ export function App() {
 
   useEffect(() => {
     if (route.kind === 'sso-callback') return;
+    if (route.kind === 'not-found') {
+      applyDocumentSeo(
+        {
+          path: window.location.pathname,
+          title: {
+            en: 'Page not found — Civic Tech',
+            fil: 'Hindi nahanap ang pahina — Civic Tech',
+          },
+          description: ROUTE_SEO.home.description,
+          type: 'website',
+        },
+        lang
+      );
+      return;
+    }
     if (route.kind === 'info') {
       const info = INFO_PAGES[route.slug];
       applyDocumentSeo(
@@ -480,6 +499,91 @@ export function App() {
         onOpenCategory={(slug) => navigate({ kind: 'category', slug })}
         onOpenInfo={(slug) => navigate({ kind: 'info', slug })}
       />
+    );
+  }
+
+  if (route.kind === 'not-found') {
+    return (
+      <div
+        style={{
+          minHeight: '100vh',
+          display: 'flex',
+          flexDirection: 'column',
+          fontFamily: 'Inter, system-ui, sans-serif',
+          color: '#111',
+          background: '#fff',
+        }}
+      >
+        <SiteHeader
+          lang={lang}
+          onLangChange={handleLangChange}
+          onBackHome={() => navigate({ kind: 'home' })}
+          onOpenCategory={(slug) => navigate({ kind: 'category', slug })}
+          onOpenCivicTools={() => navigate({ kind: 'civictools' })}
+        />
+        <main
+          id="main-content"
+          style={{
+            flex: '1 0 auto',
+            maxWidth: 680,
+            margin: '0 auto',
+            padding: '72px 24px 96px',
+            textAlign: 'center',
+          }}
+        >
+          <p
+            style={{
+              margin: '0 0 10px',
+              fontSize: 12,
+              fontWeight: 700,
+              letterSpacing: '0.14em',
+              textTransform: 'uppercase',
+              color: '#0B3D91',
+            }}
+          >
+            404
+          </p>
+          <h1
+            style={{
+              margin: '0 0 14px',
+              fontFamily: 'Newsreader, Georgia, serif',
+              fontSize: 38,
+              fontWeight: 600,
+              lineHeight: 1.15,
+            }}
+          >
+            {lang === 'en' ? 'Page not found' : 'Hindi nahanap ang pahina'}
+          </h1>
+          <p style={{ margin: '0 0 28px', fontSize: 16, lineHeight: 1.55, color: '#555' }}>
+            {lang === 'en'
+              ? 'The link you followed may be broken or the page may have moved.'
+              : 'Maaaring sira ang link o nailipat na ang pahinang ito.'}
+          </p>
+          <button
+            type="button"
+            onClick={() => navigate({ kind: 'home' })}
+            style={{
+              background: '#0B3D91',
+              color: '#fff',
+              border: 'none',
+              padding: '11px 22px',
+              fontFamily: 'inherit',
+              fontSize: 14,
+              fontWeight: 600,
+              cursor: 'pointer',
+            }}
+          >
+            {lang === 'en' ? 'Back to homepage' : 'Bumalik sa homepage'}
+          </button>
+        </main>
+        <Footer
+          lang={lang}
+          onBackHome={() => navigate({ kind: 'home' })}
+          onOpenCivicTools={() => navigate({ kind: 'civictools' })}
+          onOpenSubmit={(hash) => navigate({ kind: 'submit' }, hash)}
+          onOpenInfo={(slug) => navigate({ kind: 'info', slug })}
+        />
+      </div>
     );
   }
 

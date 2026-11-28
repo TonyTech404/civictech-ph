@@ -175,7 +175,7 @@ function ClerkAuthForm({
     }
   };
 
-  const handleForgot = async (e: MouseEvent<HTMLAnchorElement>) => {
+  const handleForgot = async (e: MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
     const cleanEmail = email.trim();
     if (!cleanEmail) {
@@ -636,13 +636,22 @@ function ClerkAuthForm({
 
       {isLogin && (
         <p style={{ margin: '14px 0 0', textAlign: 'center', fontSize: 13 }}>
-          <a
-            href="/login"
+          <button
+            type="button"
             onClick={handleForgot}
-            style={{ color: '#222', textDecoration: 'underline' }}
+            style={{
+              background: 'transparent',
+              border: 'none',
+              padding: 0,
+              fontFamily: 'inherit',
+              fontSize: 13,
+              color: '#222',
+              textDecoration: 'underline',
+              cursor: 'pointer',
+            }}
           >
             {isEn ? 'Forgot Password' : 'Nakalimutan ang password'}
-          </a>
+          </button>
         </p>
       )}
 
