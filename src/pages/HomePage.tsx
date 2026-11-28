@@ -1088,10 +1088,10 @@ export function HomePage({
             borderBottom: '1px solid #E5E5E5',
           }}
         >
-          <div style={{ flex: '999 1 560px', minWidth: 0 }}>
+          <div style={{ flex: '999 1 560px', minWidth: 0, display: 'flex', flexDirection: 'column' }}>
             <h2
               style={{
-                margin: '0 0 8px',
+                margin: '0 0 24px',
                 fontSize: 12,
                 fontWeight: 600,
                 letterSpacing: '0.12em',
@@ -1105,10 +1105,10 @@ export function HomePage({
             <div
               className="home-opinion-grid"
               style={{
+                flex: 1,
                 display: 'grid',
                 gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))',
                 gap: 28,
-                paddingTop: 16,
               }}
             >
               {opinionStories.map((story) => {
@@ -1124,6 +1124,7 @@ export function HomePage({
                     href={`/article/${story.slug}`}
                     onClick={handleOpenArticle(story.slug)}
                     className="story-card opinion-card"
+                    style={{ display: 'flex', flexDirection: 'column' }}
                   >
                     <p
                       className="story-title"
@@ -1131,15 +1132,17 @@ export function HomePage({
                         margin: 0,
                         fontFamily: 'Newsreader, Georgia, serif',
                         fontStyle: 'italic',
-                        fontSize: 22,
-                        lineHeight: 1.3,
+                        fontSize: 25,
+                        lineHeight: 1.24,
+                        textWrap: 'wrap',
                       }}
                     >
                       {story.title[lang]}
                     </p>
                     <p
                       style={{
-                        margin: '10px 0 0',
+                        margin: 'auto 0',
+                        padding: '12px 0',
                         fontSize: 14,
                         lineHeight: 1.5,
                         color: '#444',
@@ -1149,7 +1152,7 @@ export function HomePage({
                     </p>
                     <div
                       style={{
-                        marginTop: 12,
+                        paddingTop: 10,
                         display: 'flex',
                         alignItems: 'center',
                         gap: 8,
@@ -1183,7 +1186,10 @@ export function HomePage({
               })}
             </div>
           </div>
-          <aside aria-labelledby="tools" style={{ flex: '1 1 320px', minWidth: 0 }}>
+          <aside
+            aria-labelledby="tools"
+            style={{ flex: '1 1 320px', minWidth: 0, display: 'flex', flexDirection: 'column' }}
+          >
             <div
               style={{
                 display: 'flex',
@@ -1214,7 +1220,16 @@ export function HomePage({
                 {DIRECTORY_ENTRIES.length} {lang === 'en' ? 'entries →' : 'nakalista →'}
               </a>
             </div>
-            <ul className="civic-tools-panel" style={{ listStyle: 'none', margin: 0 }}>
+            <ul
+              className="civic-tools-panel"
+              style={{
+                listStyle: 'none',
+                margin: 0,
+                flex: 1,
+                display: 'flex',
+                flexDirection: 'column',
+              }}
+            >
               {featuredTools.map((entry, idx) => (
                 <li
                   key={entry.slug}
@@ -1282,7 +1297,7 @@ export function HomePage({
                   </a>
                 </li>
               ))}
-              <li>
+              <li style={{ marginTop: 'auto' }}>
                 <a
                   href="/civictools"
                   onClick={handleOpenCivicTools}
