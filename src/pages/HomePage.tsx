@@ -1303,8 +1303,9 @@ export function HomePage({
           </aside>
         </section>
 
-        <NewsletterBand lang={lang} />
       </main>
+
+      <NewsletterBand lang={lang} fullBleed />
 
       <Footer
         lang={lang}

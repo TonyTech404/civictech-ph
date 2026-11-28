@@ -47,9 +47,10 @@ function NewsletterBandInner({
     <section
       id="newsletter"
       aria-labelledby="nl"
+      className="newsletter-band"
       style={{
         margin: fullBleed ? '40px 0 0' : '40px 0',
-        padding: '52px 24px',
+        padding: '36px 24px',
         background: '#F4F6FA',
         border: fullBleed ? 'none' : '1px solid #E5E5E5',
         borderTop: `3px solid ${ACCENT}`,
@@ -83,7 +84,7 @@ function NewsletterBandInner({
         <div
           role="status"
           style={{
-            margin: '24px auto 0',
+            margin: '20px auto 0',
             maxWidth: 520,
             padding: '14px 16px',
             background: '#fff',
@@ -128,7 +129,7 @@ function NewsletterBandInner({
           onSubmit={handleNlSubmit}
           className="newsletter-form"
           style={{
-            margin: '24px auto 0',
+            margin: '20px auto 0',
             maxWidth: 520,
             display: 'flex',
             flexWrap: 'nowrap',

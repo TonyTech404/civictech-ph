@@ -276,17 +276,7 @@ export function AuthorPage({
         </div>
       </main>
 
-      <div
-        style={{
-          width: '100%',
-          maxWidth: 1380,
-          margin: '32px auto 48px',
-          padding: '0 24px',
-          boxSizing: 'border-box',
-        }}
-      >
-        <NewsletterBand lang={lang} />
-      </div>
+      <NewsletterBand lang={lang} fullBleed />
 
       <Footer
         lang={lang}
