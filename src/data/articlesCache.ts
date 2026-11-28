@@ -31,9 +31,34 @@ export interface CachedArticleItem extends ArticleItem {
   eventUrl?: string;
 }
 
-const CACHE_KEY = 'civictech_d1_articles_v1';
+const CACHE_KEY = 'civictech_d1_articles_v2';
+
+function countWords(raw: string): number {
+  const cleaned = raw
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/https?:\/\/\S+/g, ' ')
+    .replace(/[`*_>#~|-]+/g, ' ')
+    .trim();
+  if (!cleaned) return 0;
+  return cleaned.split(/\s+/).filter(Boolean).length;
+}
+
+export function estimateReadTime(enText: string, filText?: string): { en: string; fil: string } {
+  const WORDS_PER_MINUTE = 210;
+  const enMins = Math.max(1, Math.round(countWords(enText) / WORDS_PER_MINUTE));
+  const filMins = filText
+    ? Math.max(1, Math.round(countWords(filText) / WORDS_PER_MINUTE))
+    : enMins;
+  return {
+    en: `${enMins} min read`,
+    fil: `${filMins} minutong pagbabasa`,
+  };
+}
 
 export function mapD1RowToArticle(a: D1ApiArticle): CachedArticleItem {
+  const enFull = `${a.deck_en}\n\n${a.body_en}`;
+  const filFull = `${a.deck_fil || a.deck_en}\n\n${a.body_fil || a.body_en}`;
   return {
     slug: a.slug,
     category: a.category,
@@ -42,7 +67,7 @@ export function mapD1RowToArticle(a: D1ApiArticle): CachedArticleItem {
     deck: { en: a.deck_en, fil: a.deck_fil || a.deck_en },
     author: { en: a.author_name, fil: a.author_name },
     date: { en: a.created_at.slice(0, 10), fil: a.created_at.slice(0, 10) },
-    readTime: { en: '4 min read', fil: '4 minutong pagbabasa' },
+    readTime: estimateReadTime(enFull, filFull),
     photoLabel: { en: a.title_en, fil: a.title_fil || a.title_en },
     body: {
       en: a.body_en.split(/\n\n+/),

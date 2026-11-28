@@ -344,6 +344,8 @@ export async function onRequestPatch({ request, env }: PagesContext) {
     status?: 'published' | 'draft';
     isFeatured?: boolean;
     isLongRead?: boolean;
+    updateAuthor?: boolean;
+    authorName?: string;
     authorBio?: string;
     syncAuthorBio?: string;
     eventDate?: string;
@@ -375,7 +377,14 @@ export async function onRequestPatch({ request, env }: PagesContext) {
   const status = body.status === 'draft' ? 'draft' : 'published';
   const isFeatured = Boolean(body.isFeatured);
   const isLongRead = Boolean(body.isLongRead);
-  const authorBio = typeof body.authorBio === 'string' ? body.authorBio.trim() : null;
+  const shouldUpdateAuthor = Boolean(body.updateAuthor);
+  const authorName =
+    shouldUpdateAuthor && typeof body.authorName === 'string' && body.authorName.trim()
+      ? body.authorName.trim()
+      : null;
+  const authorEmail = shouldUpdateAuthor ? user.email || user.userId : null;
+  const authorBio =
+    shouldUpdateAuthor && typeof body.authorBio === 'string' ? body.authorBio.trim() : null;
   const eventDate = typeof body.eventDate === 'string' ? body.eventDate.trim() : '';
   const eventLocation = typeof body.eventLocation === 'string' ? body.eventLocation.trim() : '';
   const eventUrl = typeof body.eventUrl === 'string' ? body.eventUrl.trim() : '';
@@ -398,6 +407,8 @@ export async function onRequestPatch({ request, env }: PagesContext) {
          deck_en = ?, deck_fil = ?, body_en = ?, body_fil = ?, photo_url = ?,
          status = ?, is_featured = ?, is_long_read = ?,
          event_date = ?, event_location = ?, event_url = ?,
+         author_name = COALESCE(?, author_name),
+         author_email = COALESCE(?, author_email),
          author_bio = COALESCE(?, author_bio), updated_at = datetime('now')
      WHERE slug = ?`
   )
@@ -418,6 +429,8 @@ export async function onRequestPatch({ request, env }: PagesContext) {
       eventDate,
       eventLocation,
       eventUrl,
+      authorName,
+      authorEmail,
       authorBio,
       slug
     )

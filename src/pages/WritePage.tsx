@@ -55,6 +55,8 @@ function WriteStudio({
   const [loadingList, setLoadingList] = useState(false);
 
   const [editingSlug, setEditingSlug] = useState<string | null>(null);
+  const [originalAuthorName, setOriginalAuthorName] = useState<string>('');
+  const [updateAuthor, setUpdateAuthor] = useState(false);
   const [category, setCategory] = useState<CategorySlug>('open-data');
   const [kicker, setKicker] = useState('Open Data · Report');
   const [title, setTitle] = useState('');
@@ -68,6 +70,12 @@ function WriteStudio({
   const [eventLocation, setEventLocation] = useState('');
   const [eventUrl, setEventUrl] = useState('');
   const [saving, setSaving] = useState(false);
+  const [deletingSlug, setDeletingSlug] = useState<string | null>(null);
+  const [confirmAction, setConfirmAction] = useState<
+    | { type: 'publish' }
+    | { type: 'delete'; slug: string; title: string }
+    | null
+  >(null);
   const [uploadingImage, setUploadingImage] = useState(false);
   const [uploadNote, setUploadNote] = useState<string | null>(null);
   const [mobileTab, setMobileTab] = useState<'add' | 'edit'>('add');
@@ -75,6 +83,7 @@ function WriteStudio({
   const [archiveCategory, setArchiveCategory] = useState<string>('all');
   const bodyRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const handledEditParamRef = useRef<string | null>(null);
   const [notice, setNotice] = useState<{ text: string; isError: boolean } | null>(null);
 
   const handleImageUpload = async (e: ChangeEvent<HTMLInputElement>) => {
@@ -177,6 +186,8 @@ function WriteStudio({
 
   const resetForm = () => {
     setEditingSlug(null);
+    setOriginalAuthorName('');
+    setUpdateAuthor(false);
     setCategory('open-data');
     setKicker('Open Data · Report');
     setTitle('');
@@ -193,8 +204,10 @@ function WriteStudio({
     setMobileTab('add');
   };
 
-  const handleSelectArticle = (art: D1ArticleRow) => {
+  const handleSelectArticle = useCallback((art: D1ArticleRow) => {
     setEditingSlug(art.slug);
+    setOriginalAuthorName(art.author_name || '');
+    setUpdateAuthor(false);
     setCategory(art.category);
     setKicker(art.kicker_en);
     setTitle(art.title_en);
@@ -209,18 +222,53 @@ function WriteStudio({
     setEventUrl(art.event_url || '');
     setNotice(null);
     setMobileTab('add');
+  }, []);
+
+  useEffect(() => {
+    const editParam = new URLSearchParams(window.location.search).get('edit');
+    if (!editParam || articles.length === 0) return;
+    if (handledEditParamRef.current === editParam) return;
+    const match = articles.find((a) => a.slug === editParam);
+    handledEditParamRef.current = editParam;
+    if (match) {
+      handleSelectArticle(match);
+    } else {
+      setNotice({
+        text: isEn
+          ? `Could not find D1 article "${editParam}" to edit.`
+          : `Hindi nahanap ang artikulong "${editParam}" para i-edit.`,
+        isError: true,
+      });
+    }
+  }, [articles, handleSelectArticle, isEn]);
+
+  useEffect(() => {
+    if (!confirmAction) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !saving && !deletingSlug) {
+        setConfirmAction(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [confirmAction, saving, deletingSlug]);
+
+  const currentAuthorName =
+    [user?.firstName, user?.lastName].filter(Boolean).join(' ') ||
+    user?.primaryEmailAddress?.emailAddress ||
+    'Civic Tech Newsroom';
+
+  const handleSave = (e: FormEvent) => {
+    e.preventDefault();
+    setNotice(null);
+    setConfirmAction({ type: 'publish' });
   };
 
-  const handleSave = async (e: FormEvent) => {
-    e.preventDefault();
+  const executeSave = async () => {
     setNotice(null);
     setSaving(true);
     try {
       const token = await getToken();
-      const authorName =
-        [user?.firstName, user?.lastName].filter(Boolean).join(' ') ||
-        user?.primaryEmailAddress?.emailAddress ||
-        'Civic Tech Newsroom';
       const authorBio = String(
         (user?.unsafeMetadata as { bio?: string } | undefined)?.bio || ''
       ).trim();
@@ -239,7 +287,8 @@ function WriteStudio({
           title,
           deck,
           content,
-          authorName,
+          updateAuthor: editingSlug ? updateAuthor : true,
+          authorName: currentAuthorName,
           authorBio,
           photoUrl,
           status,
@@ -280,6 +329,7 @@ function WriteStudio({
       if (!editingSlug) {
         resetForm();
       }
+      setConfirmAction(null);
     } catch {
       setNotice({
         text: isEn ? 'Network error saving article.' : 'May error sa pag-save ng artikulo.',
@@ -290,8 +340,9 @@ function WriteStudio({
     }
   };
 
-  const handleDelete = async (slug: string) => {
+  const executeDelete = async (slug: string) => {
     setNotice(null);
+    setDeletingSlug(slug);
     try {
       const token = await getToken();
       const res = await fetch(`/api/articles?slug=${encodeURIComponent(slug)}`, {
@@ -309,11 +360,14 @@ function WriteStudio({
       if (editingSlug === slug) resetForm();
       clearCachedD1Articles();
       await loadArticles();
+      setConfirmAction(null);
     } catch {
       setNotice({
         text: isEn ? 'Network error deleting article.' : 'May error sa pagtanggal.',
         isError: true,
       });
+    } finally {
+      setDeletingSlug(null);
     }
   };
 
@@ -915,6 +969,49 @@ function WriteStudio({
             </label>
           </div>
 
+          {editingSlug && (
+            <div
+              style={{
+                padding: '12px 14px',
+                border: '1px solid #E5E5E5',
+                background: '#FAFAFA',
+              }}
+            >
+              <label
+                style={{
+                  display: 'flex',
+                  alignItems: 'flex-start',
+                  gap: 10,
+                  fontSize: 13,
+                  fontWeight: 600,
+                  color: '#111',
+                  cursor: 'pointer',
+                }}
+              >
+                <input
+                  type="checkbox"
+                  checked={updateAuthor}
+                  onChange={(e) => setUpdateAuthor(e.target.checked)}
+                  style={{ width: 16, height: 16, marginTop: 2, accentColor: ACCENT, cursor: 'pointer' }}
+                />
+                <span>
+                  {isEn
+                    ? 'Update author attribution to my name'
+                    : 'I-update ang may-akda sa pangalan ko'}
+                  <span style={{ display: 'block', marginTop: 3, fontWeight: 400, fontSize: 12, color: '#555' }}>
+                    {updateAuthor
+                      ? isEn
+                        ? `Byline will change from "${originalAuthorName || 'Original author'}" to "${currentAuthorName}".`
+                        : `Papalitan ang byline mula "${originalAuthorName || 'Orihinal na may-akda'}" tungo sa "${currentAuthorName}".`
+                      : isEn
+                        ? `Keeping original author: "${originalAuthorName || 'Original author'}".`
+                        : `Mananatili ang orihinal na may-akda: "${originalAuthorName || 'Orihinal na may-akda'}".`}
+                  </span>
+                </span>
+              </label>
+            </div>
+          )}
+
           <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
             <button
               type="submit"
@@ -1117,7 +1214,13 @@ function WriteStudio({
                       {role === 'admin' && (
                         <button
                           type="button"
-                          onClick={() => handleDelete(art.slug)}
+                          onClick={() =>
+                            setConfirmAction({
+                              type: 'delete',
+                              slug: art.slug,
+                              title: art.title_en,
+                            })
+                          }
                           style={{
                             padding: 0,
                             border: 'none',
@@ -1140,6 +1243,185 @@ function WriteStudio({
           </div>
         </aside>
       </div>
+
+      {confirmAction && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="write-confirm-title"
+          onClick={() => {
+            if (!saving && !deletingSlug) setConfirmAction(null);
+          }}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 1000,
+            background: 'rgba(17, 17, 17, 0.55)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: 16,
+          }}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              width: '100%',
+              maxWidth: 460,
+              background: '#fff',
+              border: '2px solid #111',
+              padding: 24,
+              boxSizing: 'border-box',
+              boxShadow: '0 20px 48px rgba(0, 0, 0, 0.2)',
+            }}
+          >
+            <p
+              style={{
+                margin: '0 0 8px',
+                fontSize: 11,
+                fontWeight: 700,
+                letterSpacing: '0.12em',
+                textTransform: 'uppercase',
+                color: confirmAction.type === 'delete' ? '#C62828' : ACCENT,
+              }}
+            >
+              {confirmAction.type === 'delete'
+                ? isEn
+                  ? 'Confirm Deletion'
+                  : 'Kumpirmahin ang Pagtanggal'
+                : editingSlug
+                  ? isEn
+                    ? 'Confirm Update'
+                    : 'Kumpirmahin ang Pag-update'
+                  : status === 'draft'
+                    ? isEn
+                      ? 'Confirm Draft'
+                      : 'Kumpirmahin ang Draft'
+                    : isEn
+                      ? 'Confirm Publish'
+                      : 'Kumpirmahin ang Pag-publish'}
+            </p>
+            <h2
+              id="write-confirm-title"
+              style={{
+                margin: '0 0 10px',
+                fontFamily: 'Newsreader, Georgia, serif',
+                fontSize: 26,
+                fontWeight: 600,
+                lineHeight: 1.15,
+                color: '#111',
+              }}
+            >
+              {confirmAction.type === 'delete'
+                ? isEn
+                  ? 'Delete this article?'
+                  : 'Tanggalin ang artikulong ito?'
+                : editingSlug
+                  ? isEn
+                    ? 'Save changes to this article?'
+                    : 'I-save ang mga pagbabago?'
+                  : status === 'draft'
+                    ? isEn
+                      ? 'Save this article as a draft?'
+                      : 'I-save ito bilang draft?'
+                    : isEn
+                      ? 'Publish this article live?'
+                      : 'I-publish ang artikulong ito?'}
+            </h2>
+            {confirmAction.type === 'delete' ? (
+              <p style={{ margin: '0 0 20px', fontSize: 14, lineHeight: 1.55, color: '#444' }}>
+                {isEn
+                  ? `This will permanently remove "${confirmAction.title}" from the database. This action cannot be undone.`
+                  : `Permanenteng tatanggalin ang "${confirmAction.title}" sa database. Hindi na ito maibabalik.`}
+              </p>
+            ) : (
+              <div style={{ margin: '0 0 20px', fontSize: 14, lineHeight: 1.55, color: '#444' }}>
+                <p style={{ margin: '0 0 8px', color: '#111', fontWeight: 600 }}>
+                  {title || (isEn ? '(Untitled)' : '(Walang pamagat)')}
+                </p>
+                <p style={{ margin: 0, fontSize: 13, color: '#555' }}>
+                  {isEn ? 'Status:' : 'Katayuan:'}{' '}
+                  <strong style={{ color: '#111', textTransform: 'uppercase' }}>{status}</strong>
+                  {' · '}
+                  {isEn ? 'Author:' : 'May-akda:'}{' '}
+                  <strong style={{ color: '#111' }}>
+                    {editingSlug && !updateAuthor
+                      ? originalAuthorName || currentAuthorName
+                      : currentAuthorName}
+                  </strong>
+                </p>
+              </div>
+            )}
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                disabled={saving || Boolean(deletingSlug)}
+                onClick={() => setConfirmAction(null)}
+                style={{
+                  minHeight: 42,
+                  padding: '0 18px',
+                  border: '1px solid #D4D4D4',
+                  background: '#fff',
+                  color: '#111',
+                  fontFamily: 'inherit',
+                  fontSize: 13,
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                {isEn ? 'Cancel' : 'Kanselahin'}
+              </button>
+              <button
+                type="button"
+                disabled={saving || Boolean(deletingSlug)}
+                onClick={() => {
+                  if (confirmAction.type === 'delete') {
+                    void executeDelete(confirmAction.slug);
+                  } else {
+                    void executeSave();
+                  }
+                }}
+                style={{
+                  minHeight: 42,
+                  padding: '0 20px',
+                  border: 'none',
+                  background: confirmAction.type === 'delete' ? '#C62828' : ACCENT,
+                  color: '#fff',
+                  fontFamily: 'inherit',
+                  fontSize: 13,
+                  fontWeight: 600,
+                  cursor: saving || deletingSlug ? 'wait' : 'pointer',
+                  opacity: saving || deletingSlug ? 0.7 : 1,
+                }}
+              >
+                {confirmAction.type === 'delete'
+                  ? deletingSlug
+                    ? isEn
+                      ? 'Deleting…'
+                      : 'Tinatanggal…'
+                    : isEn
+                      ? 'Delete permanently'
+                      : 'Permanenteng tanggalin'
+                  : saving
+                    ? isEn
+                      ? 'Saving…'
+                      : 'Sine-save…'
+                    : editingSlug
+                      ? isEn
+                        ? 'Confirm & Update'
+                        : 'Kumpirmahin at I-update'
+                      : status === 'draft'
+                        ? isEn
+                          ? 'Save draft'
+                          : 'I-save ang draft'
+                        : isEn
+                          ? 'Confirm & Publish'
+                          : 'Kumpirmahin at I-publish'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
