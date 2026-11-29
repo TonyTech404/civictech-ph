@@ -34,6 +34,7 @@ function AdminArticleEditButton({ slug, lang }: { slug: string; lang: Lang }) {
   return (
     <a
       href={target}
+      className="btn-press"
       onClick={(e) => {
         e.preventDefault();
         window.history.pushState(null, '', target);

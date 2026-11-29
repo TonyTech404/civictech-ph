@@ -362,6 +362,7 @@ export function MobileMenu({
 
               <a
                 href="/newsletter"
+                className="btn-press"
                 onClick={handleNavigatePath('/newsletter')}
                 style={{
                   display: 'flex',

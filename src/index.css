@@ -22,6 +22,42 @@ textarea:focus-visible {
   outline-offset: 2px;
 }
 
+button,
+a[role="button"],
+.info-cta,
+.site-auth-btn,
+.profile-cta,
+.btn-press {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: rgba(11, 61, 145, 0.14);
+  transition: scale 80ms ease, opacity 80ms ease, background-color 120ms ease, border-color 120ms ease;
+}
+
+button:not(:disabled):active,
+a[role="button"]:active,
+.info-cta:active,
+.site-auth-btn:active,
+.profile-cta:active,
+.btn-press:active {
+  scale: 0.975;
+  opacity: 0.85;
+}
+
+a:active {
+  opacity: 0.78;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button:not(:disabled):active,
+  a[role="button"]:active,
+  .info-cta:active,
+  .site-auth-btn:active,
+  .profile-cta:active,
+  .btn-press:active {
+    scale: 1;
+  }
+}
+
 .ph {
   background: #E8EAEE;
   display: flex;

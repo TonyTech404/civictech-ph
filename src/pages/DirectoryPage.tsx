@@ -161,6 +161,7 @@ export function DirectoryPage({
 
           <a
             href="/civictools/submit"
+            className="btn-press"
             onClick={handleOpenSubmit}
             style={{
               background: ACCENT,
