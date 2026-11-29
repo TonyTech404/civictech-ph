@@ -44,6 +44,7 @@ export function Footer({
   return (
     <footer style={{ borderTop: '2px solid #111', marginTop: 8 }}>
       <div
+        className="footer-main-inner"
         style={{
           maxWidth: 1380,
           margin: '0 auto',
@@ -55,7 +56,7 @@ export function Footer({
           alignItems: 'flex-start',
         }}
       >
-        <div style={{ flex: '1 1 320px' }}>
+        <div className="footer-brand" style={{ flex: '1 1 320px' }}>
           <p
             style={{
               margin: 0,

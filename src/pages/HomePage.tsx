@@ -585,7 +585,7 @@ export function HomePage({
               </a>
             </div>
             <div
-              className="home-latest-grid"
+              className="home-latest-grid home-media-grid"
               style={{
                 display: 'grid',
                 gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))',
@@ -707,7 +707,7 @@ export function HomePage({
               </a>
             </div>
             <div
-              className="home-latest-grid"
+              className="home-latest-grid home-media-grid"
               style={{
                 display: 'grid',
                 gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))',
