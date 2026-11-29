@@ -1353,8 +1353,8 @@ a:hover .ph--photo img {
   }
 }
 
-/* Mobile: show the full banner image instead of cropping it */
-@media (max-width: 768px) {
+/* Mobile & Tablet: show the full banner image instead of cropping it */
+@media (max-width: 1240px) {
   .home-banner-img {
     aspect-ratio: auto !important;
     height: auto !important;
