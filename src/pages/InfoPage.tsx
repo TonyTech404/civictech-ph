@@ -58,7 +58,7 @@ export function InfoPage({
         className="info-main"
         style={{
           width: '100%',
-          maxWidth: 1180,
+          maxWidth: 1380,
           margin: '0 auto',
           padding: '40px 24px 72px',
           boxSizing: 'border-box',

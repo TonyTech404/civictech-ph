@@ -871,7 +871,7 @@ export function HomePage({
                       textTransform: 'uppercase',
                     }}
                   >
-                    {lang === 'en' ? 'Videos' : 'Mga Video'}
+                    {lang === 'en' ? 'Videos' : 'Mga Bidyo'}
                   </h2>
                   <a
                     href="/category/videos"

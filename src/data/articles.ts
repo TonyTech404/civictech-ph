@@ -101,7 +101,7 @@ export const CATEGORIES: CategoryMeta[] = [
   },
   {
     slug: 'videos',
-    label: { en: 'Videos', fil: 'Mga Video' },
+    label: { en: 'Videos', fil: 'Mga Bidyo' },
     description: {
       en: 'Explainers, interviews, civic tech demos, and recorded public forums.',
       fil: 'Mga paliwanag, panayam, demo ng civic tech, at mga nakarekord na pampublikong talakayan.',

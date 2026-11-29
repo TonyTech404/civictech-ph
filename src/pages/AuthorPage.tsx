@@ -129,7 +129,7 @@ export function AuthorPage({
         className="author-page-main"
         style={{
           width: '100%',
-          maxWidth: 1020,
+          maxWidth: 1380,
           margin: '0 auto',
           padding: '40px 24px 32px',
           flex: '1 0 auto',

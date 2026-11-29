@@ -152,10 +152,9 @@ export function SubmitPage({
             style={{
               margin: 0,
               fontFamily: 'Newsreader, Georgia, serif',
-              fontWeight: 500,
-              fontSize: 48,
-              lineHeight: 1.08,
-              letterSpacing: '-0.02em',
+              fontWeight: 600,
+              fontSize: 40,
+              lineHeight: 1.1,
             }}
           >
             {t.submit.title}

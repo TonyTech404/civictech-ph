@@ -235,7 +235,7 @@ function WriteStudio({
     } else {
       setNotice({
         text: isEn
-          ? `Could not find D1 article "${editParam}" to edit.`
+          ? `Could not find article "${editParam}" to edit.`
           : `Hindi nahanap ang artikulong "${editParam}" para i-edit.`,
         isError: true,
       });
@@ -317,11 +317,15 @@ function WriteStudio({
       setNotice({
         text: editingSlug
           ? isEn
-            ? 'Article updated in D1.'
-            : 'Na-update ang artikulo sa D1.'
-          : isEn
-            ? 'Article published to D1!'
-            : 'Nai-publish ang artikulo sa D1!',
+            ? 'Article updated successfully.'
+            : 'Matagumpay na na-update ang artikulo.'
+          : status === 'draft'
+            ? isEn
+              ? 'Draft saved successfully.'
+              : 'Matagumpay na na-save ang draft.'
+            : isEn
+              ? 'Article published successfully!'
+              : 'Matagumpay na nai-publish ang artikulo!',
         isError: false,
       });
       clearCachedD1Articles();
@@ -486,9 +490,9 @@ function WriteStudio({
             style={{
               margin: 0,
               fontFamily: 'Newsreader, Georgia, serif',
-              fontSize: 42,
-              fontWeight: 500,
-              lineHeight: 1.08,
+              fontSize: 40,
+              fontWeight: 600,
+              lineHeight: 1.1,
             }}
           >
             {editingSlug

@@ -262,7 +262,7 @@ export function MobileMenu({
                 </button>
               )}
 
-              <div>
+              <div style={{ position: 'relative' }}>
                 <button
                   type="button"
                   onClick={() => setLangOpen((prev) => !prev)}
@@ -310,9 +310,15 @@ export function MobileMenu({
                 {langOpen && (
                   <div
                     style={{
+                      position: 'absolute',
+                      top: '100%',
+                      left: 0,
+                      right: 0,
+                      zIndex: 20,
                       border: '1px solid #D4D4D4',
                       borderTop: 'none',
                       background: '#fff',
+                      boxShadow: '0 8px 20px rgba(0, 0, 0, 0.1)',
                     }}
                   >
                     <button
@@ -426,7 +432,7 @@ export function MobileMenu({
                     color: '#111',
                   }}
                 >
-                  {lang === 'en' ? 'Articles' : 'Mga Artikulo'}
+                  {lang === 'en' ? 'Articles' : 'Artikulo'}
                 </a>
 
                 {TOP_NAV_CATEGORIES.map((slug) => {
@@ -461,7 +467,7 @@ export function MobileMenu({
                       color: '#111',
                     }}
                   >
-                    {lang === 'en' ? 'Civic Tools & CSO' : 'Mga Civic Tool at CSO'}
+                    {lang === 'en' ? 'Civic Tools & CSO' : 'Civic Tool at CSO'}
                   </a>
                 )}
                 <a
@@ -475,7 +481,7 @@ export function MobileMenu({
                     color: '#111',
                   }}
                 >
-                  {lang === 'en' ? 'Contact' : 'Makipag-ugnayan'}
+                  {lang === 'en' ? 'Contact' : 'Ugnayan'}
                 </a>
               </div>
             </nav>

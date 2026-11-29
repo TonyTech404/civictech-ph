@@ -266,7 +266,7 @@ export function NewsletterPage({
         style={{
           flex: '1 0 auto',
           width: '100%',
-          maxWidth: 1180,
+          maxWidth: 1380,
           margin: '0 auto',
           padding: '40px 24px 72px',
           boxSizing: 'border-box',
@@ -320,7 +320,7 @@ export function NewsletterPage({
               >
                 {isEn ? 'About Civic Tech PH' : 'Tungkol sa Civic Tech PH'}
               </h2>
-              <p style={{ margin: 0, fontFamily: 'Newsreader, Georgia, serif', fontSize: 20, lineHeight: 1.55, color: '#1A1A1A' }}>
+              <p style={{ margin: 0, fontSize: 16, lineHeight: 1.65, color: '#333' }}>
                 {isEn
                   ? 'Civic Tech PH is an independent public-interest newsroom and open directory run by BetterGov.ph volunteers. We document how engineers, researchers, journalists, and civil society groups across the Philippines build digital tools that make government data and public services easier for everyone to use.'
                   : 'Ang Civic Tech PH ay isang malayang newsroom at bukas na direktoryo na pinapatakbo ng mga boluntaryo ng BetterGov.ph. Idinodokumento namin kung paano gumagawa ang mga engineer, mananaliksik, mamamahayag, at civil society group ng mga digital tool para gawing mas malinaw at madaling gamitin ang pampublikong datos at serbisyo.'}

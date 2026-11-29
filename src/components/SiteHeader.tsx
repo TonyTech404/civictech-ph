@@ -343,13 +343,21 @@ export function SiteHeader({
                   : '2px solid transparent',
             }}
           >
-            {lang === 'en' ? 'Articles' : 'Mga Artikulo'}
+            {lang === 'en' ? 'Articles' : 'Artikulo'}
           </a>
 
           {TOP_NAV_CATEGORIES.map((slug) => {
             const cat = getCategoryBySlug(slug);
             if (!cat) return null;
             const isActive = activeCategory === cat.slug;
+            const navLabel =
+              lang === 'fil'
+                ? cat.slug === 'videos'
+                  ? 'Bidyo'
+                  : cat.slug === 'events'
+                    ? 'Kaganapan'
+                    : cat.label.fil
+                : cat.label.en;
             return (
               <a
                 key={cat.slug}
@@ -362,7 +370,7 @@ export function SiteHeader({
                   borderBottom: isActive ? `2px solid ${ACCENT}` : '2px solid transparent',
                 }}
               >
-                {cat.label[lang]}
+                {navLabel}
               </a>
             );
           })}
@@ -383,7 +391,7 @@ export function SiteHeader({
                   : '2px solid transparent',
             }}
           >
-            {lang === 'en' ? 'Civic Tools & CSO' : 'Mga Civic Tool at CSO'}
+            {lang === 'en' ? 'Civic Tools & CSO' : 'Civic Tool at CSO'}
           </a>
 
           <a
@@ -425,7 +433,7 @@ export function SiteHeader({
                   : '2px solid transparent',
             }}
           >
-            {lang === 'en' ? 'Contact' : 'Makipag-ugnayan'}
+            {lang === 'en' ? 'Contact' : 'Ugnayan'}
           </a>
         </nav>
 

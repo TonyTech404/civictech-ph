@@ -325,7 +325,7 @@ export function ArticlePage({
 
       <article>
         {/* GovInsider-style centered 960px header + 16:9 hero */}
-        <div style={{ maxWidth: 1020, margin: '0 auto', padding: '36px 24px 0' }}>
+        <header style={{ maxWidth: 1020, margin: '0 auto', padding: '36px 24px 0' }}>
           <p
             style={{
               margin: '0 0 14px',
@@ -571,10 +571,10 @@ export function ArticlePage({
               </figcaption>
             )}
           </figure>
-        </div>
+        </header>
 
         {/* Reading column aligned to hero image width (960px) */}
-        <div style={{ maxWidth: 1020, margin: '0 auto', padding: '36px 24px 0' }}>
+        <section style={{ maxWidth: 1020, margin: '0 auto', padding: '36px 24px 0' }}>
           <div
             className="body"
             style={{
@@ -797,58 +797,60 @@ export function ArticlePage({
                     : 'Tingnan ang direktoryo →'}
               </a>
             </div>
+          </div>
+        </section>
 
-            {/* Author box */}
+        {/* Author box */}
+        <footer style={{ maxWidth: 1020, margin: '0 auto', padding: '0 24px', boxSizing: 'border-box' }}>
+          <div
+            style={{
+              margin: '40px 0 0',
+              padding: '24px 0 0',
+              borderTop: '1px solid #E5E5E5',
+              display: 'flex',
+              gap: 16,
+              alignItems: 'center',
+              fontFamily: 'Inter, sans-serif',
+            }}
+          >
             <div
+              aria-hidden="true"
               style={{
-                margin: '40px 0 0',
-                padding: '24px 0 0',
-                borderTop: '1px solid #E5E5E5',
+                width: 52,
+                height: 52,
+                borderRadius: '50%',
+                background: '#F4F6FA',
+                border: '1px solid #D9E2F2',
+                color: ACCENT,
+                fontSize: 15,
+                fontWeight: 700,
                 display: 'flex',
-                gap: 16,
                 alignItems: 'center',
-                fontFamily: 'Inter, sans-serif',
+                justifyContent: 'center',
+                flex: 'none',
               }}
             >
-              <div
-                aria-hidden="true"
-                style={{
-                  width: 52,
-                  height: 52,
-                  borderRadius: '50%',
-                  background: '#F4F6FA',
-                  border: '1px solid #D9E2F2',
-                  color: ACCENT,
-                  fontSize: 15,
-                  fontWeight: 700,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  flex: 'none',
-                }}
-              >
-                {authorInitials || 'CT'}
-              </div>
-              <div>
-                <p style={{ margin: 0, fontWeight: 600, fontSize: 15 }}>
-                  <a
-                    href={`/author/${authorSlug}`}
-                    onClick={handleAuthorClick}
-                    style={{ color: '#111', textDecoration: 'underline', textUnderlineOffset: '3px' }}
-                  >
-                    {article.author[lang]}
-                  </a>
-                </p>
-                <p style={{ margin: '4px 0 0', fontSize: 14, lineHeight: 1.5, color: '#555' }}>
-                  {article.authorBio ||
-                    (lang === 'en'
-                      ? 'Independent reporting on open data, digital government, and civic technology in the Philippines.'
-                      : 'Malayang pag-uulat tungkol sa open data, digital na gobyerno, at civic technology sa Pilipinas.')}
-                </p>
-              </div>
+              {authorInitials || 'CT'}
+            </div>
+            <div style={{ minWidth: 0, flex: 1 }}>
+              <p style={{ margin: 0, fontWeight: 600, fontSize: 15 }}>
+                <a
+                  href={`/author/${authorSlug}`}
+                  onClick={handleAuthorClick}
+                  style={{ color: '#111', textDecoration: 'underline', textUnderlineOffset: '3px' }}
+                >
+                  {article.author[lang]}
+                </a>
+              </p>
+              <p style={{ margin: '4px 0 0', fontSize: 14, lineHeight: 1.5, color: '#555' }}>
+                {article.authorBio ||
+                  (lang === 'en'
+                    ? 'Independent reporting on open data, digital government, and civic technology in the Philippines.'
+                    : 'Malayang pag-uulat tungkol sa open data, digital na gobyerno, at civic technology sa Pilipinas.')}
+              </p>
             </div>
           </div>
-        </div>
+        </footer>
       </article>
 
       {/* Related stories grid (3 articles) */}

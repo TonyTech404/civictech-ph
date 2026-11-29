@@ -1751,7 +1751,7 @@ export function ProfilePage({
         className="info-main"
         style={{
           width: '100%',
-          maxWidth: 1120,
+          maxWidth: 1380,
           margin: '0 auto',
           padding: '44px 24px 88px',
           flex: '1 0 auto',

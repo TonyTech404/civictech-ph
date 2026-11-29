@@ -126,45 +126,79 @@ export const INFO_PAGES: Record<InfoPageSlug, InfoPageContent> = {
     kicker: { en: 'Accountability · Public Record', fil: 'Pananagutan · Pampublikong Rekord' },
     title: { en: 'Corrections', fil: 'Mga pagwawasto' },
     deck: {
-      en: 'When we get a fact, link, or directory detail wrong, we fix it promptly and note the change openly.',
-      fil: 'Kapag may mali kaming impormasyon, link, o detalye sa direktoryo, agad namin itong itinatama at malinaw na itinatala.',
+      en: 'When we get a fact, figure, event detail, translation, or directory record wrong, we fix it promptly and document the change openly.',
+      fil: 'Kapag may mali kaming impormasyon, datos, detalye ng kaganapan, salin, o rekord sa direktoryo, agad namin itong itinatama at malinaw na itinatala.',
     },
     sections: [
       {
         heading: {
-          en: 'How we handle corrections',
-          fil: 'Paano kami nagwawasto',
+          en: '1. Articles, Opinion & multimedia',
+          fil: '1. Mga artikulo, Opinyon at multimedia',
         },
         paragraphs: {
           en: [
-            'Substantive factual errors in articles are corrected as soon as verified, with a dated correction note appended to the story explaining what was changed. Minor typographical fixes that do not alter meaning are updated directly.',
+            'Substantive factual errors in reported stories, explainers, data analyses, or event listings — including incorrect figures, agency citations, names, quotes, dates, or registration links — are corrected as soon as verified, with a dated correction note explaining what changed.',
+            'Opinion essays reflect the views of their authors, but factual claims within Opinion pieces are held to the same verification and correction standard. For Video features, inaccuracies in captions, summaries, or source links are updated on the article page.',
+            'Minor typographical, formatting, or broken-link fixes that do not alter meaning are updated directly.',
           ],
           fil: [
-            'Ang mahahalagang pagkakamali sa katotohanan sa mga artikulo ay itinatama agad kapag naberipika, at may kasamang petsa at tala kung ano ang binago.',
+            'Ang mahahalagang pagkakamali sa katotohanan sa mga ulat, gabay, pagsusuri ng datos, o listahan ng kaganapan — tulad ng maling numero, sanggunian ng ahensya, pangalan, petsa, o link — ay itinatama agad kapag naberipika, at may kasamang petsa at tala kung ano ang binago.',
+            'Ang mga sanaysay ng Opinyon ay sumasalamin sa pananaw ng may-akda, ngunit ang mga pahayag ng katotohanan dito ay saklaw ng parehong pamantayan sa pagwawasto. Para sa mga tampok na Bidyo, itinatama ang mga detalye o link sa pahina ng artikulo.',
+            'Ang maliliit na pagkakamali sa baybay o sirang link na hindi nagbabago ng kahulugan ay direktang inaayos.',
           ],
         },
       },
       {
         heading: {
-          en: 'Updating a project or CSO listing',
-          fil: 'Pag-update ng entri ng proyekto o CSO',
+          en: '2. Civic Tools & CSO directory',
+          fil: '2. Direktoryo ng Civic Tools at CSO',
         },
         paragraphs: {
           en: [
-            'If a civic tech project or CSO listing has an outdated stage (Planning, Alpha, Beta, Stable, Archived), broken URL, or incorrect sector, anyone can submit an update directly through our public submission workflow.',
-            'Every update creates a transparent Pull Request on GitHub so changes to the public directory remain auditable.',
+            'If a project or Civil Society Organization listing on /civictools has an outdated stage (Planning, Alpha, Beta, Stable, Archived), broken website or repository link, or incorrect sector, anyone can submit an update through our public directory form (/civictools/submit#update).',
+            'Every directory update creates a transparent Pull Request on GitHub so changes to the public catalog remain open and auditable.',
           ],
           fil: [
-            'Kung ang isang proyekto o CSO ay may lumang antas (Stage), sirang link, o maling sektor, maaaring magsumite ng update ang sinuman sa pamamagitan ng aming pampublikong form.',
-            'Bawat update ay gumagawa ng Pull Request sa GitHub upang manatiling malinaw at nasusuri ang kasaysayan ng direktoryo.',
+            'Kung ang isang proyekto o Civil Society Organization sa /civictools ay may lumang antas (Stage), sirang link, o maling sektor, maaaring magsumite ng update ang sinuman sa /civictools/submit#update.',
+            'Bawat update sa direktoryo ay gumagawa ng pampublikong Pull Request sa GitHub upang manatiling malinaw at nasusuri ang kasaysayan nito.',
+          ],
+        },
+      },
+      {
+        heading: {
+          en: '3. Newsletter dispatches & translations',
+          fil: '3. Newsletter at mga salin',
+        },
+        paragraphs: {
+          en: [
+            'If a material factual error appears in The Civic Tech Weekly email dispatch, we correct the corresponding story on civictech.ph immediately and note the correction in the following issue when warranted.',
+            'Because civictech.ph publishes in both English and Filipino, translation errors that alter the meaning of a report or policy summary are corrected promptly across both language editions.',
+          ],
+          fil: [
+            'Kung may mahalagang pagkakamali sa ipinadalang isyu ng The Civic Tech Weekly, agad naming itinatama ang kaugnay na artikulo sa civictech.ph at itinatala ang pagwawasto sa susunod na isyu kung kinakailangan.',
+            'Dahil naglalathala ang civictech.ph sa Ingles at Filipino, agad na itinatama ang mga pagkakamali sa pagsasalin na nakakaapekto sa kahulugan ng ulat.',
+          ],
+        },
+      },
+      {
+        heading: {
+          en: '4. How to request a correction',
+          fil: '4. Paano humiling ng pagwawasto',
+        },
+        paragraphs: {
+          en: [
+            'To report an error in any article, event listing, video page, or newsletter dispatch, reach out through our Contact & Newsroom Tip Line and select "Correction / Fact Check". Please include the page URL, the specific passage in question, and any supporting primary source (such as an official .gov.ph document, budget record, or public repository).',
+          ],
+          fil: [
+            'Upang mag-ulat ng pagkakamali sa anumang artikulo, kaganapan, bidyo, o newsletter, makipag-ugnayan sa amin sa Contact & Newsroom Tip Line at piliin ang "Correction / Fact Check". Mangyaring isama ang URL ng pahina, ang bahaging may mali, at ang opisyal na sanggunian.',
           ],
         },
       },
     ],
     cta: {
-      label: { en: 'Post a directory update →', fil: 'Mag-post ng update sa direktoryo →' },
-      href: '/civictools/submit#update',
-      route: 'submit',
+      label: { en: 'Request a correction →', fil: 'Humiling ng pagwawasto →' },
+      href: '/contact',
+      route: 'contact',
     },
   },
   volunteer: {
