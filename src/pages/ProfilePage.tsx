@@ -1751,6 +1751,7 @@ function ApiKeysCard({
   const [newPlaintext, setNewPlaintext] = useState<string | null>(null);
   const [copiedKey, setCopiedKey] = useState(false);
   const [copiedMcp, setCopiedMcp] = useState(false);
+  const [showDocs, setShowDocs] = useState(false);
   const [notice, setNotice] = useState<{ text: string; isError: boolean } | null>(null);
 
   const mcpEndpoint =
@@ -1896,6 +1897,9 @@ function ApiKeysCard({
         border: '1px solid #E5E5E5',
         borderTop: `2px solid ${ACCENT}`,
         background: '#fff',
+        minWidth: 0,
+        maxWidth: '100%',
+        boxSizing: 'border-box',
       }}
     >
       <div
@@ -1969,6 +1973,7 @@ function ApiKeysCard({
             display: 'flex',
             flexDirection: 'column',
             gap: 16,
+            minWidth: 0,
           }}
         >
           <form
@@ -2155,6 +2160,9 @@ function ApiKeysCard({
               display: 'flex',
               flexDirection: 'column',
               gap: 8,
+              minWidth: 0,
+              maxWidth: '100%',
+              boxSizing: 'border-box',
             }}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
@@ -2187,11 +2195,120 @@ function ApiKeysCard({
                 border: '1px solid #E5E5E5',
                 fontSize: 12,
                 lineHeight: 1.45,
-                overflowX: 'auto',
+                maxWidth: '100%',
+                whiteSpace: 'pre-wrap',
+                wordBreak: 'break-all',
+                boxSizing: 'border-box',
               }}
             >
               {mcpConfigSnippet}
             </pre>
+          </div>
+
+          <div
+            style={{
+              padding: 14,
+              background: '#FAFAFA',
+              border: '1px solid #E5E5E5',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 10,
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+              <span style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: '#333' }}>
+                {isEn ? 'Private API & MCP Documentation' : 'Pribadong Dokumentasyon ng API at MCP'}
+              </span>
+              <button
+                type="button"
+                onClick={() => setShowDocs((prev) => !prev)}
+                style={{
+                  minHeight: 30,
+                  padding: '0 10px',
+                  border: '1px solid #D4D4D4',
+                  background: '#fff',
+                  color: '#111',
+                  fontFamily: 'inherit',
+                  fontSize: 12,
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                {showDocs
+                  ? isEn
+                    ? 'Hide docs'
+                    : 'Itago'
+                  : isEn
+                    ? 'View docs'
+                    : 'Tingnan'}
+              </button>
+            </div>
+
+            {showDocs && (
+              <div
+                style={{
+                  padding: 12,
+                  background: '#fff',
+                  border: '1px solid #E5E5E5',
+                  fontSize: 12.5,
+                  lineHeight: 1.55,
+                  color: '#222',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 10,
+                  minWidth: 0,
+                  overflowWrap: 'anywhere',
+                  wordBreak: 'break-word',
+                  boxSizing: 'border-box',
+                }}
+              >
+                <div>
+                  <strong style={{ color: '#111' }}>
+                    {isEn ? 'Authentication' : 'Pagpapatunay'}
+                  </strong>
+                  <p style={{ margin: '4px 0 0', color: '#444' }}>
+                    {isEn
+                      ? 'Send your personal key in the Authorization header on every MCP or REST request:'
+                      : 'Ilagay ang iyong API key sa Authorization header sa bawat MCP o REST request:'}{' '}
+                    <code>Authorization: Bearer ctph_...</code>
+                  </p>
+                </div>
+
+                <div>
+                  <strong style={{ color: '#111' }}>
+                    {isEn ? 'MCP Tools (/api/mcp · JSON-RPC 2.0)' : 'Mga MCP Tool (/api/mcp · JSON-RPC 2.0)'}
+                  </strong>
+                  <ul style={{ margin: '4px 0 0', paddingLeft: 18, color: '#333' }}>
+                    <li><code>list_articles</code> — {isEn ? 'List published & draft articles (category, status, limit)' : 'Listahan ng published at draft na artikulo'}</li>
+                    <li><code>get_article</code> — {isEn ? 'Fetch full article details by slug' : 'Kunin ang buong artikulo gamit ang slug'}</li>
+                    <li><code>create_article</code> — {isEn ? 'Create a draft or published article (title, deck, content, category, status)' : 'Gumawa ng draft o published na artikulo'}</li>
+                    <li><code>update_article</code> — {isEn ? 'Update an existing article by slug (optional updateAuthor: true)' : 'I-update ang artikulo gamit ang slug'}</li>
+                    <li><code>delete_article</code> — {isEn ? 'Delete an article by slug (admin role only)' : 'Tanggalin ang artikulo (admin lang)'}</li>
+                    <li><code>upload_image</code> — {isEn ? 'Upload base64 or imageUrl to CDN and get back a jsDelivr URL' : 'Mag-upload ng larawan sa CDN'}</li>
+                  </ul>
+                </div>
+
+                <div>
+                  <strong style={{ color: '#111' }}>
+                    {isEn ? 'REST Endpoints' : 'Mga REST Endpoint'}
+                  </strong>
+                  <ul style={{ margin: '4px 0 0', paddingLeft: 18, color: '#333' }}>
+                    <li><code>GET /api/articles?all=1</code> · <code>GET /api/articles?slug=...</code></li>
+                    <li><code>POST /api/articles</code> · <code>PATCH /api/articles</code> · <code>DELETE /api/articles?slug=...</code></li>
+                    <li><code>POST /api/upload-image</code> (<code>{'{ base64, mimeType, filename }'}</code>)</li>
+                  </ul>
+                </div>
+
+                <div>
+                  <strong style={{ color: '#111' }}>
+                    {isEn ? 'Valid Categories' : 'Mga Wastong Kategorya'}
+                  </strong>
+                  <p style={{ margin: '4px 0 0', color: '#444' }}>
+                    <code>open-data</code>, <code>budget</code>, <code>elections</code>, <code>policy</code>, <code>digital-services</code>, <code>tools</code>, <code>opinion</code>, <code>community</code>, <code>videos</code>, <code>events</code>
+                  </p>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       )}
