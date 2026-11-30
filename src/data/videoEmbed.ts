@@ -36,7 +36,7 @@ export function parseVideoEmbed(rawUrl?: string): VideoEmbedInfo | null {
       return {
         provider: 'youtube',
         embedUrl: `https://www.youtube-nocookie.com/embed/${id}`,
-        thumbnailUrl: `https://img.youtube.com/vi/${id}/mqdefault.jpg`,
+        thumbnailUrl: `https://img.youtube.com/vi/${id}/maxresdefault.jpg`,
       };
     }
   }
@@ -53,7 +53,7 @@ export function parseVideoEmbed(rawUrl?: string): VideoEmbedInfo | null {
       return {
         provider: 'youtube',
         embedUrl: `https://www.youtube-nocookie.com/embed/${id}`,
-        thumbnailUrl: `https://img.youtube.com/vi/${id}/mqdefault.jpg`,
+        thumbnailUrl: `https://img.youtube.com/vi/${id}/maxresdefault.jpg`,
       };
     }
   }
@@ -92,4 +92,15 @@ export function resolveArticleImage(photoUrl: string | undefined, slug: string):
     return video.thumbnailUrl || getArticlePhoto(slug);
   }
   return photoUrl || getArticlePhoto(slug);
+}
+
+/**
+ * Fallback from maxresdefault.jpg to hqdefault.jpg when an older YouTube video
+ * lacks a 720p thumbnail.
+ */
+export function handleVideoThumbError(e: { currentTarget: HTMLImageElement }): void {
+  const img = e.currentTarget;
+  if (img.src.endsWith('/maxresdefault.jpg')) {
+    img.src = img.src.replace('/maxresdefault.jpg', '/hqdefault.jpg');
+  }
 }

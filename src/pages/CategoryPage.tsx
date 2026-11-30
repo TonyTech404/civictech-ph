@@ -8,7 +8,7 @@ import {
   getCategoryBySlug,
   type CategorySlug,
 } from '../data/articles';
-import { resolveArticleImage } from '../data/videoEmbed';
+import { handleVideoThumbError, resolveArticleImage } from '../data/videoEmbed';
 import {
   mapD1RowToArticle,
   readCachedD1Articles,
@@ -282,6 +282,7 @@ export function CategoryPage({
                         src={resolveArticleImage(story.photoUrl, story.slug)}
                         alt={story.photoLabel[lang]}
                         loading="lazy"
+                        onError={handleVideoThumbError}
                       />
                     </div>
                     <div className="category-story-body" style={{ flex: '999 1 280px', minWidth: 0 }}>
@@ -428,6 +429,7 @@ export function CategoryPage({
                           src={resolveArticleImage(story.photoUrl, story.slug)}
                           alt={story.title[lang]}
                           loading="lazy"
+                          onError={handleVideoThumbError}
                         />
                       </div>
                     </a>

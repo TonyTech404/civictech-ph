@@ -9,7 +9,7 @@ import {
   ARTICLES,
   type CategorySlug,
 } from '../data/articles';
-import { parseVideoEmbed, resolveArticleImage } from '../data/videoEmbed';
+import { handleVideoThumbError, parseVideoEmbed, resolveArticleImage } from '../data/videoEmbed';
 import {
   mapD1RowToArticle,
   readCachedD1Articles,
@@ -897,6 +897,7 @@ export function ArticlePage({
                   src={resolveArticleImage((story as CachedArticleItem).photoUrl, story.slug)}
                   alt={story.photoLabel[lang]}
                   loading="lazy"
+                  onError={handleVideoThumbError}
                 />
               </div>
               <p

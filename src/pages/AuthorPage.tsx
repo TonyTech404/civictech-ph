@@ -12,7 +12,7 @@ import {
 } from '../data/articlesCache';
 import type { Lang } from '../data/i18n';
 import type { InfoPageSlug } from '../data/infoPages';
-import { resolveArticleImage } from '../data/videoEmbed';
+import { handleVideoThumbError, resolveArticleImage } from '../data/videoEmbed';
 
 const ACCENT = '#0B3D91';
 
@@ -232,6 +232,7 @@ export function AuthorPage({
                       src={resolveArticleImage(story.photoUrl, story.slug)}
                       alt={story.photoLabel[lang]}
                       loading="lazy"
+                      onError={handleVideoThumbError}
                     />
                   </div>
                   <div className="author-story-body" style={{ flex: '999 1 280px', minWidth: 0 }}>

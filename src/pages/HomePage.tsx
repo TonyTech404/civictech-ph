@@ -6,7 +6,7 @@ import {
   getCategoryBySlug,
   type CategorySlug,
 } from '../data/articles';
-import { resolveArticleImage } from '../data/videoEmbed';
+import { handleVideoThumbError, resolveArticleImage } from '../data/videoEmbed';
 import {
   mapD1RowToArticle,
   readCachedD1Articles,
@@ -608,6 +608,7 @@ export function HomePage({
                         src={resolveArticleImage(story.photoUrl, story.slug)}
                         alt={story.title[lang]}
                         loading="lazy"
+                        onError={handleVideoThumbError}
                       />
                       <span
                         aria-hidden="true"
@@ -729,6 +730,7 @@ export function HomePage({
                           src={resolveArticleImage(story.photoUrl, story.slug)}
                           alt={story.title[lang]}
                           loading="lazy"
+                          onError={handleVideoThumbError}
                         />
                       </div>
                       <p
@@ -907,6 +909,7 @@ export function HomePage({
                           src={resolveArticleImage(story.photoUrl, story.slug)}
                           alt={story.title[lang]}
                           loading="lazy"
+                          onError={handleVideoThumbError}
                         />
                         <span
                           aria-hidden="true"
