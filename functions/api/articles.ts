@@ -202,6 +202,7 @@ export async function onRequestPost({ request, env }: PagesContext) {
 
   let body: {
     seedArticles?: SeedArticleInput[];
+    slug?: string;
     title?: string;
     deck?: string;
     category?: string;
@@ -278,7 +279,8 @@ export async function onRequestPost({ request, env }: PagesContext) {
       await env.DB.prepare('UPDATE articles SET is_long_read = 0 WHERE is_long_read = 1').run();
     }
 
-    const baseSlug = slugify(title) || 'story';
+    const requestedSlug = slugify(body.slug || '');
+    const baseSlug = requestedSlug || slugify(title) || 'story';
     const slug = await findUniqueSlug(env.DB, baseSlug);
     const kicker = (body.kicker || category.replace(/-/g, ' ')).trim();
 

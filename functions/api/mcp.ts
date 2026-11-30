@@ -99,6 +99,11 @@ const TOOLS = [
       type: 'object',
       required: ['title', 'deck', 'content'],
       properties: {
+        slug: {
+          type: 'string',
+          description:
+            'Optional clean custom URL slug (e.g. "2027-budget-cuts"); auto-generated from title if omitted',
+        },
         title: { type: 'string', description: 'Headline of the article' },
         deck: { type: 'string', description: 'Short 1-2 sentence summary / deck' },
         content: { type: 'string', description: 'Full article body in Markdown (use ## for subheadings)' },

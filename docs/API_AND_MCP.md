@@ -122,7 +122,7 @@ Fetches a single article by slug (retrieves both `published` and `draft` article
 Creates a new article and automatically generates a unique URL slug (with `-2`, `-3` suffix on collisions).
 
 - **Required:** `title`, `deck`, `content` (Markdown; `##` for subheadings, `**bold**`, `[link](url)`, `> quote`, `- list`, bare URLs auto-linked, single `\n` preserved)
-- **Optional:** `category` (default `"open-data"`), `kicker` (default derived from `category`), `authorName` (default API key profile name or `"Civic Tech Newsroom"`), `authorBio`, `photoUrl`, `status` (`"published"` | `"draft"`), `isFeatured` (boolean), `isLongRead` (boolean), `eventDate`, `eventLocation`, `eventUrl`
+- **Optional:** `slug` (custom clean URL slug, e.g. `"2027-budget-cuts"`; auto-generated from `title` if omitted), `category` (default `"open-data"`), `kicker` (default derived from `category`), `authorName` (default API key profile name or `"Civic Tech Newsroom"`), `authorBio`, `photoUrl`, `status` (`"published"` | `"draft"`), `isFeatured` (boolean), `isLongRead` (boolean), `eventDate`, `eventLocation`, `eventUrl`
 - **Status behavior:**
   - **API default:** `"published"`
   - **AI recommendation:** Always explicitly set `"status": "draft"` unless the user explicitly asks to publish live.

@@ -55,6 +55,7 @@ function WriteStudio({
   const [loadingList, setLoadingList] = useState(false);
 
   const [editingSlug, setEditingSlug] = useState<string | null>(null);
+  const [customSlug, setCustomSlug] = useState('');
   const [originalAuthorName, setOriginalAuthorName] = useState<string>('');
   const [updateAuthor, setUpdateAuthor] = useState(false);
   const [category, setCategory] = useState<CategorySlug>('open-data');
@@ -186,6 +187,7 @@ function WriteStudio({
 
   const resetForm = () => {
     setEditingSlug(null);
+    setCustomSlug('');
     setOriginalAuthorName('');
     setUpdateAuthor(false);
     setCategory('open-data');
@@ -281,7 +283,7 @@ function WriteStudio({
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
         body: JSON.stringify({
-          slug: editingSlug ?? undefined,
+          slug: editingSlug ?? (customSlug.trim() || undefined),
           category,
           kicker,
           title,
@@ -778,6 +780,55 @@ function WriteStudio({
               placeholder={isEn ? 'Enter article headline…' : 'Ilagay ang pamagat…'}
               style={inputStyle}
             />
+          </div>
+
+          <div>
+            <label htmlFor="write-slug" style={labelStyle}>
+              {isEn ? 'URL Slug (optional)' : 'URL Slug (opsyonal)'}
+            </label>
+            {editingSlug ? (
+              <p
+                style={{
+                  margin: 0,
+                  padding: '10px 12px',
+                  border: '1px solid #E5E5E5',
+                  background: '#FAFAFA',
+                  fontSize: 13,
+                  color: '#555',
+                  wordBreak: 'break-all',
+                }}
+              >
+                <code>/article/{editingSlug}</code>
+              </p>
+            ) : (
+              <>
+                <input
+                  id="write-slug"
+                  type="text"
+                  value={customSlug}
+                  onChange={(e) => setCustomSlug(e.target.value)}
+                  placeholder={
+                    isEn
+                      ? 'e.g. 2027-national-budget-cuts (leave blank to auto-generate from headline)'
+                      : 'hal. 2027-national-budget-cuts (iwanang blangko para awtomatikong gawin)'
+                  }
+                  style={inputStyle}
+                />
+                <p style={{ margin: '5px 0 0', fontSize: 12, color: '#666', wordBreak: 'break-all' }}>
+                  {isEn ? 'Preview:' : 'Silip:'}{' '}
+                  <code>
+                    /article/
+                    {(customSlug.trim() || title.trim() || 'your-article-slug')
+                      .normalize('NFKD')
+                      .replace(/[\u0300-\u036f]/g, '')
+                      .toLowerCase()
+                      .replace(/[^a-z0-9]+/g, '-')
+                      .replace(/^-+|-+$/g, '')
+                      .slice(0, 72) || 'story'}
+                  </code>
+                </p>
+              </>
+            )}
           </div>
 
           <div>
