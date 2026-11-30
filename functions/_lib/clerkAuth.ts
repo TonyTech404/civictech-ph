@@ -1,3 +1,5 @@
+import { ensureApiKeysTable, sha256Hex, type ApiKeyRow, type D1Database } from './apiKeys';
+
 interface JwkKey {
   kid?: string;
   kty: string;
@@ -11,6 +13,7 @@ export interface VerifiedClerkUser {
   userId: string;
   role: string;
   email: string;
+  name?: string;
 }
 
 const DEFAULT_CLERK_ISSUER = 'https://lasting-dove-9316.clerk.accounts.dev';
@@ -119,4 +122,47 @@ export async function verifyClerkRequest(
   } catch {
     return null;
   }
+}
+
+export async function verifyApiOrClerkRequest(
+  request: Request,
+  env: { CLERK_ISSUER?: string; DB?: D1Database }
+): Promise<VerifiedClerkUser | null> {
+  const authHeader = request.headers.get('Authorization') || '';
+  if (!authHeader.startsWith('Bearer ')) return null;
+  const token = authHeader.slice('Bearer '.length).trim();
+
+  if (token.startsWith('ctph_')) {
+    if (!env.DB) return null;
+    try {
+      await ensureApiKeysTable(env.DB);
+      const keyHash = await sha256Hex(token);
+      const row = await env.DB.prepare(
+        `SELECT id, user_id, user_email, user_name, role
+         FROM api_keys
+         WHERE key_hash = ? AND revoked_at IS NULL
+         LIMIT 1`
+      )
+        .bind(keyHash)
+        .first<Pick<ApiKeyRow, 'id' | 'user_id' | 'user_email' | 'user_name' | 'role'>>();
+
+      if (!row) return null;
+
+      await env.DB.prepare("UPDATE api_keys SET last_used_at = datetime('now') WHERE id = ?")
+        .bind(row.id)
+        .run()
+        .catch(() => {});
+
+      return {
+        userId: row.user_id,
+        role: (row.role || '').toLowerCase(),
+        email: row.user_email || '',
+        name: row.user_name || '',
+      };
+    } catch {
+      return null;
+    }
+  }
+
+  return verifyClerkRequest(request, env.CLERK_ISSUER);
 }

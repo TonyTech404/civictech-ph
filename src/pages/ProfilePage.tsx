@@ -899,6 +899,14 @@ function ClerkProfileContent({
               </section>
             )}
 
+      {canPublish && (
+        <ApiKeysCard
+          isEn={isEn}
+          getToken={getToken}
+          userName={[user?.firstName, user?.lastName].filter(Boolean).join(' ')}
+        />
+      )}
+
       {/* Team roles (admin only) */}
       {isAdmin && (
         <section
@@ -1711,6 +1719,480 @@ function NewsletterStudioCard({
               )}
             </>
           )}
+        </div>
+      )}
+    </section>
+  );
+}
+
+interface ApiKeyItem {
+  id: number;
+  label: string;
+  key_prefix: string;
+  role: string;
+  last_used_at: string | null;
+  created_at: string;
+}
+
+function ApiKeysCard({
+  isEn,
+  getToken,
+  userName,
+}: {
+  isEn: boolean;
+  getToken: () => Promise<string | null>;
+  userName: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [keys, setKeys] = useState<ApiKeyItem[]>([]);
+  const [label, setLabel] = useState('');
+  const [creating, setCreating] = useState(false);
+  const [newPlaintext, setNewPlaintext] = useState<string | null>(null);
+  const [copiedKey, setCopiedKey] = useState(false);
+  const [copiedMcp, setCopiedMcp] = useState(false);
+  const [notice, setNotice] = useState<{ text: string; isError: boolean } | null>(null);
+
+  const mcpEndpoint =
+    typeof window !== 'undefined' ? `${window.location.origin}/api/mcp` : 'https://civictech.ph/api/mcp';
+
+  const mcpConfigSnippet = JSON.stringify(
+    {
+      mcpServers: {
+        'civictech-ph': {
+          url: mcpEndpoint,
+          headers: {
+            Authorization: `Bearer ${newPlaintext || '<YOUR_API_KEY>'}`,
+          },
+        },
+      },
+    },
+    null,
+    2
+  );
+
+  const loadKeys = async () => {
+    setLoading(true);
+    setNotice(null);
+    try {
+      const token = await getToken();
+      const res = await fetch('/api/keys', {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        keys?: ApiKeyItem[];
+        error?: string;
+      };
+      if (!res.ok || !data.ok) {
+        setNotice({
+          text: data.error || (isEn ? 'Could not load API keys.' : 'Hindi ma-load ang mga API key.'),
+          isError: true,
+        });
+        return;
+      }
+      setKeys(data.keys ?? []);
+    } catch {
+      setNotice({
+        text: isEn ? 'Network error loading API keys.' : 'May error sa pag-load ng API keys.',
+        isError: true,
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleCreate = async (e: FormEvent) => {
+    e.preventDefault();
+    setCreating(true);
+    setNotice(null);
+    setNewPlaintext(null);
+    setCopiedKey(false);
+    try {
+      const token = await getToken();
+      const res = await fetch('/api/keys', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({
+          label: label.trim() || 'AI Client',
+          userName,
+        }),
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        key?: ApiKeyItem;
+        plaintextKey?: string;
+        error?: string;
+      };
+      if (!res.ok || !data.ok || !data.plaintextKey) {
+        setNotice({
+          text: data.error || (isEn ? 'Could not generate API key.' : 'Hindi makagawa ng API key.'),
+          isError: true,
+        });
+        return;
+      }
+      setNewPlaintext(data.plaintextKey);
+      setLabel('');
+      if (data.key) {
+        setKeys((prev) => [data.key!, ...prev]);
+      } else {
+        await loadKeys();
+      }
+    } catch {
+      setNotice({
+        text: isEn ? 'Network error creating API key.' : 'May error sa paggawa ng API key.',
+        isError: true,
+      });
+    } finally {
+      setCreating(false);
+    }
+  };
+
+  const handleRevoke = async (id: number) => {
+    setNotice(null);
+    try {
+      const token = await getToken();
+      const res = await fetch(`/api/keys?id=${id}`, {
+        method: 'DELETE',
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+      if (!res.ok || !data.ok) {
+        setNotice({
+          text: data.error || (isEn ? 'Could not revoke API key.' : 'Hindi ma-revoke ang API key.'),
+          isError: true,
+        });
+        return;
+      }
+      setKeys((prev) => prev.filter((k) => k.id !== id));
+    } catch {
+      setNotice({
+        text: isEn ? 'Network error revoking API key.' : 'May error sa pag-revoke ng API key.',
+        isError: true,
+      });
+    }
+  };
+
+  const copyText = (text: string, which: 'key' | 'mcp') => {
+    navigator.clipboard?.writeText(text).then(() => {
+      if (which === 'key') {
+        setCopiedKey(true);
+        setTimeout(() => setCopiedKey(false), 2000);
+      } else {
+        setCopiedMcp(true);
+        setTimeout(() => setCopiedMcp(false), 2000);
+      }
+    });
+  };
+
+  return (
+    <section
+      className="profile-section"
+      style={{
+        padding: '20px 22px',
+        border: '1px solid #E5E5E5',
+        borderTop: `2px solid ${ACCENT}`,
+        background: '#fff',
+      }}
+    >
+      <div
+        className="profile-nl-header"
+        style={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          gap: 14,
+        }}
+      >
+        <div style={{ flex: '1 1 200px', minWidth: 0 }}>
+          <h2
+            style={{
+              margin: '0 0 4px',
+              fontFamily: 'Newsreader, Georgia, serif',
+              fontSize: 21,
+              fontWeight: 500,
+            }}
+          >
+            {isEn ? 'API Keys & MCP' : 'Mga API Key at MCP'}
+          </h2>
+          <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5, color: '#555' }}>
+            {isEn
+              ? 'Generate an API key to publish or edit articles from AI clients via MCP.'
+              : 'Gumawa ng API key upang makapag-publish o makapag-edit mula sa mga AI client gamit ang MCP.'}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => {
+            const next = !open;
+            setOpen(next);
+            if (next && keys.length === 0 && !loading) {
+              loadKeys();
+            }
+          }}
+          style={{
+            flex: 'none',
+            width: 170,
+            minHeight: 36,
+            padding: '0 14px',
+            border: '1px solid #D4D4D4',
+            background: '#fff',
+            color: '#111',
+            fontFamily: 'inherit',
+            fontSize: 13,
+            fontWeight: 600,
+            whiteSpace: 'nowrap',
+            textAlign: 'center',
+            cursor: 'pointer',
+          }}
+        >
+          {open
+            ? isEn
+              ? 'Hide API keys'
+              : 'Itago ang API keys'
+            : isEn
+              ? 'Manage API keys'
+              : 'Pamahalaan ang API keys'}
+        </button>
+      </div>
+
+      {open && (
+        <div
+          style={{
+            marginTop: 18,
+            paddingTop: 16,
+            borderTop: '1px solid #EFEFEF',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 16,
+          }}
+        >
+          <form
+            onSubmit={handleCreate}
+            style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}
+          >
+            <input
+              type="text"
+              value={label}
+              onChange={(e) => setLabel(e.target.value)}
+              placeholder={isEn ? 'Key label (e.g. Claude Desktop, Cursor)' : 'Pangalan ng key (hal. Claude)'}
+              maxLength={60}
+              style={{
+                flex: '1 1 220px',
+                minWidth: 0,
+                minHeight: 40,
+                padding: '0 12px',
+                border: '1px solid #D4D4D4',
+                fontFamily: 'inherit',
+                fontSize: 13,
+                boxSizing: 'border-box',
+              }}
+            />
+            <button
+              type="submit"
+              disabled={creating}
+              style={{
+                minHeight: 40,
+                padding: '0 18px',
+                border: 'none',
+                background: ACCENT,
+                color: '#fff',
+                fontFamily: 'inherit',
+                fontSize: 13,
+                fontWeight: 600,
+                cursor: creating ? 'wait' : 'pointer',
+                opacity: creating ? 0.7 : 1,
+                whiteSpace: 'nowrap',
+              }}
+            >
+              {creating
+                ? isEn
+                  ? 'Generating…'
+                  : 'Ginagawa…'
+                : isEn
+                  ? 'Generate API key'
+                  : 'Gumawa ng API key'}
+            </button>
+          </form>
+
+          {newPlaintext && (
+            <div
+              role="status"
+              style={{
+                padding: 14,
+                background: '#F4F6FA',
+                border: `1px solid ${ACCENT}`,
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 8,
+              }}
+            >
+              <p style={{ margin: 0, fontSize: 12, fontWeight: 700, color: ACCENT }}>
+                {isEn
+                  ? 'Copy your API key now — it will not be shown again:'
+                  : 'Kopyahin ang iyong API key ngayon — hindi na ito ipapakita muli:'}
+              </p>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+                <code
+                  style={{
+                    flex: '1 1 220px',
+                    minWidth: 0,
+                    padding: '8px 10px',
+                    background: '#fff',
+                    border: '1px solid #D9E2F2',
+                    fontSize: 12.5,
+                    wordBreak: 'break-all',
+                  }}
+                >
+                  {newPlaintext}
+                </code>
+                <button
+                  type="button"
+                  onClick={() => copyText(newPlaintext, 'key')}
+                  style={{
+                    minHeight: 36,
+                    padding: '0 14px',
+                    border: 'none',
+                    background: ACCENT,
+                    color: '#fff',
+                    fontFamily: 'inherit',
+                    fontSize: 12,
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                  }}
+                >
+                  {copiedKey ? (isEn ? 'Copied!' : 'Nakopya!') : isEn ? 'Copy key' : 'Kopyahin'}
+                </button>
+              </div>
+            </div>
+          )}
+
+          {notice && (
+            <p
+              role="alert"
+              style={{
+                margin: 0,
+                fontSize: 12,
+                fontWeight: 600,
+                color: notice.isError ? '#C62828' : ACCENT,
+              }}
+            >
+              {notice.text}
+            </p>
+          )}
+
+          {loading ? (
+            <p style={{ margin: 0, fontSize: 13, color: '#666' }}>
+              {isEn ? 'Loading keys…' : 'Nilo-load ang mga key…'}
+            </p>
+          ) : keys.length === 0 ? (
+            <p style={{ margin: 0, fontSize: 13, color: '#666' }}>
+              {isEn
+                ? 'No active API keys yet. Generate one above to connect an AI client.'
+                : 'Wala pang aktibong API key.'}
+            </p>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              {keys.map((k) => (
+                <div
+                  key={k.id}
+                  style={{
+                    padding: '10px 12px',
+                    border: '1px solid #E5E5E5',
+                    background: '#FAFAFA',
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    gap: 10,
+                  }}
+                >
+                  <div style={{ minWidth: 0, flex: '1 1 200px' }}>
+                    <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: '#111' }}>
+                      {k.label}{' '}
+                      <code style={{ fontWeight: 400, fontSize: 12, color: '#555' }}>
+                        {k.key_prefix}…
+                      </code>
+                    </p>
+                    <p style={{ margin: '2px 0 0', fontSize: 11.5, color: '#666' }}>
+                      {isEn ? 'Created:' : 'Ginawa:'} {k.created_at.slice(0, 10)}
+                      {k.last_used_at
+                        ? ` · ${isEn ? 'Last used:' : 'Huling ginamit:'} ${k.last_used_at.slice(0, 10)}`
+                        : ` · ${isEn ? 'Never used' : 'Hindi pa nagagamit'}`}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleRevoke(k.id)}
+                    style={{
+                      minHeight: 32,
+                      padding: '0 12px',
+                      border: '1px solid #D4D4D4',
+                      background: '#fff',
+                      color: '#C62828',
+                      fontFamily: 'inherit',
+                      fontSize: 12,
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {isEn ? 'Revoke' : 'I-revoke'}
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <div
+            style={{
+              padding: 14,
+              background: '#FAFAFA',
+              border: '1px solid #E5E5E5',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 8,
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+              <span style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: '#333' }}>
+                {isEn ? 'Remote MCP Endpoint Config' : 'Config ng Remote MCP Endpoint'}
+              </span>
+              <button
+                type="button"
+                onClick={() => copyText(mcpConfigSnippet, 'mcp')}
+                style={{
+                  minHeight: 30,
+                  padding: '0 10px',
+                  border: '1px solid #D4D4D4',
+                  background: '#fff',
+                  color: '#111',
+                  fontFamily: 'inherit',
+                  fontSize: 12,
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                {copiedMcp ? (isEn ? 'Copied!' : 'Nakopya!') : isEn ? 'Copy config' : 'Kopyahin ang config'}
+              </button>
+            </div>
+            <pre
+              style={{
+                margin: 0,
+                padding: 10,
+                background: '#fff',
+                border: '1px solid #E5E5E5',
+                fontSize: 12,
+                lineHeight: 1.45,
+                overflowX: 'auto',
+              }}
+            >
+              {mcpConfigSnippet}
+            </pre>
+          </div>
         </div>
       )}
     </section>

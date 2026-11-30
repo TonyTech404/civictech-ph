@@ -1,4 +1,4 @@
-import { verifyClerkRequest } from '../_lib/clerkAuth';
+import { verifyApiOrClerkRequest } from '../_lib/clerkAuth';
 
 interface D1PreparedStatement {
   bind(...values: unknown[]): D1PreparedStatement;
@@ -145,7 +145,7 @@ export async function onRequestGet({ request, env }: PagesContext) {
   }
 
   if (includeDrafts) {
-    const user = await verifyClerkRequest(request, env.CLERK_ISSUER);
+    const user = await verifyApiOrClerkRequest(request, env);
     if (!user || !canEdit(user.role)) {
       return json({ ok: false, error: 'Editor or admin role required.' }, 403);
     }
@@ -189,7 +189,7 @@ export async function onRequestPost({ request, env }: PagesContext) {
     return json({ ok: false, error: 'D1 database binding (DB) is not configured.' }, 503);
   }
 
-  const user = await verifyClerkRequest(request, env.CLERK_ISSUER);
+  const user = await verifyApiOrClerkRequest(request, env);
   if (!user) {
     return json({ ok: false, error: 'Authentication required.' }, 401);
   }
@@ -255,7 +255,7 @@ export async function onRequestPost({ request, env }: PagesContext) {
   const deck = (body.deck || '').trim();
   const category = (body.category || 'open-data').trim();
   const content = (body.content || '').trim();
-  const authorName = (body.authorName || 'Civic Tech Newsroom').trim();
+  const authorName = (body.authorName || user.name || 'Civic Tech Newsroom').trim();
   const authorBio = String((body as { authorBio?: string }).authorBio || '').trim();
   const photoUrl = (body.photoUrl || '/images/congress-session.jpg').trim();
   const status = body.status === 'draft' ? 'draft' : 'published';
@@ -325,7 +325,7 @@ export async function onRequestPatch({ request, env }: PagesContext) {
     return json({ ok: false, error: 'D1 database binding (DB) is not configured.' }, 503);
   }
 
-  const user = await verifyClerkRequest(request, env.CLERK_ISSUER);
+  const user = await verifyApiOrClerkRequest(request, env);
   if (!user) {
     return json({ ok: false, error: 'Authentication required.' }, 401);
   }
@@ -444,7 +444,7 @@ export async function onRequestDelete({ request, env }: PagesContext) {
     return json({ ok: false, error: 'D1 database binding (DB) is not configured.' }, 503);
   }
 
-  const user = await verifyClerkRequest(request, env.CLERK_ISSUER);
+  const user = await verifyApiOrClerkRequest(request, env);
   if (!user) {
     return json({ ok: false, error: 'Authentication required.' }, 401);
   }

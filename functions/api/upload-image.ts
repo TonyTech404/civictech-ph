@@ -1,6 +1,8 @@
-import { verifyClerkRequest } from '../_lib/clerkAuth';
+import type { D1Database } from '../_lib/apiKeys';
+import { verifyApiOrClerkRequest } from '../_lib/clerkAuth';
 
 interface Env {
+  DB?: D1Database;
   CLERK_ISSUER?: string;
   GITHUB_ASSETS_TOKEN?: string;
   GITHUB_ASSETS_REPO?: string;
@@ -35,7 +37,7 @@ function sanitizeBaseName(raw: string): string {
 }
 
 export async function onRequestPost({ request, env }: PagesContext) {
-  const user = await verifyClerkRequest(request, env.CLERK_ISSUER);
+  const user = await verifyApiOrClerkRequest(request, env);
   if (!user) {
     return json({ ok: false, error: 'Authentication required.' }, 401);
   }
