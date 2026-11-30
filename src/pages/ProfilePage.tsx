@@ -1754,6 +1754,15 @@ function ApiKeysCard({
   const [showDocs, setShowDocs] = useState(false);
   const [notice, setNotice] = useState<{ text: string; isError: boolean } | null>(null);
 
+  useEffect(() => {
+    if (!showDocs) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowDocs(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showDocs]);
+
   const mcpEndpoint =
     typeof window !== 'undefined' ? `${window.location.origin}/api/mcp` : 'https://civictech.ph/api/mcp';
 
@@ -2221,7 +2230,7 @@ function ApiKeysCard({
               </span>
               <button
                 type="button"
-                onClick={() => setShowDocs((prev) => !prev)}
+                onClick={() => setShowDocs(true)}
                 style={{
                   minHeight: 30,
                   padding: '0 10px',
@@ -2234,81 +2243,192 @@ function ApiKeysCard({
                   cursor: 'pointer',
                 }}
               >
-                {showDocs
-                  ? isEn
-                    ? 'Hide docs'
-                    : 'Itago'
-                  : isEn
-                    ? 'View docs'
-                    : 'Tingnan'}
+                {isEn ? 'View docs' : 'Tingnan'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showDocs && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="api-mcp-docs-title"
+          onClick={() => setShowDocs(false)}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 1000,
+            background: 'rgba(17, 17, 17, 0.55)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: 16,
+          }}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              width: '100%',
+              maxWidth: 720,
+              maxHeight: '85vh',
+              background: '#fff',
+              border: '2px solid #111',
+              boxShadow: '0 20px 48px rgba(0, 0, 0, 0.22)',
+              display: 'flex',
+              flexDirection: 'column',
+              boxSizing: 'border-box',
+              overflow: 'hidden',
+            }}
+          >
+            <div
+              style={{
+                padding: '16px 20px',
+                borderBottom: '1px solid #E5E5E5',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                gap: 12,
+                background: '#FAFAFA',
+                flex: 'none',
+              }}
+            >
+              <div style={{ minWidth: 0 }}>
+                <p
+                  style={{
+                    margin: '0 0 2px',
+                    fontSize: 11,
+                    fontWeight: 700,
+                    letterSpacing: '0.12em',
+                    textTransform: 'uppercase',
+                    color: ACCENT,
+                  }}
+                >
+                  {isEn ? 'Internal Reference' : 'Panloob na Gabay'}
+                </p>
+                <h3
+                  id="api-mcp-docs-title"
+                  style={{
+                    margin: 0,
+                    fontFamily: 'Newsreader, Georgia, serif',
+                    fontSize: 22,
+                    fontWeight: 600,
+                    color: '#111',
+                  }}
+                >
+                  {isEn ? 'Private API & MCP Documentation' : 'Pribadong Dokumentasyon ng API at MCP'}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowDocs(false)}
+                style={{
+                  minHeight: 34,
+                  padding: '0 14px',
+                  border: '1px solid #D4D4D4',
+                  background: '#fff',
+                  color: '#111',
+                  fontFamily: 'inherit',
+                  fontSize: 12,
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                  flex: 'none',
+                }}
+              >
+                {isEn ? 'Close' : 'Isara'}
               </button>
             </div>
 
-            {showDocs && (
-              <div
-                style={{
-                  padding: 12,
-                  background: '#fff',
-                  border: '1px solid #E5E5E5',
-                  fontSize: 12.5,
-                  lineHeight: 1.55,
-                  color: '#222',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: 10,
-                  minWidth: 0,
-                  overflowWrap: 'anywhere',
-                  wordBreak: 'break-word',
-                  boxSizing: 'border-box',
-                }}
-              >
-                <div>
-                  <strong style={{ color: '#111' }}>
-                    {isEn ? 'Authentication' : 'Pagpapatunay'}
-                  </strong>
-                  <p style={{ margin: '4px 0 0', color: '#444' }}>
-                    {isEn
-                      ? 'Send your personal key in the Authorization header on every MCP or REST request:'
-                      : 'Ilagay ang iyong API key sa Authorization header sa bawat MCP o REST request:'}{' '}
-                    <code>Authorization: Bearer ctph_...</code>
-                  </p>
-                </div>
-
-                <div>
-                  <strong style={{ color: '#111' }}>
-                    {isEn ? 'MCP Tools (/api/mcp · JSON-RPC 2.0)' : 'Mga MCP Tool (/api/mcp · JSON-RPC 2.0)'}
-                  </strong>
-                  <ul style={{ margin: '4px 0 0', paddingLeft: 18, color: '#333' }}>
-                    <li><code>list_articles</code> — {isEn ? 'List published & draft articles (category, status, limit)' : 'Listahan ng published at draft na artikulo'}</li>
-                    <li><code>get_article</code> — {isEn ? 'Fetch full article details by slug' : 'Kunin ang buong artikulo gamit ang slug'}</li>
-                    <li><code>create_article</code> — {isEn ? 'Create a draft or published article (title, deck, content, category, status)' : 'Gumawa ng draft o published na artikulo'}</li>
-                    <li><code>update_article</code> — {isEn ? 'Update an existing article by slug (optional updateAuthor: true)' : 'I-update ang artikulo gamit ang slug'}</li>
-                    <li><code>delete_article</code> — {isEn ? 'Delete an article by slug (admin role only)' : 'Tanggalin ang artikulo (admin lang)'}</li>
-                    <li><code>upload_image</code> — {isEn ? 'Upload base64 or imageUrl to CDN and get back a jsDelivr URL' : 'Mag-upload ng larawan sa CDN'}</li>
-                  </ul>
-                </div>
-
-                <div>
-                  <strong style={{ color: '#111' }}>
-                    {isEn ? 'REST Endpoints' : 'Mga REST Endpoint'}
-                  </strong>
-                  <ul style={{ margin: '4px 0 0', paddingLeft: 18, color: '#333' }}>
-                    <li><code>GET /api/articles?all=1</code> · <code>GET /api/articles?slug=...</code></li>
-                    <li><code>POST /api/articles</code> · <code>PATCH /api/articles</code> · <code>DELETE /api/articles?slug=...</code></li>
-                    <li><code>POST /api/upload-image</code> (<code>{'{ base64, mimeType, filename }'}</code>)</li>
-                  </ul>
-                </div>
-
-                <div>
-                  <strong style={{ color: '#111' }}>
-                    {isEn ? 'Valid Categories' : 'Mga Wastong Kategorya'}
-                  </strong>
-                  <p style={{ margin: '4px 0 0', color: '#444' }}>
-                    <code>open-data</code>, <code>budget</code>, <code>elections</code>, <code>policy</code>, <code>digital-services</code>, <code>tools</code>, <code>opinion</code>, <code>community</code>, <code>videos</code>, <code>events</code>
-                  </p>
-                </div>
+            <div
+              style={{
+                padding: '18px 20px',
+                overflowY: 'auto',
+                fontSize: 13,
+                lineHeight: 1.6,
+                color: '#222',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 14,
+                minWidth: 0,
+                overflowWrap: 'anywhere',
+                wordBreak: 'break-word',
+              }}
+            >
+              <div>
+                <strong style={{ color: '#111' }}>
+                  {isEn ? '1. Authentication & Permissions' : '1. Pagpapatunay at Pahintulot'}
+                </strong>
+                <p style={{ margin: '4px 0 0', color: '#444' }}>
+                  {isEn
+                    ? 'Send Authorization: Bearer ctph_... on every MCP or REST request. Keys inherit your Clerk role (editor: read/draft/publish/update/upload_image; admin: also delete_article), max 10 active keys, and revoking a key blocks access immediately.'
+                    : 'Ilagay ang Authorization: Bearer ctph_... sa bawat MCP o REST request. Sumusunod ang key sa iyong Clerk role (editor: magbasa/mag-draft/mag-publish/mag-update/upload_image; admin: may delete_article din), at agad napuputol ang access kapag ni-revoke.'}
+                </p>
               </div>
-            )}
+
+              <div>
+                <strong style={{ color: '#111' }}>
+                  {isEn ? '2. MCP Protocol (/api/mcp · JSON-RPC 2.0)' : '2. MCP Protocol (/api/mcp · JSON-RPC 2.0)'}
+                </strong>
+                <p style={{ margin: '4px 0 0', color: '#444' }}>
+                  {isEn
+                    ? 'Streamable HTTP MCP server implementing initialize (2024-11-05), ping, tools/list (auto-discovers JSON Schemas), and tools/call.'
+                    : 'Streamable HTTP MCP server na sumusuporta sa initialize, ping, tools/list, at tools/call.'}
+                </p>
+              </div>
+
+              <div>
+                <strong style={{ color: '#111' }}>
+                  {isEn ? '3. MCP Tool Reference' : '3. Mga MCP Tool'}
+                </strong>
+                <ul style={{ margin: '4px 0 0', paddingLeft: 18, color: '#333', display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  <li>
+                    <code>list_articles</code> — {isEn ? 'Optional: category, status ("published" | "draft"), limit (default 20, max 100).' : 'Opsyonal: category, status, limit (max 100).'}
+                  </li>
+                  <li>
+                    <code>get_article</code> — {isEn ? 'Required: slug. Returns full published or draft article.' : 'Kailangan: slug. Kinukuha ang published o draft na artikulo.'}
+                  </li>
+                  <li>
+                    <code>create_article</code> — {isEn ? 'Required: title, deck, content (Markdown). Optional: category (default "open-data"), kicker, authorName, authorBio, photoUrl, status ("published" | "draft", default "published"), isFeatured, isLongRead, eventDate/Location/Url. Auto-generates unique slug.' : 'Kailangan: title, deck, content (Markdown). Opsyonal: category, kicker, authorName, photoUrl, status ("published" | "draft"), isFeatured, isLongRead.'}
+                  </li>
+                  <li>
+                    <code>update_article</code> — {isEn ? 'Required: slug, title, deck, content (full field replacement — call get_article first). Optional: updateAuthor (default false), category, status, photoUrl, etc.' : 'Kailangan: slug, title, deck, content (buong pagpalit ng mga field). Opsyonal: updateAuthor (default false).'}
+                  </li>
+                  <li>
+                    <code>delete_article</code> — {isEn ? 'Required: slug. Permanently deletes article (admin only).' : 'Kailangan: slug. Permanenteng nagbubura (admin lang).'}
+                  </li>
+                  <li>
+                    <code>upload_image</code> — {isEn ? 'Provide base64 or imageUrl + optional mimeType (webp/jpeg/png), filename. Max 5 MB; returns jsDelivr CDN url.' : 'Magbigay ng base64 o imageUrl (max 5 MB); nagbabalik ng jsDelivr CDN url.'}
+                  </li>
+                </ul>
+              </div>
+
+              <div>
+                <strong style={{ color: '#111' }}>
+                  {isEn ? '4. REST Endpoints & Categories' : '4. Mga REST Endpoint at Kategorya'}
+                </strong>
+                <ul style={{ margin: '4px 0 0', paddingLeft: 18, color: '#333' }}>
+                  <li><code>GET /api/articles?all=1</code> · <code>GET /api/articles?slug=...</code></li>
+                  <li><code>POST /api/articles</code> · <code>PATCH /api/articles</code> · <code>DELETE /api/articles?slug=...</code></li>
+                  <li><code>POST /api/upload-image</code> (<code>{'{ base64, mimeType, filename }'}</code>)</li>
+                </ul>
+                <p style={{ margin: '6px 0 0', color: '#444' }}>
+                  <strong>{isEn ? 'Categories:' : 'Mga Kategorya:'}</strong>{' '}
+                  <code>open-data</code>, <code>budget</code>, <code>elections</code>, <code>policy</code>, <code>digital-services</code>, <code>tools</code>, <code>opinion</code>, <code>community</code>, <code>videos</code>, <code>events</code>
+                </p>
+              </div>
+
+              <div>
+                <strong style={{ color: '#111' }}>
+                  {isEn ? '5. Errors & Limits' : '5. Mga Error at Limitasyon'}
+                </strong>
+                <p style={{ margin: '4px 0 0', color: '#444' }}>
+                  {isEn
+                    ? 'MCP returns -32001 (401 invalid/revoked key), -32003 (403 insufficient role), or tool isError: true on validation errors. AI agents should default to status: "draft" unless asked to publish live.'
+                    : 'Nagbabalik ng -32001 (401), -32003 (403), o isError: true sa validation error. Gumamit ng status: "draft" maliban kung pinapa-publish nang live.'}
+                </p>
+              </div>
+            </div>
           </div>
         </div>
       )}
