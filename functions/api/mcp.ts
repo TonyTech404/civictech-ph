@@ -6,10 +6,14 @@ import {
   onRequestPatch as patchArticle,
   onRequestPost as postArticle,
 } from './articles';
+import { onRequestPost as uploadImage } from './upload-image';
 
 interface Env {
   DB?: D1Database;
   CLERK_ISSUER?: string;
+  GITHUB_ASSETS_TOKEN?: string;
+  GITHUB_ASSETS_REPO?: string;
+  GITHUB_ASSETS_BRANCH?: string;
 }
 
 interface PagesContext {
@@ -146,6 +150,24 @@ const TOOLS = [
       required: ['slug'],
       properties: {
         slug: { type: 'string', description: 'Slug of the article to delete' },
+      },
+    },
+  },
+  {
+    name: 'upload_image',
+    description:
+      'Upload an image (via base64 or an existing imageUrl) to the civictech.ph CDN and return the public jsDelivr URL for use in create_article/update_article.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        base64: { type: 'string', description: 'Base64-encoded image bytes (without data: prefix)' },
+        imageUrl: { type: 'string', description: 'Public http(s) image URL to mirror onto the civictech.ph CDN' },
+        mimeType: {
+          type: 'string',
+          enum: ['image/webp', 'image/jpeg', 'image/png'],
+          description: 'Image MIME type (default: image/webp or detected from imageUrl)',
+        },
+        filename: { type: 'string', description: 'Descriptive filename or article slug (e.g. "budget-cover")' },
       },
     },
   },
@@ -354,6 +376,61 @@ export async function onRequestPost({ request, env }: PagesContext) {
           return jsonRpcResult(id, toolText({ error: data.error || 'Failed to delete article.' }, true));
         }
         return jsonRpcResult(id, toolText(data));
+      }
+
+      if (toolName === 'upload_image') {
+        let base64 = typeof args.base64 === 'string' ? args.base64.replace(/^data:[^;]+;base64,/, '').trim() : '';
+        let mimeType = typeof args.mimeType === 'string' ? args.mimeType.trim().toLowerCase() : '';
+        const filename = typeof args.filename === 'string' ? args.filename.trim() : 'article-cover';
+
+        if (!base64 && typeof args.imageUrl === 'string' && args.imageUrl.trim()) {
+          const imgRes = await fetch(args.imageUrl.trim());
+          if (!imgRes.ok) {
+            return jsonRpcResult(
+              id,
+              toolText({ error: `Failed to fetch imageUrl (${imgRes.status}).` }, true)
+            );
+          }
+          const contentType = (imgRes.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+          if (!mimeType) {
+            mimeType = contentType || 'image/jpeg';
+          }
+          const buf = new Uint8Array(await imgRes.arrayBuffer());
+          let binary = '';
+          const CHUNK = 0x8000;
+          for (let i = 0; i < buf.length; i += CHUNK) {
+            binary += String.fromCharCode(...buf.subarray(i, i + CHUNK));
+          }
+          base64 = btoa(binary);
+        }
+
+        if (!base64) {
+          return jsonRpcResult(
+            id,
+            toolText({ error: 'Provide either base64 or imageUrl.' }, true)
+          );
+        }
+
+        const res = await uploadImage({
+          request: new Request(`${baseUrl}/api/upload-image`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: authHeader,
+            },
+            body: JSON.stringify({
+              base64,
+              mimeType: mimeType || 'image/webp',
+              filename,
+            }),
+          }),
+          env: env as never,
+        });
+        const data = (await res.json()) as { ok?: boolean; url?: string; path?: string; error?: string };
+        if (!res.ok || !data.ok) {
+          return jsonRpcResult(id, toolText({ error: data.error || 'Failed to upload image.' }, true));
+        }
+        return jsonRpcResult(id, toolText({ ok: true, url: data.url, path: data.path }));
       }
 
       return jsonRpcError(id, -32601, `Unknown tool: ${toolName}`);
