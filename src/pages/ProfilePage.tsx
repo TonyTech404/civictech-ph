@@ -2357,12 +2357,12 @@ function ApiKeysCard({
             >
               <div>
                 <strong style={{ color: '#111' }}>
-                  {isEn ? '1. Authentication & Permissions' : '1. Pagpapatunay at Pahintulot'}
+                  {isEn ? '1. Authentication, Expiration & Rate Limits' : '1. Pagpapatunay, Expiration at Limitasyon'}
                 </strong>
                 <p style={{ margin: '4px 0 0', color: '#444' }}>
                   {isEn
-                    ? 'Send Authorization: Bearer ctph_... on every MCP or REST request. Keys inherit your Clerk role (editor: read/draft/publish/update/upload_image; admin: also delete_article), max 10 active keys, and revoking a key blocks access immediately.'
-                    : 'Ilagay ang Authorization: Bearer ctph_... sa bawat MCP o REST request. Sumusunod ang key sa iyong Clerk role (editor: magbasa/mag-draft/mag-publish/mag-update/upload_image; admin: may delete_article din), at agad napuputol ang access kapag ni-revoke.'}
+                    ? 'Send Authorization: Bearer ctph_... on every MCP or REST request. Keys inherit your Clerk role (editor: read/draft/publish/update/upload_image; admin: also delete_article). Keys do not auto-expire (max 10 active keys), revoking a key blocks access immediately, and there is no custom rate limit beyond Cloudflare Pages / GitHub API limits.'
+                    : 'Ilagay ang Authorization: Bearer ctph_... sa bawat MCP o REST request. Sumusunod ang key sa iyong Clerk role (editor: magbasa/mag-draft/mag-publish/mag-update/upload_image; admin: may delete_article din). Hindi nag-e-expire nang kusa ang mga key (max 10 aktibo), at agad napuputol ang access kapag ni-revoke.'}
                 </p>
               </div>
 
@@ -2383,34 +2383,36 @@ function ApiKeysCard({
                 </strong>
                 <ul style={{ margin: '4px 0 0', paddingLeft: 18, color: '#333', display: 'flex', flexDirection: 'column', gap: 6 }}>
                   <li>
-                    <code>list_articles</code> — {isEn ? 'Optional: category, status ("published" | "draft"), limit (default 20, max 100).' : 'Opsyonal: category, status, limit (max 100).'}
+                    <code>list_articles</code> — {isEn ? 'Optional: category, status ("published" | "draft"), limit (default 20, max 100; no cursor pagination).' : 'Opsyonal: category, status, limit (max 100).'}
                   </li>
                   <li>
                     <code>get_article</code> — {isEn ? 'Required: slug. Returns full published or draft article.' : 'Kailangan: slug. Kinukuha ang published o draft na artikulo.'}
                   </li>
                   <li>
-                    <code>create_article</code> — {isEn ? 'Required: title, deck, content (Markdown). Optional: category (default "open-data"), kicker, authorName, authorBio, photoUrl, status ("published" | "draft", default "published"), isFeatured, isLongRead, eventDate/Location/Url. Auto-generates unique slug.' : 'Kailangan: title, deck, content (Markdown). Opsyonal: category, kicker, authorName, photoUrl, status ("published" | "draft"), isFeatured, isLongRead.'}
+                    <code>create_article</code> — {isEn ? 'Required: title, deck, content (Markdown). Optional: category (default "open-data"), kicker, authorName, authorBio, photoUrl, status, isFeatured, isLongRead, eventDate/Location/Url. Auto-generates unique slug. API default status is "published"; AI agents should always explicitly set status: "draft" unless asked to publish live.' : 'Kailangan: title, deck, content (Markdown). Opsyonal: category, kicker, authorName, photoUrl, status, isFeatured, isLongRead. API default ay "published"; dapat laging magtakda ng status: "draft" ang AI maliban kung pinapa-publish nang live.'}
                   </li>
                   <li>
-                    <code>update_article</code> — {isEn ? 'Required: slug, title, deck, content (full field replacement — call get_article first). Optional: updateAuthor (default false), category, status, photoUrl, etc.' : 'Kailangan: slug, title, deck, content (buong pagpalit ng mga field). Opsyonal: updateAuthor (default false).'}
+                    <code>update_article</code> — {isEn ? 'Required: slug, title, deck, content. Full field replacement: omitted optional fields (category, kicker, photoUrl, status, isFeatured, isLongRead, event fields) reset to defaults/empty, while author_name/email/bio are retained unless updateAuthor: true. Always call get_article first.' : 'Kailangan: slug, title, deck, content (buong pagpalit ng mga field; ang mga hindi isinamang opsyonal na field ay nare-reset maliban sa author na nananatili kung updateAuthor ay false). Laging tawagin muna ang get_article.'}
                   </li>
                   <li>
                     <code>delete_article</code> — {isEn ? 'Required: slug. Permanently deletes article (admin only).' : 'Kailangan: slug. Permanenteng nagbubura (admin lang).'}
                   </li>
                   <li>
-                    <code>upload_image</code> — {isEn ? 'Provide base64 or imageUrl + optional mimeType (webp/jpeg/png), filename. Max 5 MB; returns jsDelivr CDN url.' : 'Magbigay ng base64 o imageUrl (max 5 MB); nagbabalik ng jsDelivr CDN url.'}
+                    <code>upload_image</code> — {isEn ? 'Provide base64 (data URI prefix stripped by MCP) or external imageUrl (downloaded & rehosted on our CDN) + optional mimeType (webp/jpeg/png), filename. Max 5 MB; returned url can be passed directly as photoUrl.' : 'Magbigay ng base64 o imageUrl (ida-download at ilalagay sa CDN, max 5 MB); ang ibinalik na url ay maaaring gamitin direkta bilang photoUrl.'}
                   </li>
                 </ul>
               </div>
 
               <div>
                 <strong style={{ color: '#111' }}>
-                  {isEn ? '4. REST Endpoints & Categories' : '4. Mga REST Endpoint at Kategorya'}
+                  {isEn ? '4. REST Endpoints & Schemas' : '4. Mga REST Endpoint at Schema'}
                 </strong>
-                <ul style={{ margin: '4px 0 0', paddingLeft: 18, color: '#333' }}>
-                  <li><code>GET /api/articles?all=1</code> · <code>GET /api/articles?slug=...</code></li>
-                  <li><code>POST /api/articles</code> · <code>PATCH /api/articles</code> · <code>DELETE /api/articles?slug=...</code></li>
-                  <li><code>POST /api/upload-image</code> (<code>{'{ base64, mimeType, filename }'}</code>)</li>
+                <ul style={{ margin: '4px 0 0', paddingLeft: 18, color: '#333', display: 'flex', flexDirection: 'column', gap: 4 }}>
+                  <li><code>GET /api/articles</code> / <code>?all=1</code> (auth) / <code>?slug=...</code> → <code>{'{ ok: true, articles | article }'}</code></li>
+                  <li><code>POST /api/articles</code> (<code>{'{ title, deck, content, ... }'}</code>) → <code>201 {'{ ok: true, slug, status }'}</code></li>
+                  <li><code>PATCH /api/articles</code> (<code>{'{ slug, title, deck, content, updateAuthor?, ... }'}</code>) → <code>200 {'{ ok: true, slug, status }'}</code></li>
+                  <li><code>DELETE /api/articles?slug=...</code> (admin) → <code>200 {'{ ok: true, deleted }'}</code></li>
+                  <li><code>POST /api/upload-image</code> (<code>{'{ base64, mimeType, filename }'}</code>, raw base64) → <code>200 {'{ ok: true, url, path }'}</code></li>
                 </ul>
                 <p style={{ margin: '6px 0 0', color: '#444' }}>
                   <strong>{isEn ? 'Categories:' : 'Mga Kategorya:'}</strong>{' '}
@@ -2420,12 +2422,12 @@ function ApiKeysCard({
 
               <div>
                 <strong style={{ color: '#111' }}>
-                  {isEn ? '5. Errors & Limits' : '5. Mga Error at Limitasyon'}
+                  {isEn ? '5. Errors' : '5. Mga Error'}
                 </strong>
                 <p style={{ margin: '4px 0 0', color: '#444' }}>
                   {isEn
-                    ? 'MCP returns -32001 (401 invalid/revoked key), -32003 (403 insufficient role), or tool isError: true on validation errors. AI agents should default to status: "draft" unless asked to publish live.'
-                    : 'Nagbabalik ng -32001 (401), -32003 (403), o isError: true sa validation error. Gumamit ng status: "draft" maliban kung pinapa-publish nang live.'}
+                    ? 'MCP returns -32001 (401 invalid/revoked key), -32003 (403 insufficient role), -32601 (unknown tool/method), or tool isError: true on validation errors. REST returns { ok: false, error } with HTTP 400/401/403/500/503.'
+                    : 'Nagbabalik ang MCP ng -32001 (401), -32003 (403), -32601, o isError: true. Nagbabalik ang REST ng { ok: false, error }.'}
                 </p>
               </div>
             </div>
