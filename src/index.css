@@ -1238,7 +1238,7 @@ a:hover .ph--photo img {
 }
 
 .profile-reader-stack {
-  max-width: 720px;
+  width: 100%;
 }
 
 .site-brand-logo {
@@ -1266,6 +1266,13 @@ a:hover .ph--photo img {
   .profile-desktop-grid {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
     gap: 36px;
+  }
+
+  .profile-reader-stack > .profile-col-account {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px !important;
+    align-items: start;
   }
 
   .site-brand-logo {
