@@ -17,8 +17,8 @@ Every issue found is either **fixed** in this pass or listed under **Open issues
 | Automated accessibility checks, 18 routes at 1280 and 390 px | No contrast failures, unnamed controls, unlabeled fields, duplicate IDs, or heading skips |
 | Internal links (41 unique paths) | All resolve; none land on the 404 view |
 | Layout stability | CLS 0.00 on home and article pages |
-| Fixed in this pass | 12 issues (1 High, 4 Medium, 7 Low) |
-| Still open | 1 High, 6 Medium, 10 Low |
+| Fixed in this pass | 13 issues (2 High, 4 Medium, 7 Low) |
+| Still open | 0 High, 7 Medium, 10 Low |
 
 ## Fixed in this pass
 
@@ -36,24 +36,19 @@ Every issue found is either **fixed** in this pass or listed under **Open issues
 | F10 | Low | Organization JSON-LD had no `sameAs` profiles. | Added the BetterGov.ph LinkedIn, Facebook, and Instagram URLs. |
 | F11 | Low | Fingerprinted assets were served without long-lived caching. | `/assets/*` is now `Cache-Control: public, max-age=31536000, immutable`. |
 | F12 | Low | Without a Clerk key (local or preview), the sign-in page had no `<h1>`. | Added a visually hidden heading; with Clerk configured, its form supplies the heading. |
+| F13 | High | Newsletter emails had no unsubscribe link or `List-Unsubscribe` header, though the Privacy Policy promises "the unsubscribe link in every email." This was a consent gap under RA 10173 and a deliverability risk under Gmail and Yahoo bulk-sender rules. (Previously open as H1.) | `functions/_lib/newsletterTokens.ts` signs each subscriber's address with HMAC-SHA-256 under a new `NEWSLETTER_SIGNING_SECRET` and verifies it in constant time. `send.ts` gives every recipient, including test sends, their own link in the HTML and text bodies, plus `List-Unsubscribe` and `List-Unsubscribe-Post: List-Unsubscribe=One-Click` headers. It refuses to send if the secret is missing or shorter than 32 characters. The new `/api/newsletter/unsubscribe` shows a bilingual confirmation page on `GET` (which never unsubscribes, because mail scanners prefetch links) and unsubscribes on `POST`, including RFC 8058 one-click. Bad links get a 400 page. Responses are `no-store` and `noindex`. |
 
 ## Open issues
 
 ### High
 
-**H1. Newsletter emails have no unsubscribe link or `List-Unsubscribe` header.**
-- **Impact:** The Privacy Policy promises "the unsubscribe link in every email," but `functions/api/newsletter/send.ts` sends neither a link nor the header. This is a consent and compliance gap (RA 10173), and it risks deliverability under Gmail and Yahoo bulk-sender rules.
-- **Fix:**
-  1. Generate a per-subscriber unsubscribe token (HMAC-SHA-256 of the email with a new `NEWSLETTER_SIGNING_SECRET`).
-  2. Add `/api/newsletter/unsubscribe` that accepts a one-click `POST` and a `GET` with a confirmation page.
-  3. Append the link to each email's HTML and text.
-  4. Pass `List-Unsubscribe` and `List-Unsubscribe-Post: List-Unsubscribe=One-Click` through Resend's `headers` field.
+None. H1 (newsletter unsubscribe link) is fixed as F13.
 
 ### Medium
 
 **M1. Anyone can subscribe or unsubscribe any address.**
 - **Impact:** `POST /api/newsletter` takes any email with no confirmation, so a third party can sign someone up or remove them.
-- **Fix:** Double opt-in (pending until confirmed through an emailed link). Accept unsubscribes only through the signed link from H1 or from a signed-in session for the same address.
+- **Fix:** Double opt-in (pending until confirmed through an emailed link). Accept unsubscribes only through the signed link from F13 (`/api/newsletter/unsubscribe`) or from a signed-in session for the same address.
 
 **M2. No rate limiting or bot protection on public forms.**
 - **Impact:** `/api/contact` and `/api/newsletter` write to D1 and send email, so they can be used for spam or to run up costs.
@@ -110,4 +105,8 @@ Every issue found is either **fixed** in this pass or listed under **Open issues
   - An event article saves with an `https://` URL and is rejected with a `javascript:` URL.
   - The contact form still sends.
   - Signed-in API calls still succeed.
+- **Newsletter unsubscribe (F13):** token signing, the unsubscribe pages, and the request handling were run locally against a stubbed D1 and a stubbed Resend API. Real delivery and the real D1 write weren't. After setting `NEWSLETTER_SIGNING_SECRET` on a preview deployment:
+  - Send a test email from the newsletter studio and confirm the footer link and the `List-Unsubscribe` and `List-Unsubscribe-Post` headers (Gmail: **Show original**).
+  - Open the link, confirm, and check that the subscriber's `status` is `unsubscribed` in D1.
+  - Check that Gmail shows its own **Unsubscribe** button next to the sender name. Gmail only shows it for senders with enough volume and a verified domain.
 - **Performance:** measurements came from the local dev server. Run Lighthouse or WebPageTest against the preview deployment for Core Web Vitals representative of production.

@@ -217,8 +217,9 @@ Set these in **Cloudflare Pages → Settings → Variables and secrets**. Use a 
 | `RESEND_API_KEY` | Secret | Newsletter, welcome, and contact emails. |
 | `RESEND_FROM_EMAIL` | Variable | Verified sender address. |
 | `RESEND_AUDIENCE_ID` | Variable | Optional Resend audience to sync subscribers to. |
+| `NEWSLETTER_SIGNING_SECRET` | Secret | Signs the per-subscriber unsubscribe link and `List-Unsubscribe` header in every newsletter email. Use at least 32 random characters, for example from `openssl rand -base64 32`. The newsletter studio refuses to send while it's missing. Changing it breaks the unsubscribe links in emails already sent. |
 | `CONTACT_TO_EMAIL` | Variable | Inbox that receives contact-form messages. |
-| `SITE_URL` | Variable | Canonical site URL used in emails. Defaults to the request origin. |
+| `SITE_URL` | Variable | Canonical site URL used in emails, including newsletter unsubscribe links. Defaults to the request origin. |
 | `GITHUB_ASSETS_TOKEN` | Secret | Token with contents write access to the image assets repository. |
 | `GITHUB_ASSETS_REPO` | Variable | Image repository. Defaults to `civictech-ph/assets`. |
 | `GITHUB_ASSETS_BRANCH` | Variable | Image branch. Defaults to `main`. |

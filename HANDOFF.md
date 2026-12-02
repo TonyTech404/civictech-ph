@@ -60,7 +60,7 @@
 ### Backend (`functions/`, `db/schema.sql`)
 - **`functions/api/articles.ts`:** `GET`/`POST`/`PATCH`/`DELETE` with `updateAuthor` support on `PATCH`, `NFKD` Unicode-normalized `slugify()`, collision-only suffix (`findUniqueSlug`), and structured JSON error handling.
 - **`functions/api/upload-image.ts`:** Role-gated (`admin`/`editor`) GitHub Contents API uploader using `GITHUB_ASSETS_TOKEN` (**confirmed working**).
-- **`functions/api/newsletter.ts` & `functions/api/newsletter/send.ts`:** D1 subscribe/unsubscribe, Resend welcome email, stats/CSV export, and batch broadcast *(live email delivery pending Resend domain verification)*.
+- **`functions/api/newsletter.ts` & `functions/api/newsletter/send.ts`:** D1 subscribe/unsubscribe, Resend welcome email, stats/CSV export, and batch broadcast *(live email delivery pending Resend domain verification)*. Every broadcast carries a signed per-subscriber unsubscribe link and `List-Unsubscribe` one-click headers, handled by `functions/api/newsletter/unsubscribe.ts` (needs `NEWSLETTER_SIGNING_SECRET`).
 - **`functions/api/contact.ts`, `users.ts`, `banners.ts`:** Contact submissions *(Resend delivery pending domain verification)*, Clerk role management, and D1 banner management.
 - **`functions/article/[slug].ts`:** Server-side OG/Twitter meta tag injection from D1 (including YouTube `hqdefault.jpg` thumbnails).
 
@@ -69,7 +69,7 @@
 ## 3. Environment & Dashboard Config
 - **Local `.env.local`** (gitignored): `VITE_CLERK_PUBLISHABLE_KEY`
 - **Cloudflare Pages → `civictech-ph` → Settings → Variables and secrets:**
-  - `VITE_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`, `RESEND_API_KEY`, `GITHUB_ASSETS_TOKEN`.
+  - `VITE_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`, `RESEND_API_KEY`, `NEWSLETTER_SIGNING_SECRET`, `GITHUB_ASSETS_TOKEN`.
   - Optional Resend/Contact vars: `RESEND_FROM_EMAIL`, `RESEND_AUDIENCE_ID`, `SITE_URL`, `CONTACT_TO_EMAIL`.
   - **Bindings:** D1 database `DB` → `civictech-db`.
 
