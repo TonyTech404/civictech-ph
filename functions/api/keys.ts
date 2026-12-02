@@ -25,7 +25,7 @@ function json(data: unknown, status = 200) {
 }
 
 function canUseApi(role: string): boolean {
-  return role === 'admin' || role === 'editor';
+  return role === 'admin' || role === 'editor' || role === 'writer';
 }
 
 export async function onRequestGet({ request, env }: PagesContext) {
@@ -38,7 +38,10 @@ export async function onRequestGet({ request, env }: PagesContext) {
     return json({ ok: false, error: 'Authentication required.' }, 401);
   }
   if (!canUseApi(user.role)) {
-    return json({ ok: false, error: 'Only admin or editor accounts can manage API keys.' }, 403);
+    return json(
+      { ok: false, error: 'Only admin, editor, or writer accounts can manage API keys.' },
+      403
+    );
   }
 
   await ensureApiKeysTable(env.DB);
@@ -64,7 +67,10 @@ export async function onRequestPost({ request, env }: PagesContext) {
     return json({ ok: false, error: 'Authentication required.' }, 401);
   }
   if (!canUseApi(user.role)) {
-    return json({ ok: false, error: 'Only admin or editor accounts can create API keys.' }, 403);
+    return json(
+      { ok: false, error: 'Only admin, editor, or writer accounts can create API keys.' },
+      403
+    );
   }
 
   let body: { label?: string; userName?: string };
@@ -124,7 +130,10 @@ export async function onRequestDelete({ request, env }: PagesContext) {
     return json({ ok: false, error: 'Authentication required.' }, 401);
   }
   if (!canUseApi(user.role)) {
-    return json({ ok: false, error: 'Only admin or editor accounts can revoke API keys.' }, 403);
+    return json(
+      { ok: false, error: 'Only admin, editor, or writer accounts can revoke API keys.' },
+      403
+    );
   }
 
   const url = new URL(request.url);

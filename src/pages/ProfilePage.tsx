@@ -410,7 +410,7 @@ function ClerkProfileContent({
         desc: isEn
           ? 'Generate an API key to publish or edit articles from AI clients via MCP.'
           : 'Gumawa ng API key upang makapag-publish o makapag-edit mula sa mga AI client gamit ang MCP.',
-        allowed: canPublish,
+        allowed: canWrite,
       },
       roles: {
         title: isEn ? 'Team roles' : 'Mga role ng team',
@@ -1289,7 +1289,7 @@ function ClerkProfileContent({
               </section>
             )}
 
-      {canPublish && (
+      {canWrite && (
         <ApiKeysCard
           isEn={isEn}
           getToken={getToken}
@@ -2476,8 +2476,8 @@ function ApiKeysCard({
                 </strong>
                 <p style={{ margin: '4px 0 0', color: '#444' }}>
                   {isEn
-                    ? 'Send Authorization: Bearer ctph_... on every MCP or REST request. Keys inherit your Clerk role (editor: read/draft/publish/update/upload_image; admin: also delete_article). Keys do not auto-expire (max 10 active keys), revoking a key blocks access immediately, and there is no custom rate limit beyond Cloudflare Pages / GitHub API limits.'
-                    : 'Ilagay ang Authorization: Bearer ctph_... sa bawat MCP o REST request. Sumusunod ang key sa iyong Clerk role (editor: magbasa/mag-draft/mag-publish/mag-update/upload_image; admin: may delete_article din). Hindi nag-e-expire nang kusa ang mga key (max 10 aktibo), at agad napuputol ang access kapag ni-revoke.'}
+                    ? 'Send Authorization: Bearer ctph_... on every MCP or REST request. Keys inherit your Clerk role (writer: read/draft/publish/update own articles/upload_image; editor: also update any article; admin: also delete_article). Keys do not auto-expire (max 10 active keys), revoking a key blocks access immediately, and there is no custom rate limit beyond Cloudflare Pages / GitHub API limits.'
+                    : 'Ilagay ang Authorization: Bearer ctph_... sa bawat MCP o REST request. Sumusunod ang key sa iyong Clerk role (writer: magbasa/mag-draft/mag-publish/mag-update ng sariling artikulo/upload_image; editor: mag-update ng kahit anong artikulo; admin: may delete_article din). Hindi nag-e-expire nang kusa ang mga key (max 10 aktibo), at agad napuputol ang access kapag ni-revoke.'}
                 </p>
               </div>
 

@@ -237,8 +237,8 @@ export async function onRequestPost({ request, env }: PagesContext) {
       401
     );
   }
-  if (user.role !== 'admin' && user.role !== 'editor') {
-    return jsonRpcError(id, -32003, 'Forbidden. Admin or editor role required.', 403);
+  if (user.role !== 'admin' && user.role !== 'editor' && user.role !== 'writer') {
+    return jsonRpcError(id, -32003, 'Forbidden. Admin, editor, or writer role required.', 403);
   }
 
   if (method === 'tools/list') {

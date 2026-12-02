@@ -113,7 +113,7 @@ function AdminUserButton({ lang }: { lang: Lang }) {
               onClick={() => navigateTo('/write')}
             />
           )}
-          {canPublish && (
+          {canWrite && (
             <UserButton.Action
               label="API Keys & MCP"
               labelIcon={
