@@ -292,6 +292,12 @@ How the assets reach the site:
   cp branding/civictech_civictech-favicon.png public/favicon.png && for s in 180 192 512; do sips -z $s $s branding/civictech_civictech-favicon.png --out public/icon-$s.png; done && mv public/icon-180.png public/apple-touch-icon.png
   ```
 
+- **Logo for server-rendered pages:** pages that Pages Functions return directly, such as the newsletter unsubscribe page, can't use Vite's fingerprinted imports. They load `public/brand/civictech-logo-light-background.png`, an unmodified copy of the light-background PNG. When the logo changes, copy it again:
+
+  ```bash
+  cp branding/civictech_civictech-logo-light-bacground.png public/brand/civictech-logo-light-background.png
+  ```
+
 - **Brand color:** `#0A44BD` (`--brand` in `src/index.css`), which has an 8.2:1 contrast ratio with white. The red quill (`#ED1C24`) appears only in the logo and isn't used for text.
 - **Typeface:** Inter, loaded from Google Fonts in `index.html` and exposed as `--font-sans`.
 - `.github/assets/bettergovph-logo-readme.svg` is a README-only copy of the BetterGov.ph mark, with the wordmark converted to outlines on a brand-blue plate so it renders on GitHub without the Inter font.

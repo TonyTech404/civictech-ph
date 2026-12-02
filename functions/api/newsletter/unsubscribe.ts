@@ -76,15 +76,31 @@ function escapeHtml(value: string): string {
     .replace(/'/g, '&#39;');
 }
 
+/**
+ * Official CivicTech logo for light backgrounds: a byte-identical copy of
+ * `branding/civictech_civictech-logo-light-bacground.png`, served from `public/brand/`.
+ * The width and height attributes are its intrinsic size, so the browser reserves the
+ * correct aspect ratio before the image loads.
+ */
+const LOGO_SRC = '/brand/civictech-logo-light-background.png';
+const LOGO_WIDTH = 3105;
+const LOGO_HEIGHT = 599;
+const LOGO_RATIO = (LOGO_WIDTH / LOGO_HEIGHT).toFixed(4);
+/** Where the wordmark's "C" starts, as a multiple of logo height (same lockup as the site header). */
+const LOGO_C_OFFSET = 1.1423;
+
 const PAGE_CSS = `
 :root{--accent:#0A44BD;--accent-dark:#08369A;--ink:#111111;--muted:#555555;--line:#E5E5E5;--bg:#F7F8FA;color-scheme:light}
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6;padding:48px 16px;-webkit-font-smoothing:antialiased}
 main{max-width:560px;margin:0 auto;background:#FFFFFF;border:1px solid var(--line);border-top:4px solid var(--accent)}
-.head{padding:18px 32px;border-bottom:1px solid var(--line)}
-.brand{display:inline-flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-size:18px;font-weight:700;letter-spacing:-0.01em}
-.brand img{width:28px;height:28px}
-.brand .by{font-size:14px;font-weight:400;color:var(--muted);letter-spacing:0}
+.head{padding:22px 32px 16px;border-bottom:1px solid var(--line)}
+.brand{--logo-h:32px;display:flex;flex-direction:column;align-items:flex-start}
+.brand-home{display:block;line-height:0}
+.brand-logo{display:block;width:calc(var(--logo-h) * ${LOGO_RATIO});max-width:100%;height:auto}
+.brand-by{margin:2px 0 0;padding-left:calc(var(--logo-h) * ${LOGO_C_OFFSET});font-size:13px;line-height:16px;letter-spacing:0.005em;color:var(--muted);white-space:nowrap}
+.brand-by a{display:inline-block;padding:4px 0;color:var(--accent);font-weight:600;text-decoration:none}
+.brand-by a:hover{color:var(--accent-dark);text-decoration:underline;text-underline-offset:3px}
 .content{padding:28px 32px 32px}
 .kicker{margin:0 0 8px;font-size:11px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:var(--accent)}
 h1{margin:0;font-size:26px;line-height:1.25;font-weight:700;letter-spacing:-0.015em}
@@ -101,7 +117,7 @@ a{color:var(--accent)}
 a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .links{margin:28px 0 0;padding-top:18px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
 .links p{margin:0 0 6px}
-@media (max-width:480px){body{padding:24px 12px}.head,.content{padding-left:20px;padding-right:20px}h1{font-size:22px}.subhead{font-size:16px}button{width:100%}}
+@media (max-width:480px){body{padding:24px 12px}.head,.content{padding-left:20px;padding-right:20px}.head{padding-top:18px;padding-bottom:12px}.brand{--logo-h:28px}.brand-by{font-size:12px;line-height:15px}h1{font-size:22px}.subhead{font-size:16px}button{width:100%}}
 `;
 
 interface PageOptions {
@@ -131,7 +147,10 @@ function page({ status, title, kicker, heading, headingFil, body }: PageOptions)
 <body>
 <main>
   <header class="head">
-    <a class="brand" href="/"><img src="/icon-192.png" alt="" width="28" height="28"><span>CivicTech</span><span class="by">by BetterGov.ph</span></a>
+    <div class="brand">
+      <a class="brand-home" href="/"><img class="brand-logo" src="${LOGO_SRC}" alt="CivicTech" width="${LOGO_WIDTH}" height="${LOGO_HEIGHT}" decoding="async"></a>
+      <p class="brand-by">by <a href="https://bettergov.ph">BetterGov.ph</a></p>
+    </div>
   </header>
   <div class="content">
     <p class="kicker">${kicker}</p>
