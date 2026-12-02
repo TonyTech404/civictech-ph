@@ -5,13 +5,34 @@ const ACCENT = '#0B3D91';
 function isSafeUrl(raw: string): boolean {
   const trimmed = raw.trim();
   if (trimmed.startsWith('/') && !trimmed.startsWith('//')) return true;
+  if (/^mailto:[^\s@]+@[^\s@]+\.[^\s@]+$/i.test(trimmed)) return true;
   return /^https?:\/\//i.test(trimmed);
 }
 
-/** Parse inline Markdown (**bold**, *italic*, `code`, [label](url)) and bare URLs into React nodes without HTML injection. */
+function renderLinkNode(key: number, href: string, label: string, breakWord = false): ReactNode {
+  const external = /^https?:\/\//i.test(href);
+  return (
+    <a
+      key={key}
+      href={href}
+      target={external ? '_blank' : undefined}
+      rel={external ? 'noreferrer' : undefined}
+      style={{
+        color: ACCENT,
+        textDecoration: 'underline',
+        textUnderlineOffset: '3px',
+        ...(breakWord ? { wordBreak: 'break-word' } : {}),
+      }}
+    >
+      {label}
+    </a>
+  );
+}
+
+/** Parse inline Markdown (**bold**, *italic*, `code`, [label](url)), {{link:url|label}}, {{email:addr|label}}, bare URLs, and email addresses into React nodes without HTML injection. */
 function renderInline(text: string): ReactNode[] {
   const nodes: ReactNode[] = [];
-  const pattern = /(\[([^\]]+)\]\(([^)]+)\)|\*\*([^*]+)\*\*|\*([^*]+)\*|`([^`]+)`|(https?:\/\/[^\s<]+))/g;
+  const pattern = /(\{\{link:([^|}]+?)(?:\|([^}]+))?\}\}|\{\{email:([^|}]+?)(?:\|([^}]+))?\}\}|\[([^\]]+)\]\(([^)]+)\)|\*\*([^*]+)\*\*|\*([^*]+)\*|`([^`]+)`|(https?:\/\/[^\s<]+)|([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}))/g;
   let lastIndex = 0;
   let match: RegExpExecArray | null;
   let key = 0;
@@ -21,38 +42,28 @@ function renderInline(text: string): ReactNode[] {
       nodes.push(text.slice(lastIndex, match.index));
     }
 
-    if (match[2] !== undefined && match[3] !== undefined) {
-      const label = match[2];
-      const href = match[3].trim();
-      if (isSafeUrl(href)) {
-        const external = /^https?:\/\//i.test(href);
-        nodes.push(
-          <a
-            key={key++}
-            href={href}
-            target={external ? '_blank' : undefined}
-            rel={external ? 'noreferrer' : undefined}
-            style={{
-              color: ACCENT,
-              textDecoration: 'underline',
-              textUnderlineOffset: '3px',
-            }}
-          >
-            {label}
-          </a>
-        );
-      } else {
-        nodes.push(label);
-      }
+    if (match[2] !== undefined) {
+      const href = match[2].trim();
+      const label = (match[3] ?? '').trim() || href;
+      nodes.push(isSafeUrl(href) ? renderLinkNode(key++, href, label, label === href) : label);
     } else if (match[4] !== undefined) {
+      const email = match[4].trim();
+      const href = `mailto:${email}`;
+      const label = (match[5] ?? '').trim() || email;
+      nodes.push(isSafeUrl(href) ? renderLinkNode(key++, href, label, label === email) : label);
+    } else if (match[6] !== undefined && match[7] !== undefined) {
+      const label = match[6];
+      const href = match[7].trim();
+      nodes.push(isSafeUrl(href) ? renderLinkNode(key++, href, label) : label);
+    } else if (match[8] !== undefined) {
       nodes.push(
         <strong key={key++} style={{ fontWeight: 700 }}>
-          {match[4]}
+          {match[8]}
         </strong>
       );
-    } else if (match[5] !== undefined) {
-      nodes.push(<em key={key++}>{match[5]}</em>);
-    } else if (match[6] !== undefined) {
+    } else if (match[9] !== undefined) {
+      nodes.push(<em key={key++}>{match[9]}</em>);
+    } else if (match[10] !== undefined) {
       nodes.push(
         <code
           key={key++}
@@ -63,35 +74,23 @@ function renderInline(text: string): ReactNode[] {
             padding: '2px 5px',
           }}
         >
-          {match[6]}
+          {match[10]}
         </code>
       );
-    } else if (match[7] !== undefined) {
-      const rawUrl = match[7];
+    } else if (match[11] !== undefined) {
+      const rawUrl = match[11];
       const trailingMatch = rawUrl.match(/[.,;:!?)\]}]+$/);
       const trailing = trailingMatch ? trailingMatch[0] : '';
       const href = trailing ? rawUrl.slice(0, -trailing.length) : rawUrl;
       if (isSafeUrl(href)) {
-        nodes.push(
-          <a
-            key={key++}
-            href={href}
-            target="_blank"
-            rel="noreferrer"
-            style={{
-              color: ACCENT,
-              textDecoration: 'underline',
-              textUnderlineOffset: '3px',
-              wordBreak: 'break-word',
-            }}
-          >
-            {href}
-          </a>
-        );
+        nodes.push(renderLinkNode(key++, href, href, true));
         if (trailing) nodes.push(trailing);
       } else {
         nodes.push(rawUrl);
       }
+    } else if (match[12] !== undefined) {
+      const email = match[12];
+      nodes.push(renderLinkNode(key++, `mailto:${email}`, email, true));
     }
 
     lastIndex = pattern.lastIndex;

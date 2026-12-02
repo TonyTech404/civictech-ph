@@ -8,7 +8,7 @@ export interface PageSeo {
 }
 
 export const SITE_URL = 'https://civictech-ph.pages.dev';
-export const DEFAULT_OG_IMAGE = `${SITE_URL}/logo.png`;
+export const DEFAULT_OG_IMAGE = `${SITE_URL}/og-image.jpg`;
 
 export const ROUTE_SEO: Record<'home' | 'civictools' | 'submit' | 'article', PageSeo> = {
   home: {
