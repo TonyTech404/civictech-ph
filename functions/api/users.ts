@@ -30,7 +30,7 @@ function json(data: unknown, status = 200) {
   });
 }
 
-const VALID_ROLES = new Set(['', 'editor', 'admin']);
+const VALID_ROLES = new Set(['', 'writer', 'editor', 'admin']);
 
 export async function onRequestGet({ request, env }: PagesContext) {
   if (!env.CLERK_SECRET_KEY) {
@@ -105,7 +105,10 @@ export async function onRequestPatch({ request, env }: PagesContext) {
   const userId = (body.userId || '').trim();
   const nextRole = String(body.role || '').trim().toLowerCase();
   if (!userId || !VALID_ROLES.has(nextRole)) {
-    return json({ ok: false, error: 'Valid userId and role (admin, editor, or "") required.' }, 400);
+    return json(
+      { ok: false, error: 'Valid userId and role (admin, editor, writer, or "") required.' },
+      400
+    );
   }
   if (userId === caller.userId && nextRole !== 'admin') {
     return json({ ok: false, error: 'You cannot remove your own admin role.' }, 400);

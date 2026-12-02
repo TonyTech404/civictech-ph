@@ -21,7 +21,7 @@ import { DirectoryPage } from './pages/DirectoryPage';
 import { HomePage } from './pages/HomePage';
 import { InfoPage } from './pages/InfoPage';
 import { NewsletterPage } from './pages/NewsletterPage';
-import { ProfilePage } from './pages/ProfilePage';
+import { ProfilePage, type ProfileSection } from './pages/ProfilePage';
 import { SubmitPage } from './pages/SubmitPage';
 import { WritePage } from './pages/WritePage';
 
@@ -30,7 +30,7 @@ type RouteState =
   | { kind: 'civictools' }
   | { kind: 'submit' }
   | { kind: 'auth'; mode: 'login' | 'signup' }
-  | { kind: 'profile' }
+  | { kind: 'profile'; section?: ProfileSection }
   | { kind: 'write' }
   | { kind: 'sso-callback' }
   | { kind: 'category'; slug: CategorySlug | 'all' }
@@ -45,7 +45,18 @@ function getRouteFromPath(): RouteState {
   const path = window.location.pathname.replace(/\/+$/, '') || '/';
   if (path === '/') return { kind: 'home' };
   if (path === '/sso-callback') return { kind: 'sso-callback' };
-  if (path === '/profile') return { kind: 'profile' };
+  if (path === '/profile') {
+    const panel = new URLSearchParams(window.location.search).get('panel');
+    if (panel === 'api') return { kind: 'profile', section: 'api' };
+    if (panel === 'team' || panel === 'roles') return { kind: 'profile', section: 'roles' };
+    if (panel === 'banners') return { kind: 'profile', section: 'banners' };
+    if (panel === 'newsletter') return { kind: 'profile', section: 'newsletter' };
+    return { kind: 'profile' };
+  }
+  if (path === '/profile/api') return { kind: 'profile', section: 'api' };
+  if (path === '/profile/roles') return { kind: 'profile', section: 'roles' };
+  if (path === '/profile/banners') return { kind: 'profile', section: 'banners' };
+  if (path === '/profile/newsletter') return { kind: 'profile', section: 'newsletter' };
   if (path === '/write') return { kind: 'write' };
   if (path === '/contact') return { kind: 'contact' };
   if (path === '/newsletter') return { kind: 'newsletter' };
@@ -259,12 +270,19 @@ export function App() {
       return;
     }
     if (route.kind === 'profile') {
+      const sectionMeta: Record<ProfileSection, { en: string; fil: string }> = {
+        api: { en: 'API Keys & MCP', fil: 'Mga API Key at MCP' },
+        roles: { en: 'Team Roles', fil: 'Mga Role ng Team' },
+        banners: { en: 'Homepage Banners', fil: 'Mga Banner sa Homepage' },
+        newsletter: { en: 'Newsletter Studio', fil: 'Studio ng Newsletter' },
+      };
+      const sub = route.section ? sectionMeta[route.section] : null;
       applyDocumentSeo(
         {
-          path: '/profile',
+          path: route.section ? `/profile/${route.section}` : '/profile',
           title: {
-            en: 'Account Profile — Civic Tech by BetterGov.ph',
-            fil: 'Profile ng Account — Civic Tech ng BetterGov.ph',
+            en: sub ? `${sub.en} — Civic Tech by BetterGov.ph` : 'Account Profile — Civic Tech by BetterGov.ph',
+            fil: sub ? `${sub.fil} — Civic Tech ng BetterGov.ph` : 'Profile ng Account — Civic Tech ng BetterGov.ph',
           },
           description: {
             en: 'Manage your Civic Tech by BetterGov.ph reader account and preferences.',
@@ -323,7 +341,9 @@ export function App() {
     if (next.kind === 'civictools') targetPath = '/civictools';
     else if (next.kind === 'submit') targetPath = '/civictools/submit';
     else if (next.kind === 'sso-callback') targetPath = '/sso-callback';
-    else if (next.kind === 'profile') targetPath = '/profile';
+    else if (next.kind === 'profile') {
+      targetPath = next.section ? `/profile/${next.section}` : '/profile';
+    }
     else if (next.kind === 'write') targetPath = '/write';
     else if (next.kind === 'auth') targetPath = next.mode === 'login' ? '/login' : '/signup';
     else if (next.kind === 'info') targetPath = `/${next.slug}`;
@@ -385,6 +405,7 @@ export function App() {
   if (route.kind === 'profile') {
     return (
       <ProfilePage
+        section={route.section}
         lang={lang}
         onLangChange={handleLangChange}
         onBackHome={() => navigate({ kind: 'home' })}
@@ -394,6 +415,7 @@ export function App() {
         onOpenInfo={(slug) => navigate({ kind: 'info', slug })}
         onOpenLogin={() => navigate({ kind: 'auth', mode: 'login' })}
         onOpenWrite={() => navigate({ kind: 'write' })}
+        onOpenSection={(section) => navigate({ kind: 'profile', section })}
       />
     );
   }

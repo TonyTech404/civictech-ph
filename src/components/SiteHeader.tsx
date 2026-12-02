@@ -72,6 +72,7 @@ function AdminUserButton({ lang }: { lang: Lang }) {
   const role = String(
     (user?.publicMetadata as { role?: string } | undefined)?.role || ''
   ).toLowerCase();
+  const canWrite = role === 'admin' || role === 'editor' || role === 'writer';
   const canPublish = role === 'admin' || role === 'editor';
   const isAdmin = role === 'admin';
 
@@ -88,9 +89,9 @@ function AdminUserButton({ lang }: { lang: Lang }) {
       userProfileMode="navigation"
       userProfileUrl="/profile"
     >
-      {(canPublish || isAdmin) && (
+      {(canWrite || canPublish || isAdmin) && (
         <UserButton.MenuItems>
-          {canPublish && (
+          {canWrite && (
             <UserButton.Action
               label="Newsroom"
               labelIcon={
@@ -114,6 +115,29 @@ function AdminUserButton({ lang }: { lang: Lang }) {
           )}
           {canPublish && (
             <UserButton.Action
+              label="API Keys & MCP"
+              labelIcon={
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="7.5" cy="15.5" r="5.5" />
+                  <path d="m21 2-9.6 9.6" />
+                  <path d="m15.5 7.5 3 3L22 7l-3-3" />
+                </svg>
+              }
+              onClick={() => navigateTo('/profile/api')}
+            />
+          )}
+          {canPublish && (
+            <UserButton.Action
               label="Newsletter"
               labelIcon={
                 <svg
@@ -131,7 +155,7 @@ function AdminUserButton({ lang }: { lang: Lang }) {
                   <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
                 </svg>
               }
-              onClick={() => navigateTo('/profile?panel=newsletter')}
+              onClick={() => navigateTo('/profile/newsletter')}
             />
           )}
           {isAdmin && (
@@ -155,7 +179,7 @@ function AdminUserButton({ lang }: { lang: Lang }) {
                   <path d="M16 3.13a4 4 0 0 1 0 7.75" />
                 </svg>
               }
-              onClick={() => navigateTo('/profile?panel=team')}
+              onClick={() => navigateTo('/profile/roles')}
             />
           )}
           {isAdmin && (
@@ -178,7 +202,7 @@ function AdminUserButton({ lang }: { lang: Lang }) {
                   <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
                 </svg>
               }
-              onClick={() => navigateTo('/profile?panel=banners')}
+              onClick={() => navigateTo('/profile/banners')}
             />
           )}
         </UserButton.MenuItems>

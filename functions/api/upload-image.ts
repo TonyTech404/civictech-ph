@@ -41,8 +41,11 @@ export async function onRequestPost({ request, env }: PagesContext) {
   if (!user) {
     return json({ ok: false, error: 'Authentication required.' }, 401);
   }
-  if (user.role !== 'admin' && user.role !== 'editor') {
-    return json({ ok: false, error: 'Only admin or editor accounts can upload images.' }, 403);
+  if (user.role !== 'admin' && user.role !== 'editor' && user.role !== 'writer') {
+    return json(
+      { ok: false, error: 'Only admin, editor, or writer accounts can upload images.' },
+      403
+    );
   }
 
   const token = (env.GITHUB_ASSETS_TOKEN || '').trim();

@@ -79,7 +79,11 @@ async function findUniqueSlug(db: D1Database, baseSlug: string): Promise<string>
   }
 }
 
-function canEdit(role: string): boolean {
+function canWrite(role: string): boolean {
+  return role === 'admin' || role === 'editor' || role === 'writer';
+}
+
+function canEditAny(role: string): boolean {
   return role === 'admin' || role === 'editor';
 }
 
@@ -146,17 +150,28 @@ export async function onRequestGet({ request, env }: PagesContext) {
 
   if (includeDrafts) {
     const user = await verifyApiOrClerkRequest(request, env);
-    if (!user || !canEdit(user.role)) {
-      return json({ ok: false, error: 'Editor or admin role required.' }, 403);
+    if (!user || !canWrite(user.role)) {
+      return json({ ok: false, error: 'Writer, editor, or admin role required.' }, 403);
     }
-    const { results } = await env.DB.prepare(
-      `SELECT slug, category, kicker_en, kicker_fil, title_en, title_fil, deck_en, deck_fil,
-              body_en, body_fil, author_name, author_bio, photo_url, status, is_featured, is_long_read,
-              event_date, event_location, event_url, created_at, updated_at
-       FROM articles
-       ORDER BY is_featured DESC, created_at DESC
-       LIMIT 100`
-    ).all();
+    const stmt = canEditAny(user.role)
+      ? env.DB.prepare(
+          `SELECT slug, category, kicker_en, kicker_fil, title_en, title_fil, deck_en, deck_fil,
+                  body_en, body_fil, author_name, author_bio, photo_url, status, is_featured, is_long_read,
+                  event_date, event_location, event_url, created_at, updated_at
+           FROM articles
+           ORDER BY is_featured DESC, created_at DESC
+           LIMIT 100`
+        )
+      : env.DB.prepare(
+          `SELECT slug, category, kicker_en, kicker_fil, title_en, title_fil, deck_en, deck_fil,
+                  body_en, body_fil, author_name, author_bio, photo_url, status, is_featured, is_long_read,
+                  event_date, event_location, event_url, created_at, updated_at
+           FROM articles
+           WHERE LOWER(author_email) = LOWER(?)
+           ORDER BY is_featured DESC, created_at DESC
+           LIMIT 100`
+        ).bind(user.email || user.userId);
+    const { results } = await stmt.all();
     return json({ ok: true, articles: results });
   }
 
@@ -193,9 +208,9 @@ export async function onRequestPost({ request, env }: PagesContext) {
   if (!user) {
     return json({ ok: false, error: 'Authentication required.' }, 401);
   }
-  if (!canEdit(user.role)) {
+  if (!canWrite(user.role)) {
     return json(
-      { ok: false, error: 'Only admin or editor accounts can publish articles.' },
+      { ok: false, error: 'Only admin, editor, or writer accounts can publish articles.' },
       403
     );
   }
@@ -331,8 +346,11 @@ export async function onRequestPatch({ request, env }: PagesContext) {
   if (!user) {
     return json({ ok: false, error: 'Authentication required.' }, 401);
   }
-  if (!canEdit(user.role)) {
-    return json({ ok: false, error: 'Only admin or editor accounts can edit articles.' }, 403);
+  if (!canWrite(user.role)) {
+    return json(
+      { ok: false, error: 'Only admin, editor, or writer accounts can edit articles.' },
+      403
+    );
   }
 
   let body: {
@@ -394,6 +412,20 @@ export async function onRequestPatch({ request, env }: PagesContext) {
 
   if (!slug || !title || !deck || !content) {
     return json({ ok: false, error: 'Slug, title, deck, and body are required.' }, 400);
+  }
+
+  if (!canEditAny(user.role)) {
+    const existing = await env.DB.prepare('SELECT author_email FROM articles WHERE slug = ?')
+      .bind(slug)
+      .first<{ author_email?: string }>();
+    if (!existing) {
+      return json({ ok: false, error: 'Article not found.' }, 404);
+    }
+    const owner = (existing.author_email || '').trim().toLowerCase();
+    const callerEmail = (user.email || user.userId).trim().toLowerCase();
+    if (!owner || owner !== callerEmail) {
+      return json({ ok: false, error: 'Writers can only edit their own articles.' }, 403);
+    }
   }
 
   if (isFeatured) {

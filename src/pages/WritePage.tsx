@@ -160,7 +160,7 @@ function WriteStudio({
 
   const isEn = lang === 'en';
   const role = String((user?.publicMetadata as { role?: string } | undefined)?.role || '').toLowerCase();
-  const isAllowed = role === 'admin' || role === 'editor';
+  const isAllowed = role === 'admin' || role === 'editor' || role === 'writer';
 
   const loadArticles = useCallback(async () => {
     if (!isSignedIn || !isAllowed) return;
@@ -427,12 +427,12 @@ function WriteStudio({
           {isEn ? 'Access restricted' : 'Limitado ang access'}
         </p>
         <h1 style={{ margin: '0 0 12px', fontFamily: 'Newsreader, Georgia, serif', fontSize: 34, fontWeight: 500 }}>
-          {isEn ? 'Editor or Admin role required' : 'Kailangan ng Editor o Admin role'}
+          {isEn ? 'Writer, Editor, or Admin role required' : 'Kailangan ng Writer, Editor, o Admin role'}
         </h1>
         <p style={{ margin: 0, fontSize: 15, lineHeight: 1.55, color: '#555' }}>
           {isEn
-            ? 'Ask a BetterGov.ph administrator to set { "role": "editor" } or { "role": "admin" } on your Clerk account.'
-            : 'Magtanong sa BetterGov.ph admin upang mabigyan ka ng editor o admin role.'}
+            ? 'Ask a BetterGov.ph administrator to set { "role": "writer" }, { "role": "editor" }, or { "role": "admin" } on your Clerk account.'
+            : 'Magtanong sa BetterGov.ph admin upang mabigyan ka ng writer, editor, o admin role.'}
         </p>
       </div>
     );

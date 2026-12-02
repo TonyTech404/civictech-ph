@@ -15,7 +15,10 @@ import type { InfoPageSlug } from '../data/infoPages';
 const ACCENT = '#0B3D91';
 const HAS_CLERK = Boolean(import.meta.env.VITE_CLERK_PUBLISHABLE_KEY);
 
+export type ProfileSection = 'api' | 'roles' | 'banners' | 'newsletter';
+
 interface ProfilePageProps {
+  section?: ProfileSection;
   lang: Lang;
   onLangChange: (lang: Lang) => void;
   onBackHome: () => void;
@@ -25,14 +28,20 @@ interface ProfilePageProps {
   onOpenInfo: (slug: InfoPageSlug) => void;
   onOpenLogin: () => void;
   onOpenWrite?: () => void;
+  onOpenSection?: (section?: ProfileSection) => void;
 }
 
 function ClerkProfileContent({
+  section,
   lang,
   onBackHome,
   onOpenLogin,
   onOpenWrite,
-}: Pick<ProfilePageProps, 'lang' | 'onBackHome' | 'onOpenLogin' | 'onOpenWrite'>) {
+  onOpenSection,
+}: Pick<
+  ProfilePageProps,
+  'section' | 'lang' | 'onBackHome' | 'onOpenLogin' | 'onOpenWrite' | 'onOpenSection'
+>) {
   const { isLoaded, isSignedIn, user } = useUser();
   const { getToken } = useAuth();
   const { signOut, openUserProfile } = useClerk();
@@ -44,7 +53,6 @@ function ClerkProfileContent({
   const [notice, setNotice] = useState<{ text: string; isError: boolean } | null>(null);
   const [nlActive, setNlActive] = useState<boolean | null>(null);
   const [nlBusy, setNlBusy] = useState(false);
-  const [showTeam, setShowTeam] = useState(false);
   const [teamQuery, setTeamQuery] = useState('');
   const [teamUsers, setTeamUsers] = useState<
     Array<{ id: string; name: string; email: string; imageUrl: string; role: string }>
@@ -52,13 +60,18 @@ function ClerkProfileContent({
   const [teamLoading, setTeamLoading] = useState(false);
   const [teamNotice, setTeamNotice] = useState<string | null>(null);
   const [updatingUserId, setUpdatingUserId] = useState<string | null>(null);
-  const [showBanners, setShowBanners] = useState(false);
   const [banners, setBanners] = useState<Array<{ imageUrl: string; linkUrl: string }>>([]);
   const [bannersLoading, setBannersLoading] = useState(false);
   const [bannersSaving, setBannersSaving] = useState(false);
   const [bannersNotice, setBannersNotice] = useState<string | null>(null);
 
   const isEn = lang === 'en';
+  const role = String(
+    (user?.publicMetadata as { role?: string } | undefined)?.role || ''
+  ).toLowerCase();
+  const canWrite = role === 'admin' || role === 'editor' || role === 'writer';
+  const canPublish = role === 'admin' || role === 'editor';
+  const isAdmin = role === 'admin';
 
   useEffect(() => {
     if (user) {
@@ -81,28 +94,16 @@ function ClerkProfileContent({
   }, [user]);
 
   useEffect(() => {
-    if (!user) return;
-    const roleVal = String(
-      (user.publicMetadata as { role?: string } | undefined)?.role || ''
-    ).toLowerCase();
-    if (roleVal !== 'admin') return;
+    if (!isSignedIn) return;
+    if (section === 'roles' && isAdmin) {
+      if (teamUsers.length === 0 && !teamLoading) loadTeamUsers();
+    } else if (section === 'banners' && isAdmin) {
+      if (banners.length === 0 && !bannersLoading) loadBanners();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [section, isSignedIn, isAdmin]);
 
-    const syncPanelFromUrl = () => {
-      const panel = new URLSearchParams(window.location.search).get('panel');
-      if (panel === 'team') {
-        setShowTeam(true);
-        setShowBanners(false);
-        loadTeamUsers();
-      } else if (panel === 'banners') {
-        setShowBanners(true);
-        setShowTeam(false);
-        loadBanners();
-      }
-    };
-    syncPanelFromUrl();
-    window.addEventListener('popstate', syncPanelFromUrl);
-    return () => window.removeEventListener('popstate', syncPanelFromUrl);
-  }, [user]);
+
 
   if (!isLoaded) {
     return (
@@ -176,7 +177,7 @@ function ClerkProfileContent({
       await user.update({
         firstName: firstName.trim(),
         lastName: lastName.trim(),
-        ...(canPublish
+        ...(canWrite
           ? {
               unsafeMetadata: {
                 ...(user.unsafeMetadata as Record<string, unknown> | undefined),
@@ -185,7 +186,7 @@ function ClerkProfileContent({
             }
           : {}),
       });
-      if (canPublish) {
+      if (canWrite) {
         const token = await getToken();
         fetch('/api/articles', {
           method: 'PATCH',
@@ -250,11 +251,6 @@ function ClerkProfileContent({
 
   const primaryEmail =
     user.primaryEmailAddress?.emailAddress ?? user.emailAddresses[0]?.emailAddress ?? '';
-  const role = String(
-    (user.publicMetadata as { role?: string } | undefined)?.role || ''
-  ).toLowerCase();
-  const canPublish = role === 'admin' || role === 'editor';
-  const isAdmin = role === 'admin';
 
   const loadTeamUsers = async (queryText = '') => {
     if (!isAdmin) return;
@@ -395,6 +391,400 @@ function ClerkProfileContent({
       })
     : null;
 
+  const navigateSection = (target?: ProfileSection) => (e: MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault();
+    if (onOpenSection) {
+      onOpenSection(target);
+    } else {
+      const path = target ? `/profile/${target}` : '/profile';
+      window.history.pushState(null, '', path);
+      window.dispatchEvent(new PopStateEvent('popstate'));
+      window.scrollTo({ top: 0 });
+    }
+  };
+
+  if (section) {
+    const meta: Record<ProfileSection, { title: string; desc: string; allowed: boolean }> = {
+      api: {
+        title: isEn ? 'API Keys & MCP' : 'Mga API Key at MCP',
+        desc: isEn
+          ? 'Generate an API key to publish or edit articles from AI clients via MCP.'
+          : 'Gumawa ng API key upang makapag-publish o makapag-edit mula sa mga AI client gamit ang MCP.',
+        allowed: canPublish,
+      },
+      roles: {
+        title: isEn ? 'Team roles' : 'Mga role ng team',
+        desc: isEn
+          ? 'Promote writers, editors, or admins.'
+          : 'Mag-promote ng mga writer, editor, o admin.',
+        allowed: isAdmin,
+      },
+      banners: {
+        title: isEn ? 'Homepage banners' : 'Mga banner sa homepage',
+        desc: isEn
+          ? 'Paste direct image URLs for the scrolling banner under the header.'
+          : 'Maglagay ng mga image URL para sa scrolling banner sa homepage.',
+        allowed: isAdmin,
+      },
+      newsletter: {
+        title: isEn ? 'Newsletter Studio' : 'Studio ng Newsletter',
+        desc: isEn
+          ? 'Compose & send issues or export subscribers.'
+          : 'Gumawa at magpadala ng isyu o mag-export ng subscribers.',
+        allowed: canPublish,
+      },
+    };
+    const currentMeta = meta[section];
+
+    return (
+      <>
+        <div
+          style={{
+            paddingBottom: 24,
+            borderBottom: '1px solid #E5E5E5',
+            marginBottom: 28,
+          }}
+        >
+          <a
+            href="/profile"
+            onClick={navigateSection(undefined)}
+            style={{
+              display: 'inline-block',
+              marginBottom: 12,
+              fontSize: 13,
+              fontWeight: 600,
+              color: ACCENT,
+            }}
+          >
+            ← {isEn ? 'Back to Profile' : 'Bumalik sa Profile'}
+          </a>
+          <h1
+            className="directory-title"
+            style={{
+              margin: 0,
+              fontFamily: 'Newsreader, Georgia, serif',
+              fontSize: 40,
+              fontWeight: 600,
+              lineHeight: 1.1,
+            }}
+          >
+            {currentMeta.title}
+          </h1>
+          <p style={{ margin: '10px 0 0', fontSize: 15, lineHeight: 1.5, color: '#555' }}>
+            {currentMeta.desc}
+          </p>
+        </div>
+
+        {!currentMeta.allowed ? (
+          <div
+            style={{
+              padding: 24,
+              border: '1px solid #E5E5E5',
+              background: '#FAFAFA',
+              fontSize: 14,
+              color: '#444',
+            }}
+          >
+            {isEn
+              ? 'You do not have permission to access this workspace.'
+              : 'Wala kang pahintulot upang buksan ang pahinang ito.'}
+          </div>
+        ) : section === 'api' ? (
+          <ApiKeysCard
+            standalone
+            isEn={isEn}
+            getToken={getToken}
+            userName={[user?.firstName, user?.lastName].filter(Boolean).join(' ')}
+          />
+        ) : section === 'newsletter' ? (
+          <NewsletterStudioCard
+            standalone
+            isEn={isEn}
+            getToken={getToken}
+            defaultOpen
+          />
+        ) : section === 'roles' ? (
+          <section
+            className="profile-section"
+            style={{
+              padding: '20px 22px',
+              border: '1px solid #E5E5E5',
+              borderTop: `2px solid ${ACCENT}`,
+              background: '#fff',
+            }}
+          >
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  loadTeamUsers(teamQuery);
+                }}
+                style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}
+              >
+                <input
+                  type="search"
+                  value={teamQuery}
+                  onChange={(e) => setTeamQuery(e.target.value)}
+                  placeholder={isEn ? 'Filter by name or email…' : 'Hanapin sa pangalan o email…'}
+                  style={{
+                    flex: '1 1 200px',
+                    minHeight: 38,
+                    padding: '0 12px',
+                    border: '1px solid #D4D4D4',
+                    fontFamily: 'inherit',
+                    fontSize: 13,
+                    background: '#fff',
+                    boxSizing: 'border-box',
+                  }}
+                />
+                <button
+                  type="submit"
+                  style={{
+                    minHeight: 38,
+                    padding: '0 16px',
+                    border: 'none',
+                    background: ACCENT,
+                    color: '#fff',
+                    fontFamily: 'inherit',
+                    fontSize: 13,
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                  }}
+                >
+                  {isEn ? 'Search' : 'Hanapin'}
+                </button>
+              </form>
+
+              {teamNotice && (
+                <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: ACCENT }}>
+                  {teamNotice}
+                </p>
+              )}
+
+              {teamLoading ? (
+                <p style={{ margin: 0, fontSize: 13, color: '#666' }}>
+                  {isEn ? 'Loading accounts…' : 'Nilo-load ang mga account…'}
+                </p>
+              ) : teamUsers.length === 0 ? (
+                <p style={{ margin: 0, fontSize: 13, color: '#666' }}>
+                  {isEn ? 'No matching accounts found.' : 'Walang nahanap na account.'}
+                </p>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                  {teamUsers.map((u) => (
+                    <div
+                      key={u.id}
+                      style={{
+                        display: 'flex',
+                        flexWrap: 'wrap',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        gap: 12,
+                        padding: '10px 12px',
+                        background: '#FAFAFA',
+                        border: '1px solid #E5E5E5',
+                      }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
+                        {u.imageUrl && (
+                          <img
+                            src={u.imageUrl}
+                            alt=""
+                            style={{ width: 32, height: 32, borderRadius: '50%', objectFit: 'cover' }}
+                          />
+                        )}
+                        <div style={{ minWidth: 0 }}>
+                          <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: '#111' }}>
+                            {u.name}
+                          </p>
+                          <p style={{ margin: 0, fontSize: 12, color: '#555' }}>{u.email}</p>
+                        </div>
+                      </div>
+
+                      <select
+                        aria-label={`Role for ${u.email || u.name}`}
+                        value={u.role || ''}
+                        disabled={updatingUserId === u.id || u.id === user.id}
+                        onChange={(e) => handleRoleChange(u.id, e.target.value)}
+                        style={{
+                          minHeight: 34,
+                          padding: '0 10px',
+                          border: '1px solid #D4D4D4',
+                          background: '#fff',
+                          fontFamily: 'inherit',
+                          fontSize: 13,
+                          fontWeight: 600,
+                          color: u.role ? ACCENT : '#444',
+                          cursor: u.id === user.id ? 'not-allowed' : 'pointer',
+                        }}
+                      >
+                        <option value="">reader</option>
+                        <option value="writer">writer</option>
+                        <option value="editor">editor</option>
+                        <option value="admin">admin</option>
+                      </select>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </section>
+        ) : (
+          <section
+            className="profile-section"
+            style={{
+              padding: '20px 22px',
+              border: '1px solid #E5E5E5',
+              borderTop: `2px solid ${ACCENT}`,
+              background: '#fff',
+            }}
+          >
+            <form
+              onSubmit={handleSaveBanners}
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 12,
+              }}
+            >
+              {bannersLoading ? (
+                <p style={{ margin: 0, fontSize: 13, color: '#666' }}>
+                  {isEn ? 'Loading banners…' : 'Nilo-load ang mga banner…'}
+                </p>
+              ) : (
+                <>
+                  {banners.map((b, idx) => (
+                    <div
+                      key={idx}
+                      style={{
+                        display: 'flex',
+                        flexWrap: 'wrap',
+                        gap: 8,
+                        alignItems: 'center',
+                        background: '#FAFAFA',
+                        padding: 10,
+                        border: '1px solid #E5E5E5',
+                      }}
+                    >
+                      <input
+                        type="url"
+                        required
+                        value={b.imageUrl}
+                        onChange={(e) =>
+                          setBanners((prev) =>
+                            prev.map((item, i) =>
+                              i === idx ? { ...item, imageUrl: e.target.value } : item
+                            )
+                          )
+                        }
+                        placeholder="https://example.com/banner.jpg"
+                        style={{
+                          flex: '2 1 220px',
+                          minHeight: 38,
+                          padding: '0 10px',
+                          border: '1px solid #D4D4D4',
+                          fontFamily: 'inherit',
+                          fontSize: 13,
+                          boxSizing: 'border-box',
+                        }}
+                      />
+                      <input
+                        type="url"
+                        value={b.linkUrl}
+                        onChange={(e) =>
+                          setBanners((prev) =>
+                            prev.map((item, i) =>
+                              i === idx ? { ...item, linkUrl: e.target.value } : item
+                            )
+                          )
+                        }
+                        placeholder={isEn ? 'Optional click link URL' : 'Opsyonal na link URL'}
+                        style={{
+                          flex: '1.5 1 180px',
+                          minHeight: 38,
+                          padding: '0 10px',
+                          border: '1px solid #D4D4D4',
+                          fontFamily: 'inherit',
+                          fontSize: 13,
+                          boxSizing: 'border-box',
+                        }}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setBanners((prev) => prev.filter((_, i) => i !== idx))}
+                        style={{
+                          minHeight: 38,
+                          padding: '0 12px',
+                          border: '1px solid #D4D4D4',
+                          background: '#fff',
+                          color: '#C62828',
+                          fontSize: 12,
+                          fontWeight: 600,
+                          cursor: 'pointer',
+                        }}
+                      >
+                        {isEn ? 'Remove' : 'Alisin'}
+                      </button>
+                    </div>
+                  ))}
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setBanners((prev) => [...prev, { imageUrl: '', linkUrl: '' }])
+                      }
+                      style={{
+                        minHeight: 38,
+                        padding: '0 14px',
+                        border: '1px solid #111',
+                        background: '#fff',
+                        color: '#111',
+                        fontFamily: 'inherit',
+                        fontSize: 13,
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      + {isEn ? 'Add banner' : 'Magdagdag ng banner'}
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={bannersSaving}
+                      style={{
+                        minHeight: 38,
+                        padding: '0 18px',
+                        border: 'none',
+                        background: ACCENT,
+                        color: '#fff',
+                        fontFamily: 'inherit',
+                        fontSize: 13,
+                        fontWeight: 600,
+                        cursor: bannersSaving ? 'wait' : 'pointer',
+                      }}
+                    >
+                      {bannersSaving
+                        ? isEn
+                          ? 'Saving…'
+                          : 'Sine-save…'
+                        : isEn
+                          ? 'Save banners'
+                          : 'I-save ang mga banner'}
+                    </button>
+                    {bannersNotice && (
+                      <span style={{ fontSize: 12, fontWeight: 600, color: ACCENT }}>
+                        {bannersNotice}
+                      </span>
+                    )}
+                  </div>
+                </>
+              )}
+            </form>
+          </section>
+        )}
+      </>
+    );
+  }
+
   return (
     <>
       {/* Top profile header */}
@@ -489,7 +879,7 @@ function ClerkProfileContent({
         </button>
       </div>
 
-      <div className={canPublish || isAdmin ? 'profile-desktop-grid' : 'profile-reader-stack'} style={{ marginTop: 28 }}>
+      <div className={canWrite || isAdmin ? 'profile-desktop-grid' : 'profile-reader-stack'} style={{ marginTop: 28 }}>
         <div className="profile-col-account" style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
 
       {/* Newsletter (Cloudflare D1) */}
@@ -752,7 +1142,7 @@ function ClerkProfileContent({
               </div>
             </div>
 
-            {canPublish && (
+            {canWrite && (
               <div>
                 <label
                   htmlFor="profile-author-bio"
@@ -835,10 +1225,10 @@ function ClerkProfileContent({
       </section>
         </div>
 
-        {(canPublish || isAdmin) && (
+        {(canWrite || isAdmin) && (
           <div className="profile-col-workspace" style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-            {/* Newsroom Studio (admin / editor only) */}
-            {canPublish && onOpenWrite && (
+            {/* Newsroom Studio (admin / editor / writer) */}
+            {canWrite && onOpenWrite && (
               <section
                 className="profile-section"
                 style={{
@@ -903,7 +1293,8 @@ function ClerkProfileContent({
         <ApiKeysCard
           isEn={isEn}
           getToken={getToken}
-          userName={[user?.firstName, user?.lastName].filter(Boolean).join(' ')}
+          userName={[user?.firstName, user?.lastName].filter(Boolean).join(" ")}
+          onOpenPage={navigateSection("api")}
         />
       )}
 
@@ -912,422 +1303,142 @@ function ClerkProfileContent({
         <section
           className="profile-section"
           style={{
-            padding: '20px 22px',
-            border: '1px solid #E5E5E5',
+            padding: "20px 22px",
+            border: "1px solid #E5E5E5",
             borderTop: `2px solid ${ACCENT}`,
-            background: '#fff',
+            background: "#fff",
           }}
         >
           <div
             className="profile-nl-header"
             style={{
-              display: 'flex',
-              flexWrap: 'wrap',
-              justifyContent: 'space-between',
-              alignItems: 'center',
+              display: "flex",
+              flexWrap: "wrap",
+              justifyContent: "space-between",
+              alignItems: "center",
               gap: 14,
             }}
           >
-            <div style={{ flex: '1 1 200px', minWidth: 0 }}>
+            <div style={{ flex: "1 1 200px", minWidth: 0 }}>
               <h2
                 style={{
-                  margin: '0 0 4px',
-                  fontFamily: 'Newsreader, Georgia, serif',
+                  margin: "0 0 4px",
+                  fontFamily: "Newsreader, Georgia, serif",
                   fontSize: 21,
                   fontWeight: 500,
                 }}
               >
-                {isEn ? 'Team roles' : 'Mga role ng team'}
+                {isEn ? "Team roles" : "Mga role ng team"}
               </h2>
-              <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5, color: '#555' }}>
+              <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5, color: "#555" }}>
                 {isEn
-                  ? 'Promote writers, editors, or admins.'
-                  : 'Mag-promote ng mga writer, editor, o admin.'}
+                  ? "Promote writers, editors, or admins."
+                  : "Mag-promote ng mga writer, editor, o admin."}
               </p>
             </div>
 
-            <button
-              type="button"
-              onClick={() => {
-                const next = !showTeam;
-                setShowTeam(next);
-                if (next && teamUsers.length === 0) {
-                  loadTeamUsers();
-                }
-              }}
+            <a
+              href="/profile/roles"
+              className="btn-press"
+              onClick={navigateSection("roles")}
               style={{
-                flex: 'none',
+                flex: "none",
                 width: 170,
                 minHeight: 36,
-                padding: '0 14px',
-                border: '1px solid #D4D4D4',
-                background: '#fff',
-                color: '#111',
-                fontFamily: 'inherit',
+                padding: "0 14px",
+                border: "1px solid #D4D4D4",
+                background: "#fff",
+                color: "#111",
+                fontFamily: "inherit",
                 fontSize: 13,
                 fontWeight: 600,
-                whiteSpace: 'nowrap',
-                textAlign: 'center',
-                cursor: 'pointer',
+                whiteSpace: "nowrap",
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                boxSizing: "border-box",
               }}
             >
-              {showTeam
-                ? isEn
-                  ? 'Hide team roles'
-                  : 'Itago ang team roles'
-                : isEn
-                  ? 'Manage team roles'
-                  : 'Pamahalaan ang team roles'}
-            </button>
+              {isEn ? "Manage team roles" : "Pamahalaan ang team roles"}
+            </a>
           </div>
-
-          {showTeam && (
-            <div
-              style={{
-                marginTop: 18,
-                padding: 16,
-                border: '1px solid #E5E5E5',
-                background: '#FAFAFA',
-              }}
-            >
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  loadTeamUsers(teamQuery);
-                }}
-                style={{ display: 'flex', gap: 8, marginBottom: 12 }}
-              >
-                <input
-                  type="search"
-                  value={teamQuery}
-                  onChange={(e) => setTeamQuery(e.target.value)}
-                  placeholder={isEn ? 'Search user by name or email…' : 'Maghanap ng user…'}
-                  style={{
-                    flex: 1,
-                    minWidth: 0,
-                    minHeight: 38,
-                    padding: '0 12px',
-                    border: '1px solid #D4D4D4',
-                    background: '#fff',
-                    fontFamily: 'inherit',
-                    fontSize: 13,
-                    color: '#111',
-                  }}
-                />
-                <button
-                  type="submit"
-                  style={{
-                    minHeight: 38,
-                    padding: '0 14px',
-                    border: '1px solid #111',
-                    background: '#fff',
-                    color: '#111',
-                    fontFamily: 'inherit',
-                    fontSize: 13,
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                  }}
-                >
-                  {isEn ? 'Search' : 'Hanapin'}
-                </button>
-              </form>
-
-              {teamNotice && (
-                <p style={{ margin: '0 0 10px', fontSize: 12, fontWeight: 600, color: ACCENT }}>
-                  {teamNotice}
-                </p>
-              )}
-
-              {teamLoading ? (
-                <p style={{ margin: 0, fontSize: 13, color: '#666' }}>
-                  {isEn ? 'Loading users…' : 'Nilo-load ang mga user…'}
-                </p>
-              ) : teamUsers.length === 0 ? (
-                <p style={{ margin: 0, fontSize: 13, color: '#666' }}>
-                  {isEn ? 'No users found.' : 'Walang nahanap na user.'}
-                </p>
-              ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                  {teamUsers.map((u) => {
-                    const isSelf = u.id === user.id;
-                    return (
-                      <div
-                        key={u.id}
-                        style={{
-                          display: 'flex',
-                          flexWrap: 'wrap',
-                          justifyContent: 'space-between',
-                          alignItems: 'center',
-                          gap: 10,
-                          padding: '10px 12px',
-                          border: '1px solid #E5E5E5',
-                          background: '#fff',
-                        }}
-                      >
-                        <div style={{ minWidth: 0 }}>
-                          <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: '#111' }}>
-                            {u.name} {isSelf ? (isEn ? '(You)' : '(Ikaw)') : ''}
-                          </p>
-                          <p style={{ margin: '2px 0 0', fontSize: 12, color: '#666' }}>{u.email}</p>
-                        </div>
-
-                        <select
-                          aria-label={`Role for ${u.email || u.name}`}
-                          value={u.role}
-                          disabled={isSelf || updatingUserId === u.id}
-                          onChange={(e) => handleRoleChange(u.id, e.target.value)}
-                          style={{
-                            minHeight: 34,
-                            padding: '0 10px',
-                            border: '1px solid #D4D4D4',
-                            background: isSelf ? '#F5F5F5' : '#fff',
-                            fontFamily: 'inherit',
-                            fontSize: 12,
-                            fontWeight: 600,
-                            color: '#111',
-                            cursor: isSelf ? 'not-allowed' : 'pointer',
-                          }}
-                        >
-                          <option value="">{isEn ? 'Reader' : 'Reader'}</option>
-                          <option value="editor">{isEn ? 'Writer / Editor' : 'Writer / Editor'}</option>
-                          <option value="admin">{isEn ? 'Admin' : 'Admin'}</option>
-                        </select>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          )}
         </section>
       )}
 
-      {/* Homepage banners (admin only) */}
+      {/* Homepage Banners (admin only) */}
       {isAdmin && (
         <section
           className="profile-section"
           style={{
-            padding: '20px 22px',
-            border: '1px solid #E5E5E5',
+            padding: "20px 22px",
+            border: "1px solid #E5E5E5",
             borderTop: `2px solid ${ACCENT}`,
-            background: '#fff',
+            background: "#fff",
           }}
         >
           <div
             className="profile-nl-header"
             style={{
-              display: 'flex',
-              flexWrap: 'wrap',
-              justifyContent: 'space-between',
-              alignItems: 'center',
+              display: "flex",
+              flexWrap: "wrap",
+              justifyContent: "space-between",
+              alignItems: "center",
               gap: 14,
             }}
           >
-            <div style={{ flex: '1 1 200px', minWidth: 0 }}>
+            <div style={{ flex: "1 1 200px", minWidth: 0 }}>
               <h2
                 style={{
-                  margin: '0 0 4px',
-                  fontFamily: 'Newsreader, Georgia, serif',
+                  margin: "0 0 4px",
+                  fontFamily: "Newsreader, Georgia, serif",
                   fontSize: 21,
                   fontWeight: 500,
                 }}
               >
-                {isEn ? 'Homepage banners' : 'Mga banner sa homepage'}
+                {isEn ? "Homepage banners" : "Mga banner sa homepage"}
               </h2>
-              <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5, color: '#555' }}>
+              <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5, color: "#555" }}>
                 {isEn
-                  ? 'Paste direct image URLs for the scrolling banner under the header.'
-                  : 'Maglagay ng mga image URL para sa scrolling banner sa homepage.'}
+                  ? "Paste direct image URLs for the scrolling banner under the header."
+                  : "Maglagay ng mga image URL para sa scrolling banner sa homepage."}
               </p>
             </div>
 
-            <button
-              type="button"
-              onClick={() => {
-                const next = !showBanners;
-                setShowBanners(next);
-                if (next && banners.length === 0 && !bannersLoading) {
-                  loadBanners();
-                }
-              }}
+            <a
+              href="/profile/banners"
+              className="btn-press"
+              onClick={navigateSection("banners")}
               style={{
-                flex: 'none',
+                flex: "none",
                 width: 170,
                 minHeight: 36,
-                padding: '0 14px',
-                border: '1px solid #D4D4D4',
-                background: '#fff',
-                color: '#111',
-                fontFamily: 'inherit',
+                padding: "0 14px",
+                border: "1px solid #D4D4D4",
+                background: "#fff",
+                color: "#111",
+                fontFamily: "inherit",
                 fontSize: 13,
                 fontWeight: 600,
-                whiteSpace: 'nowrap',
-                textAlign: 'center',
-                cursor: 'pointer',
+                whiteSpace: "nowrap",
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                boxSizing: "border-box",
               }}
             >
-              {showBanners
-                ? isEn
-                  ? 'Hide banners'
-                  : 'Itago ang mga banner'
-                : isEn
-                  ? 'Manage banners'
-                  : 'Pamahalaan ang mga banner'}
-            </button>
+              {isEn ? "Manage banners" : "Pamahalaan ang mga banner"}
+            </a>
           </div>
-
-          {showBanners && (
-            <form
-              onSubmit={handleSaveBanners}
-              style={{
-                marginTop: 18,
-                padding: 16,
-                border: '1px solid #E5E5E5',
-                background: '#FAFAFA',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 12,
-              }}
-            >
-              {bannersLoading ? (
-                <p style={{ margin: 0, fontSize: 13, color: '#666' }}>
-                  {isEn ? 'Loading banners…' : 'Nilo-load ang mga banner…'}
-                </p>
-              ) : (
-                <>
-                  {banners.map((b, idx) => (
-                    <div
-                      key={idx}
-                      style={{
-                        padding: 12,
-                        border: '1px solid #E5E5E5',
-                        background: '#fff',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        gap: 8,
-                      }}
-                    >
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <span style={{ fontSize: 12, fontWeight: 600, color: '#333' }}>
-                          {isEn ? `Banner #${idx + 1}` : `Banner #${idx + 1}`}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => setBanners((prev) => prev.filter((_, i) => i !== idx))}
-                          style={{
-                            padding: 0,
-                            border: 'none',
-                            background: 'transparent',
-                            color: '#C62828',
-                            fontSize: 12,
-                            fontWeight: 600,
-                            cursor: 'pointer',
-                          }}
-                        >
-                          {isEn ? 'Remove' : 'Tanggalin'}
-                        </button>
-                      </div>
-                      <input
-                        type="url"
-                        required
-                        value={b.imageUrl}
-                        onChange={(e) =>
-                          setBanners((prev) =>
-                            prev.map((item, i) => (i === idx ? { ...item, imageUrl: e.target.value } : item))
-                          )
-                        }
-                        placeholder="https://example.com/banner-image.jpg"
-                        style={{
-                          width: '100%',
-                          minHeight: 38,
-                          padding: '0 10px',
-                          border: '1px solid #D4D4D4',
-                          fontFamily: 'inherit',
-                          fontSize: 13,
-                          boxSizing: 'border-box',
-                        }}
-                      />
-                      <input
-                        type="url"
-                        value={b.linkUrl}
-                        onChange={(e) =>
-                          setBanners((prev) =>
-                            prev.map((item, i) => (i === idx ? { ...item, linkUrl: e.target.value } : item))
-                          )
-                        }
-                        placeholder={isEn ? 'Optional click link (https://…)' : 'Opsyonal na link (https://…)'}
-                        style={{
-                          width: '100%',
-                          minHeight: 38,
-                          padding: '0 10px',
-                          border: '1px solid #D4D4D4',
-                          fontFamily: 'inherit',
-                          fontSize: 13,
-                          boxSizing: 'border-box',
-                        }}
-                      />
-                    </div>
-                  ))}
-
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
-                    <button
-                      type="button"
-                      onClick={() => setBanners((prev) => [...prev, { imageUrl: '', linkUrl: '' }])}
-                      style={{
-                        minHeight: 38,
-                        padding: '0 14px',
-                        border: '1px solid #111',
-                        background: '#fff',
-                        color: '#111',
-                        fontFamily: 'inherit',
-                        fontSize: 13,
-                        fontWeight: 600,
-                        cursor: 'pointer',
-                      }}
-                    >
-                      + {isEn ? 'Add banner' : 'Magdagdag ng banner'}
-                    </button>
-                    <button
-                      type="submit"
-                      disabled={bannersSaving}
-                      style={{
-                        minHeight: 38,
-                        padding: '0 18px',
-                        border: 'none',
-                        background: ACCENT,
-                        color: '#fff',
-                        fontFamily: 'inherit',
-                        fontSize: 13,
-                        fontWeight: 600,
-                        cursor: bannersSaving ? 'wait' : 'pointer',
-                      }}
-                    >
-                      {bannersSaving
-                        ? isEn
-                          ? 'Saving…'
-                          : 'Sine-save…'
-                        : isEn
-                          ? 'Save banners'
-                          : 'I-save ang mga banner'}
-                    </button>
-                    {bannersNotice && (
-                      <span style={{ fontSize: 12, fontWeight: 600, color: ACCENT }}>
-                        {bannersNotice}
-                      </span>
-                    )}
-                  </div>
-                </>
-              )}
-            </form>
-          )}
         </section>
       )}
+
       {/* Newsletter Studio (admin / editor) */}
       {canPublish && (
         <NewsletterStudioCard
           isEn={isEn}
           getToken={getToken}
-          defaultOpen={new URLSearchParams(window.location.search).get('panel') === 'newsletter'}
+          defaultOpen={false}
+          onOpenPage={navigateSection("newsletter")}
         />
       )}
           </div>
@@ -1341,12 +1452,16 @@ function NewsletterStudioCard({
   isEn,
   getToken,
   defaultOpen,
+  standalone,
+  onOpenPage,
 }: {
   isEn: boolean;
   getToken: () => Promise<string | null>;
   defaultOpen: boolean;
+  standalone?: boolean;
+  onOpenPage?: (e: MouseEvent<HTMLAnchorElement>) => void;
 }) {
-  const [open, setOpen] = useState(defaultOpen);
+  const open = Boolean(standalone || defaultOpen);
   const [loading, setLoading] = useState(false);
   const [activeCount, setActiveCount] = useState<number | null>(null);
   const [configured, setConfigured] = useState(false);
@@ -1574,36 +1689,31 @@ function NewsletterStudioCard({
           >
             {isEn ? 'Export CSV' : 'I-export ang CSV'}
           </button>
-          <button
-            type="button"
-            onClick={() => {
-              const next = !open;
-              setOpen(next);
-              if (next && activeCount === null && !loading) loadStudio();
-            }}
-            style={{
-              width: 170,
-              minHeight: 36,
-              padding: '0 14px',
-              border: '1px solid #D4D4D4',
-              background: '#fff',
-              color: '#111',
-              fontFamily: 'inherit',
-              fontSize: 13,
-              fontWeight: 600,
-              whiteSpace: 'nowrap',
-              textAlign: 'center',
-              cursor: 'pointer',
-            }}
-          >
-            {open
-              ? isEn
-                ? 'Hide studio'
-                : 'Itago'
-              : isEn
-                ? 'Compose issue'
-                : 'Gumawa ng isyu'}
-          </button>
+          {!standalone && (
+            <a
+              href="/profile/newsletter"
+              className="btn-press"
+              onClick={onOpenPage}
+              style={{
+                width: 170,
+                minHeight: 36,
+                padding: '0 14px',
+                border: '1px solid #D4D4D4',
+                background: '#fff',
+                color: '#111',
+                fontFamily: 'inherit',
+                fontSize: 13,
+                fontWeight: 600,
+                whiteSpace: 'nowrap',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                boxSizing: 'border-box',
+              }}
+            >
+              {isEn ? 'Compose issue' : 'Gumawa ng isyu'}
+            </a>
+          )}
         </div>
       </div>
 
@@ -1738,12 +1848,16 @@ function ApiKeysCard({
   isEn,
   getToken,
   userName,
+  standalone,
+  onOpenPage,
 }: {
   isEn: boolean;
   getToken: () => Promise<string | null>;
   userName: string;
+  standalone?: boolean;
+  onOpenPage?: (e: MouseEvent<HTMLAnchorElement>) => void;
 }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(Boolean(standalone));
   const [loading, setLoading] = useState(false);
   const [keys, setKeys] = useState<ApiKeyItem[]>([]);
   const [label, setLabel] = useState('');
@@ -1753,6 +1867,14 @@ function ApiKeysCard({
   const [copiedMcp, setCopiedMcp] = useState(false);
   const [showDocs, setShowDocs] = useState(false);
   const [notice, setNotice] = useState<{ text: string; isError: boolean } | null>(null);
+
+  useEffect(() => {
+    if (standalone) {
+      setOpen(true);
+      loadKeys();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [standalone]);
 
   useEffect(() => {
     if (!showDocs) return;
@@ -1938,39 +2060,32 @@ function ApiKeysCard({
               : 'Gumawa ng API key upang makapag-publish o makapag-edit mula sa mga AI client gamit ang MCP.'}
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => {
-            const next = !open;
-            setOpen(next);
-            if (next && keys.length === 0 && !loading) {
-              loadKeys();
-            }
-          }}
-          style={{
-            flex: 'none',
-            width: 170,
-            minHeight: 36,
-            padding: '0 14px',
-            border: '1px solid #D4D4D4',
-            background: '#fff',
-            color: '#111',
-            fontFamily: 'inherit',
-            fontSize: 13,
-            fontWeight: 600,
-            whiteSpace: 'nowrap',
-            textAlign: 'center',
-            cursor: 'pointer',
-          }}
-        >
-          {open
-            ? isEn
-              ? 'Hide API keys'
-              : 'Itago ang API keys'
-            : isEn
-              ? 'Manage API keys'
-              : 'Pamahalaan ang API keys'}
-        </button>
+        {!standalone && (
+          <a
+            href="/profile/api"
+            className="btn-press"
+            onClick={onOpenPage}
+            style={{
+              flex: 'none',
+              width: 170,
+              minHeight: 36,
+              padding: '0 14px',
+              border: '1px solid #D4D4D4',
+              background: '#fff',
+              color: '#111',
+              fontFamily: 'inherit',
+              fontSize: 13,
+              fontWeight: 600,
+              whiteSpace: 'nowrap',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              boxSizing: 'border-box',
+            }}
+          >
+            {isEn ? 'Manage API keys' : 'Pamahalaan ang API keys'}
+          </a>
+        )}
       </div>
 
       {open && (
@@ -2439,6 +2554,7 @@ function ApiKeysCard({
 }
 
 export function ProfilePage({
+  section,
   lang,
   onLangChange,
   onBackHome,
@@ -2448,6 +2564,7 @@ export function ProfilePage({
   onOpenInfo,
   onOpenLogin,
   onOpenWrite,
+  onOpenSection,
 }: ProfilePageProps) {
   return (
     <div
@@ -2481,10 +2598,12 @@ export function ProfilePage({
       >
         {HAS_CLERK ? (
           <ClerkProfileContent
+            section={section}
             lang={lang}
             onBackHome={onBackHome}
             onOpenLogin={onOpenLogin}
             onOpenWrite={onOpenWrite}
+            onOpenSection={onOpenSection}
           />
         ) : (
           <p style={{ textAlign: 'center', fontSize: 14, color: '#555' }}>
