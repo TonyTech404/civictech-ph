@@ -1,3 +1,5 @@
+import { verifyClerkRequest } from '../_lib/clerkAuth';
+
 interface D1PreparedStatement {
   bind(...values: unknown[]): D1PreparedStatement;
   first<T = unknown>(): Promise<T | null>;
@@ -14,6 +16,8 @@ interface Env {
   RESEND_FROM_EMAIL?: string;
   RESEND_AUDIENCE_ID?: string;
   SITE_URL?: string;
+  CLERK_ISSUER?: string;
+  CLERK_SECRET_KEY?: string;
 }
 
 interface PagesContext {
@@ -23,6 +27,7 @@ interface PagesContext {
 
 const JSON_HEADERS = {
   'Content-Type': 'application/json; charset=utf-8',
+  'Cache-Control': 'no-store',
 };
 
 function json(data: unknown, status = 200) {
@@ -38,9 +43,43 @@ function escapeHtml(value: string): string {
     .replace(/'/g, '&#39;');
 }
 
+/**
+ * Email addresses that belong to the signed-in Clerk user. Uses the session token's
+ * email claim when present, otherwise asks the Clerk Backend API.
+ */
+async function callerEmails(userId: string, tokenEmail: string, env: Env): Promise<string[]> {
+  const emails = new Set<string>();
+  if (tokenEmail) emails.add(tokenEmail.trim().toLowerCase());
+  if (env.CLERK_SECRET_KEY) {
+    try {
+      const res = await fetch(`https://api.clerk.com/v1/users/${encodeURIComponent(userId)}`, {
+        headers: { Authorization: `Bearer ${env.CLERK_SECRET_KEY}` },
+      });
+      if (res.ok) {
+        const data = (await res.json()) as { email_addresses?: Array<{ email_address?: string }> };
+        for (const entry of data.email_addresses ?? []) {
+          if (entry.email_address) emails.add(entry.email_address.trim().toLowerCase());
+        }
+      }
+    } catch {
+      // Fall back to the token claim only
+    }
+  }
+  return [...emails];
+}
+
+/**
+ * Subscription status lookup. Signed-in readers may check only their own address;
+ * editors and admins may check any. Returns a boolean, never the stored record.
+ */
 export async function onRequestGet({ request, env }: PagesContext) {
   if (!env.DB) {
     return json({ ok: false, error: 'D1 database binding (DB) is not configured.' }, 503);
+  }
+
+  const caller = await verifyClerkRequest(request, env.CLERK_ISSUER);
+  if (!caller) {
+    return json({ ok: false, error: 'Authentication required.' }, 401);
   }
 
   const url = new URL(request.url);
@@ -49,17 +88,19 @@ export async function onRequestGet({ request, env }: PagesContext) {
     return json({ ok: false, error: 'Missing email parameter.' }, 400);
   }
 
-  const row = await env.DB.prepare(
-    'SELECT email, lang, status, created_at FROM newsletter_subscribers WHERE email = ?'
-  )
-    .bind(email)
-    .first<{ email: string; lang: string; status: string; created_at: string }>();
+  const isStaff = caller.role === 'admin' || caller.role === 'editor';
+  if (!isStaff) {
+    const own = await callerEmails(caller.userId, caller.email, env);
+    if (!own.includes(email)) {
+      return json({ ok: false, error: 'You can only check your own subscription.' }, 403);
+    }
+  }
 
-  return json({
-    ok: true,
-    subscribed: Boolean(row && row.status === 'active'),
-    subscriber: row ?? null,
-  });
+  const row = await env.DB.prepare('SELECT status FROM newsletter_subscribers WHERE email = ?')
+    .bind(email)
+    .first<{ status: string }>();
+
+  return json({ ok: true, subscribed: Boolean(row && row.status === 'active') });
 }
 
 export async function onRequestPost({ request, env }: PagesContext) {
@@ -114,13 +155,13 @@ export async function onRequestPost({ request, env }: PagesContext) {
         const html =
           lang === 'fil'
             ? `<div style="background:#F7F8FA;padding:32px 16px;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#111111;">
-                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:0 auto;background:#FFFFFF;border:1px solid #E5E5E5;border-top:4px solid #0B3D91;">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:0 auto;background:#FFFFFF;border:1px solid #E5E5E5;border-top:4px solid #0A44BD;">
                   <tr>
                     <td style="padding:28px 32px 20px;border-bottom:1px solid #E5E5E5;">
-                      <p style="margin:0 0 6px;font-size:11px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#0B3D91;">
+                      <p style="margin:0 0 6px;font-size:11px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#0A44BD;">
                         Kumpirmasyon ng Newsletter
                       </p>
-                      <h1 style="margin:0;font-family:Georgia,'Times New Roman',serif;font-size:28px;font-weight:600;line-height:1.2;color:#111111;">
+                      <h1 style="margin:0;font-family:Inter,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:28px;font-weight:600;line-height:1.2;color:#111111;">
                         Civic Tech <span style="font-weight:400;color:#555555;">ng BetterGov.ph</span>
                       </h1>
                     </td>
@@ -136,7 +177,7 @@ export async function onRequestPost({ request, env }: PagesContext) {
                       </p>
                       <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 24px;">
                         <tr>
-                          <td style="background:#0B3D91;">
+                          <td style="background:#0A44BD;">
                             <a href="${siteUrl}" style="display:inline-block;padding:12px 22px;color:#FFFFFF;text-decoration:none;font-size:14px;font-weight:600;letter-spacing:0.02em;">
                               Basahin ang Pinakabagong Ulat →
                             </a>
@@ -151,20 +192,20 @@ export async function onRequestPost({ request, env }: PagesContext) {
                   </tr>
                   <tr>
                     <td style="padding:18px 32px;background:#F7F8FA;border-top:1px solid #E5E5E5;font-size:12px;line-height:1.55;color:#666666;">
-                      Natanggap mo ang mensaheng ito dahil nag-subscribe ka sa <a href="${siteUrl}" style="color:#0B3D91;text-decoration:underline;">civictech.ph</a>.
-                      Maaari mong pamahalaan o ihinto ang iyong subscription anumang oras sa iyong <a href="${siteUrl}/profile" style="color:#0B3D91;text-decoration:underline;">Account Profile</a>.
+                      Natanggap mo ang mensaheng ito dahil nag-subscribe ka sa <a href="${siteUrl}" style="color:#0A44BD;text-decoration:underline;">civictech.ph</a>.
+                      Maaari mong pamahalaan o ihinto ang iyong subscription anumang oras sa iyong <a href="${siteUrl}/profile" style="color:#0A44BD;text-decoration:underline;">Account Profile</a>.
                     </td>
                   </tr>
                 </table>
               </div>`
             : `<div style="background:#F7F8FA;padding:32px 16px;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#111111;">
-                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:0 auto;background:#FFFFFF;border:1px solid #E5E5E5;border-top:4px solid #0B3D91;">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:0 auto;background:#FFFFFF;border:1px solid #E5E5E5;border-top:4px solid #0A44BD;">
                   <tr>
                     <td style="padding:28px 32px 20px;border-bottom:1px solid #E5E5E5;">
-                      <p style="margin:0 0 6px;font-size:11px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#0B3D91;">
+                      <p style="margin:0 0 6px;font-size:11px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#0A44BD;">
                         Newsletter Confirmation
                       </p>
-                      <h1 style="margin:0;font-family:Georgia,'Times New Roman',serif;font-size:28px;font-weight:600;line-height:1.2;color:#111111;">
+                      <h1 style="margin:0;font-family:Inter,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:28px;font-weight:600;line-height:1.2;color:#111111;">
                         Civic Tech <span style="font-weight:400;color:#555555;">by BetterGov.ph</span>
                       </h1>
                     </td>
@@ -180,7 +221,7 @@ export async function onRequestPost({ request, env }: PagesContext) {
                       </p>
                       <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 24px;">
                         <tr>
-                          <td style="background:#0B3D91;">
+                          <td style="background:#0A44BD;">
                             <a href="${siteUrl}" style="display:inline-block;padding:12px 22px;color:#FFFFFF;text-decoration:none;font-size:14px;font-weight:600;letter-spacing:0.02em;">
                               Visit Civic Tech PH →
                             </a>
@@ -195,8 +236,8 @@ export async function onRequestPost({ request, env }: PagesContext) {
                   </tr>
                   <tr>
                     <td style="padding:18px 32px;background:#F7F8FA;border-top:1px solid #E5E5E5;font-size:12px;line-height:1.55;color:#666666;">
-                      You are receiving this email because you subscribed at <a href="${siteUrl}" style="color:#0B3D91;text-decoration:underline;">civictech.ph</a>.
-                      You may update or cancel your subscription at any time from your <a href="${siteUrl}/profile" style="color:#0B3D91;text-decoration:underline;">Account Profile</a>.
+                      You are receiving this email because you subscribed at <a href="${siteUrl}" style="color:#0A44BD;text-decoration:underline;">civictech.ph</a>.
+                      You may update or cancel your subscription at any time from your <a href="${siteUrl}/profile" style="color:#0A44BD;text-decoration:underline;">Account Profile</a>.
                     </td>
                   </tr>
                 </table>

@@ -6,7 +6,7 @@ import type { CategorySlug } from '../data/articles';
 import type { Lang } from '../data/i18n';
 import type { InfoPageSlug } from '../data/infoPages';
 
-const ACCENT = '#0B3D91';
+const ACCENT = '#0A44BD';
 const HAS_CLERK = Boolean(import.meta.env.VITE_CLERK_PUBLISHABLE_KEY);
 
 interface AuthPageProps {
@@ -225,9 +225,9 @@ function ClerkAuthForm({
         <h1
           style={{
             margin: '0 0 12px',
-            fontFamily: 'Newsreader, Georgia, serif',
+            fontFamily: 'var(--font-sans)',
             fontSize: 36,
-            fontWeight: 500,
+            fontWeight: 600,
             lineHeight: 1.15,
             letterSpacing: '-0.02em',
             textAlign: 'center',
@@ -324,9 +324,9 @@ function ClerkAuthForm({
       <h1
         style={{
           margin: '0 0 28px',
-          fontFamily: 'Newsreader, Georgia, serif',
+          fontFamily: 'var(--font-sans)',
           fontSize: 36,
-          fontWeight: 500,
+          fontWeight: 600,
           lineHeight: 1.15,
           letterSpacing: '-0.02em',
           textAlign: 'center',
@@ -421,7 +421,7 @@ function ClerkAuthForm({
           alignItems: 'center',
           gap: 14,
           margin: '26px 0',
-          color: '#999',
+          color: '#666',
           fontSize: 13,
         }}
       >
@@ -720,7 +720,7 @@ export function AuthPage({
         onOpenCivicTools={onOpenCivicTools}
       />
 
-      <main
+      <main id="main-content"
         className="info-main"
         style={{
           maxWidth: 440,
@@ -736,11 +736,18 @@ export function AuthPage({
             onSwitchMode={onSwitchMode}
           />
         ) : (
+          <>
+          <h1 className="sr-only">
+            {mode === 'signup'
+              ? lang === 'en' ? 'Sign up' : 'Mag-sign up'
+              : lang === 'en' ? 'Log in' : 'Mag-login'}
+          </h1>
           <p style={{ textAlign: 'center', fontSize: 14, color: '#555' }}>
             {lang === 'en'
               ? 'Authentication is not configured in this environment.'
               : 'Hindi pa naka-configure ang authentication sa environment na ito.'}
           </p>
+          </>
         )}
       </main>
 

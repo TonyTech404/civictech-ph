@@ -244,7 +244,9 @@ const en = {
     updateBodyHint: 'Plain text, up to 1,200 characters. What shipped, what you learned, or where you need help.',
   },
   footer: {
-    desc: 'An independent newsroom of BetterGov.ph, the volunteer-run movement for government transparency in the Philippines.',
+    desc: 'An independent newsroom of BetterGov.ph, the volunteer-run movement for government transparency, accessibility, and accountability in the Philippines.',
+    social: 'Social media',
+    socialOn: 'on',
     directory: 'Directory',
     civicTools: 'Civic Tools',
     submitEntry: 'Submit Project / CSO',
@@ -263,7 +265,8 @@ const en = {
     reportProblem: 'Report a problem',
     privacyPolicy: 'Privacy Policy',
     termsOfUse: 'Terms of Use',
-    copyright: '© 2026 civictech.ph · BetterGov.ph. All rights reserved.',
+    codeLicense: 'Code',
+    contentLicense: 'Content',
     openLicense: 'Independent Civic Journalism & Open-source Public Directory.',
   },
 } as const;
@@ -449,7 +452,9 @@ const fil: TranslationSchema = {
     updateBodyHint: 'Payak na teksto, hanggang 1,200 karakter. Ano ang nailunsad, natutunan, o saan kailangan ng tulong.',
   },
   footer: {
-    desc: 'Isang malayang newsroom ng BetterGov.ph, ang kilusang pinatatakbo ng mga boluntaryo para sa transparency ng gobyerno sa Pilipinas.',
+    desc: 'Isang malayang newsroom ng BetterGov.ph, ang kilusang pinatatakbo ng mga boluntaryo para sa transparency, accessibility, at pananagutan ng gobyerno sa Pilipinas.',
+    social: 'Social media',
+    socialOn: 'sa',
     directory: 'Direktoryo',
     civicTools: 'Mga Kasangkapan',
     submitEntry: 'Magsumite ng Proyekto / CSO',
@@ -468,7 +473,8 @@ const fil: TranslationSchema = {
     reportProblem: 'Mag-ulat ng problema',
     privacyPolicy: 'Patakaran sa Privacy',
     termsOfUse: 'Mga Tuntunin sa Paggamit',
-    copyright: '© 2026 civictech.ph · BetterGov.ph. Nakalaan ang lahat ng karapatan.',
+    codeLicense: 'Code',
+    contentLicense: 'Nilalaman',
     openLicense: 'Malayang civic journalism at bukas na pampublikong direktoryo.',
   },
 };

@@ -7,8 +7,8 @@ import { SECTOR_LABELS, TRANSLATIONS, type Lang } from '../data/i18n';
 import type { InfoPageSlug } from '../data/infoPages';
 import { SECTORS, type Sector } from '../data/sectors';
 
-const ACCENT = '#0B3D91';
-const GITHUB_NEW_ISSUE_URL = 'https://github.com/melmarj0nes23/civictech-ph/issues/new';
+const ACCENT = '#0A44BD';
+const GITHUB_NEW_ISSUE_URL = 'https://github.com/bettergovph/civictech-ph/issues/new';
 
 interface SubmitPageProps {
   lang: Lang;
@@ -127,7 +127,7 @@ export function SubmitPage({
         onOpenCivicTools={onBackDirectory}
       />
 
-      <main className="directory-main" style={{ maxWidth: 760, margin: '0 auto', padding: '40px 24px 72px' }}>
+      <main id="main-content" className="directory-main" style={{ maxWidth: 760, margin: '0 auto', padding: '40px 24px 72px' }}>
         <p style={{ margin: '0 0 20px', fontSize: 13 }}>
           <a href="/civictools" onClick={handleBackDirectory} style={{ color: ACCENT, fontWeight: 600 }}>
             {t.submit.backToDirectory}
@@ -151,7 +151,7 @@ export function SubmitPage({
             className="directory-title"
             style={{
               margin: 0,
-              fontFamily: 'Newsreader, Georgia, serif',
+              fontFamily: 'var(--font-sans)',
               fontWeight: 600,
               fontSize: 40,
               lineHeight: 1.1,
@@ -399,8 +399,8 @@ export function SubmitPage({
           <h2
             style={{
               margin: 0,
-              fontFamily: 'Newsreader, Georgia, serif',
-              fontWeight: 500,
+              fontFamily: 'var(--font-sans)',
+              fontWeight: 600,
               fontSize: 34,
               lineHeight: 1.15,
             }}

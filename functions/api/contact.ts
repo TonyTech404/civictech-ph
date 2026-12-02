@@ -58,9 +58,10 @@ export async function onRequestPost({ request, env }: PagesContext) {
     return json({ ok: false, error: 'Invalid JSON body.' }, 400);
   }
 
-  const name = (body.name || '').trim().slice(0, 120);
+  // Single-line fields feed the email subject, so collapse any line breaks.
+  const name = (body.name || '').replace(/[\r\n]+/g, ' ').trim().slice(0, 120);
   const email = (body.email || '').trim().toLowerCase().slice(0, 160);
-  const topic = (body.topic || 'General Inquiry').trim().slice(0, 80);
+  const topic = (body.topic || 'General Inquiry').replace(/[\r\n]+/g, ' ').trim().slice(0, 80);
   const message = (body.message || '').trim().slice(0, 4000);
 
   if (!name || !email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !message) {

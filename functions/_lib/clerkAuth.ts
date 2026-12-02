@@ -87,7 +87,8 @@ export async function verifyClerkRequest(
   if (tokenIssuer !== allowedIssuer) return null;
 
   const nowSec = Math.floor(Date.now() / 1000);
-  if (payload.exp && payload.exp < nowSec - 10) return null;
+  // Clerk session tokens always carry `exp`; reject any token without one.
+  if (!payload.exp || payload.exp < nowSec - 10) return null;
   if (payload.nbf && payload.nbf > nowSec + 10) return null;
 
   try {

@@ -6,11 +6,12 @@ import {
   getCategoryBySlug,
   type CategorySlug,
 } from '../data/articles';
+import { BRAND, logoWidthFor } from '../brand';
 import { TRANSLATIONS, type Lang } from '../data/i18n';
 import { MobileAuthButton, MobileMenu } from './MobileMenu';
 import { SearchModal } from './SearchModal';
 
-const ACCENT = '#0B3D91';
+const ACCENT = '#0A44BD';
 const HAS_CLERK = Boolean(import.meta.env.VITE_CLERK_PUBLISHABLE_KEY);
 
 const CLERK_THEME = {
@@ -52,7 +53,7 @@ const USER_PROFILE_PROPS = {
         boxShadow: '0 16px 48px rgba(0, 0, 0, 0.16)',
       },
       headerTitle: {
-        fontFamily: 'Newsreader, Georgia, serif',
+        fontFamily: 'var(--font-sans)',
         fontWeight: 600,
       },
       navbarButton: {
@@ -299,37 +300,24 @@ export function SiteHeader({
 
         {/* Brand */}
         <div className="site-brand">
-          <a
-            href="/"
-            onClick={handleBackHome}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 8,
-              fontFamily: 'Newsreader, Georgia, serif',
-              fontSize: 32,
-              fontWeight: 600,
-              letterSpacing: '-0.02em',
-              color: '#111',
-              whiteSpace: 'nowrap',
-            }}
-          >
+          <a href="/" onClick={handleBackHome} className="site-brand-link">
             <img
-              src="/logo.png"
-              alt="Civic Tech logo"
+              src={BRAND.logoOnLight}
+              alt={BRAND.name}
               className="site-brand-logo"
+              width={logoWidthFor(30)}
+              height={30}
+              decoding="async"
+              fetchPriority="high"
             />
-            Civic Tech
           </a>
           <span className="site-brand-sub">
             {t.byPrefix}{' '}
-            <a
-              href="https://bettergov.ph"
-              target="_blank"
-              rel="noreferrer"
-              style={{ color: ACCENT, fontWeight: 600 }}
-            >
-              BetterGov.ph
+            <a href={BRAND.parentUrl} target="_blank" rel="noreferrer">
+              {BRAND.parent}
+              <span className="sr-only">
+                {lang === 'en' ? ' (opens in a new tab)' : ' (magbubukas sa bagong tab)'}
+              </span>
             </a>
           </span>
         </div>

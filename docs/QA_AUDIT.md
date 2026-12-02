@@ -1,0 +1,113 @@
+# Quality assurance audit — December 2026
+
+End-to-end audit of the CivicTech site and its Cloudflare Pages Functions, run after the CivicTech rebrand. It covers UI consistency, functional integrity, responsiveness, performance, accessibility (WCAG 2.2 AA), SEO, security, code quality, cross-browser support, and regressions.
+
+Every issue found is either **fixed** in this pass or listed under **Open issues** with its severity, impact, and recommended fix. The last section, **Not verified**, lists what this environment couldn't test.
+
+**Severity scale:** High = privacy, legal, or security exposure, or a broken core flow. Medium = real user or search impact with a workaround or mitigation. Low = hardening, polish, or maintainability.
+
+## Summary
+
+| Area | Result |
+| --- | --- |
+| Type checks (`src/` and `functions/`) | Pass |
+| Production build and prerender | Pass: 25 routes pre-rendered, 22 URLs in the sitemap |
+| Dependency audit (`npm audit`) | 0 known vulnerabilities |
+| Layout: 18 routes at 1440, 1024, 820, and 390 px | No horizontal overflow; one `<main>` and one `<h1>` per page |
+| Automated accessibility checks, 18 routes at 1280 and 390 px | No contrast failures, unnamed controls, unlabeled fields, duplicate IDs, or heading skips |
+| Internal links (41 unique paths) | All resolve; none land on the 404 view |
+| Layout stability | CLS 0.00 on home and article pages |
+| Fixed in this pass | 12 issues (1 High, 4 Medium, 7 Low) |
+| Still open | 1 High, 6 Medium, 10 Low |
+
+## Fixed in this pass
+
+| # | Severity | Issue | Fix |
+| --- | --- | --- | --- |
+| F1 | High | `GET /api/newsletter?email=…` returned any address's subscription status, language, and signup date **without authentication**, which exposed subscriber data. | It now requires a Clerk session. Readers can check only their own address (from the token or the Clerk Backend API); editors and admins can check any. It returns only `subscribed: true/false` with `Cache-Control: no-store`. The Profile page sends its session token. |
+| F2 | Medium | The "Skip to content" link targeted `#main-content`, which existed on only 4 page types. The article view also had **no `<main>` landmark** (WCAG 2.4.1, 1.3.1). | Every page's `<main>` now has `id="main-content"`, and the article view is wrapped in `<main>`. Verified: after the skip link, the next Tab lands inside the article. |
+| F3 | Medium | The sitemap listed `/article` (a 404 view prerendered with a stale demo headline), omitted `/category` (the Articles index), and listed `/login`, `/signup`, and `/profile`. | `/article` is replaced by `/category`. Account pages get `noindex` and are left out of the sitemap. The app also sets `noindex` on the 404, sign-in, profile, and editor views. |
+| F4 | Medium | Static responses had no security headers. | Added `public/_headers` with `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options: DENY`, `Permissions-Policy`, and HSTS. |
+| F5 | Medium | Article event URLs accepted any scheme. A `javascript:` URL saved by a writer would be rendered as a link for readers. React 19 blocks it at render, but nothing stopped it at input. | The API (`POST`/`PATCH /api/articles`) now rejects event URLs that aren't `http(s)`, and the article page renders the link only for `http(s)` URLs. |
+| F6 | Low | Contact-form `name` and `topic` go into the notification email's subject without stripping line breaks. | Line breaks are collapsed before storage and sending. |
+| F7 | Low | A validly signed token **without** an `exp` claim was accepted. | Tokens must carry `exp`; Clerk's always do. |
+| F8 | Low | Desktop footer links were 23.6 px tall and the "217 entries →" link was 18 px (WCAG 2.5.8; both passed only on the spacing exception). | Both now meet the 24 px minimum. |
+| F9 | Low | `functions/` was never type-checked. | Added `tsconfig.functions.json` to `npm run typecheck` (strict mode); it passes with no changes needed. |
+| F10 | Low | Organization JSON-LD had no `sameAs` profiles. | Added the BetterGov.ph LinkedIn, Facebook, and Instagram URLs. |
+| F11 | Low | Fingerprinted assets were served without long-lived caching. | `/assets/*` is now `Cache-Control: public, max-age=31536000, immutable`. |
+| F12 | Low | Without a Clerk key (local or preview), the sign-in page had no `<h1>`. | Added a visually hidden heading; with Clerk configured, its form supplies the heading. |
+
+## Open issues
+
+### High
+
+**H1. Newsletter emails have no unsubscribe link or `List-Unsubscribe` header.**
+- **Impact:** The Privacy Policy promises "the unsubscribe link in every email," but `functions/api/newsletter/send.ts` sends neither a link nor the header. This is a consent and compliance gap (RA 10173), and it risks deliverability under Gmail and Yahoo bulk-sender rules.
+- **Fix:**
+  1. Generate a per-subscriber unsubscribe token (HMAC-SHA-256 of the email with a new `NEWSLETTER_SIGNING_SECRET`).
+  2. Add `/api/newsletter/unsubscribe` that accepts a one-click `POST` and a `GET` with a confirmation page.
+  3. Append the link to each email's HTML and text.
+  4. Pass `List-Unsubscribe` and `List-Unsubscribe-Post: List-Unsubscribe=One-Click` through Resend's `headers` field.
+
+### Medium
+
+**M1. Anyone can subscribe or unsubscribe any address.**
+- **Impact:** `POST /api/newsletter` takes any email with no confirmation, so a third party can sign someone up or remove them.
+- **Fix:** Double opt-in (pending until confirmed through an emailed link). Accept unsubscribes only through the signed link from H1 or from a signed-in session for the same address.
+
+**M2. No rate limiting or bot protection on public forms.**
+- **Impact:** `/api/contact` and `/api/newsletter` write to D1 and send email, so they can be used for spam or to run up costs.
+- **Fix:** Add Cloudflare Turnstile to the contact and newsletter forms, check the token on the server, and add a Cloudflare WAF rate-limiting rule for `POST /api/*`.
+
+**M3. No Content-Security-Policy.**
+- **Impact:** There's no defense in depth against script injection.
+- **Fix:** Deploy a `Content-Security-Policy-Report-Only` header in `_headers` first. It should allow `'self'`, the Clerk frontend API domains, `fonts.googleapis.com`, `fonts.gstatic.com`, `cdn.jsdelivr.net`, `img.youtube.com`, and YouTube embed frames. Watch the reports, then enforce. Use Report-Only first because Clerk needs several domains that can only be confirmed in production.
+
+**M4. Articles aren't in the sitemap, and article pages lack `NewsArticle` structured data.**
+- **Impact:** Article discovery depends on crawlers rendering JavaScript, and article pages aren't eligible for rich results.
+- **Fix:**
+  - Add a `functions/sitemap.xml.ts` that lists published articles from D1 with `lastmod`, alongside the static routes.
+  - In `functions/article/[slug].ts`, append `NewsArticle` JSON-LD (headline, description, image, datePublished, author, publisher) with `HTMLRewriter`, escaping `<` in the JSON.
+
+**M5. Unknown URLs return HTTP 200 (soft 404).**
+- **Impact:** `_redirects` sends every path to `index.html`. The app shows a 404 view, and it's now marked `noindex` (F3), but the HTTP status is still 200.
+- **Fix:** Add a Pages Functions middleware that returns status 404 for paths the router doesn't recognize.
+
+**M6. The social share image is out of date.**
+- **Impact:** `public/og-image.jpg` still shows the old serif "Civic Tech" wordmark, and at 1024 × 537 it's below the recommended 1200 × 630.
+- **Fix:** Re-export it at 1200 × 630 from `branding/`.
+
+**M7. No automated tests or linter.**
+- **Impact:** Regressions can only be caught by hand.
+- **Fix:**
+  - Add ESLint with `typescript-eslint`, `react-hooks`, and `jsx-a11y`.
+  - Add Vitest for pure logic (`RichBody` parsing, `seo.ts`, route parsing).
+  - Add Playwright smoke tests with `@axe-core/playwright` at mobile, tablet, and desktop widths in CI.
+
+### Low
+
+| # | Issue | Recommended fix |
+| --- | --- | --- |
+| L1 | The main bundle is 586 KB (152 KB gzipped), mostly Clerk. | Load Clerk's UI only on the auth, profile, and editor routes, or split it into a separate vendor chunk. |
+| L2 | `DEFAULT_CLERK_ISSUER` falls back to a Clerk **development** instance when `CLERK_ISSUER` isn't set. | Require `CLERK_ISSUER` in production and fail closed when it's missing. |
+| L3 | Image upload trusts the declared MIME type (authenticated writers only). | Check the file's magic bytes (JPEG, PNG, WebP) before committing it to the assets repository. |
+| L4 | Duplication: 13 copies of the `pushState` and `popstate` navigation snippet, 17 local `ACCENT` constants, about 780 inline `style` objects, and `ProfilePage.tsx` at about 2,600 lines. | Add a shared `navigate()` helper, use the CSS tokens instead of `ACCENT`, and split the largest pages into section components. |
+| L5 | The brand name appears as "Civic Tech" in page titles, meta tags, and copy, but as "CivicTech" in the logo. The homepage meta description mentions only the directory. | Content decision: pick one spelling and update `index.html`, `src/data/seo.ts`, `scripts/prerender-seo.mjs`, and the copy. |
+| L6 | The `contact_messages` table is created at runtime in `functions/api/contact.ts` and isn't in `db/schema.sql`. | Add it to the schema file. |
+| L7 | Terms of Use §3 still says visitors may not "use automated tools to scrape" the site. That's a rule about server load, not a license restriction. | Optionally reword it to "overload our servers or APIs with automated traffic." |
+| L8 | The footer's MIT link (`/blob/main/LICENSE`) returns 404 until `LICENSE` is pushed to `main`. | Resolves on merge. |
+| L9 | GitHub private vulnerability reporting is disabled on the repository. | A maintainer should enable it under Settings → Code security (see `SECURITY.md`). |
+| L10 | The new CC BY 4.0 terms (§2) and their Filipino translation haven't had legal or native-speaker review. | Have BetterGov.ph's legal contact and a fluent Filipino reviewer check §2. |
+
+## Not verified in this environment
+
+- **Other browsers:** testing ran in Chromium only. The CSS used is supported in current Chrome, Edge, Firefox, and Safari 16+, with fallbacks: `initial-letter` sits behind `@supports`, and `text-wrap: pretty` degrades gracefully. Spot-check Safari (macOS and iOS) and Firefox before release.
+- **Screen readers:** checks were automated and keyboard-only. Confirm with VoiceOver (Safari) and NVDA (Firefox or Chrome), especially the search dialog, the mobile menu, and article pages.
+- **Signed-in flows:** sign-in, the Newsroom editor (create, edit, publish), Profile, Team Roles, Banners, API keys, and newsletter sending need a Clerk key, which isn't configured locally.
+- **Live API calls:** the dev server proxies `/api` to production, so no forms were submitted during this audit.
+- **Server changes (F1, F5, F6, F7):** these are type-checked but weren't executed. Verify them on a preview deployment:
+  - The Profile page shows the correct newsletter state.
+  - An event article saves with an `https://` URL and is rejected with a `javascript:` URL.
+  - The contact form still sends.
+  - Signed-in API calls still succeed.
+- **Performance:** measurements came from the local dev server. Run Lighthouse or WebPageTest against the preview deployment for Core Web Vitals representative of production.

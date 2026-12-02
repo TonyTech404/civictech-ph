@@ -1,4 +1,5 @@
-import type { MouseEvent } from 'react';
+import type { MouseEvent, ReactNode } from 'react';
+import { BRAND, LICENSES, SOCIAL_LINKS, logoWidthFor, type SocialId } from '../brand';
 import { TRANSLATIONS, type Lang } from '../data/i18n';
 import type { InfoPageSlug } from '../data/infoPages';
 
@@ -8,6 +9,88 @@ interface FooterProps {
   onOpenCivicTools: () => void;
   onOpenSubmit: (hash?: string) => void;
   onOpenInfo: (slug: InfoPageSlug) => void;
+}
+
+const FOOTER_LOGO_HEIGHT = 36;
+
+function ExternalLink({
+  href,
+  lang,
+  children,
+}: {
+  href: string;
+  lang: Lang;
+  children: ReactNode;
+}) {
+  return (
+    <a href={href} target="_blank" rel="noreferrer" className="site-footer-external">
+      {children}
+      <svg
+        width="11"
+        height="11"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.25"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M7 17 17 7" />
+        <path d="M8 7h9v9" />
+      </svg>
+      <span className="sr-only">
+        {lang === 'en' ? ' (opens in a new tab)' : ' (magbubukas sa bagong tab)'}
+      </span>
+    </a>
+  );
+}
+
+/** Monoline brand glyphs on a 24px grid, drawn to match the site's other stroke icons. */
+function SocialIcon({ id }: { id: SocialId }) {
+  return (
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      {id === 'linkedin' && (
+        <>
+          <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z" />
+          <rect x="2" y="9" width="4" height="12" />
+          <circle cx="4" cy="4" r="2" />
+        </>
+      )}
+      {id === 'facebook' && (
+        <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+      )}
+      {id === 'instagram' && (
+        <>
+          <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+          <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+          <path d="M17.5 6.5h.01" />
+        </>
+      )}
+    </svg>
+  );
+}
+
+function LicenseLink({ label, url, lang }: { label: string; url: string; lang: Lang }) {
+  return (
+    <a href={url} target="_blank" rel="license noreferrer" className="site-footer-license">
+      {label}
+      <span className="sr-only">
+        {lang === 'en' ? ' (opens in a new tab)' : ' (magbubukas sa bagong tab)'}
+      </span>
+    </a>
+  );
 }
 
 export function Footer({
@@ -41,166 +124,161 @@ export function Footer({
       onOpenInfo(slug);
     };
 
+  const handleOpenContact = (e: MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault();
+    window.history.pushState(null, '', '/contact');
+    window.dispatchEvent(new PopStateEvent('popstate'));
+    window.scrollTo({ top: 0 });
+  };
+
   return (
-    <footer style={{ borderTop: '2px solid #111', marginTop: 8 }}>
-      <div
-        className="footer-main-inner"
-        style={{
-          maxWidth: 1380,
-          margin: '0 auto',
-          padding: '36px 24px 48px',
-          display: 'flex',
-          flexWrap: 'wrap',
-          gap: 32,
-          justifyContent: 'space-between',
-          alignItems: 'flex-start',
-        }}
-      >
-        <div className="footer-brand" style={{ flex: '1 1 320px' }}>
-          <p
-            style={{
-              margin: 0,
-              fontFamily: 'Newsreader, Georgia, serif',
-              fontSize: 32,
-              fontWeight: 600,
-            }}
-          >
-            <a href="/" onClick={handleBackHome}>
-              Civic Tech
-            </a>
-          </p>
-          <p
-            style={{
-              margin: '8px 0 0',
-              fontSize: 14,
-              lineHeight: 1.5,
-              color: '#555',
-              maxWidth: 380,
-            }}
-          >
-            {t.footer.desc}
-          </p>
+    <footer className="site-footer">
+      <div className="footer-main-inner">
+        <div className="footer-brand">
+          <a href="/" onClick={handleBackHome} className="site-footer-logo-link">
+            <img
+              src={BRAND.logoOnDark}
+              alt={BRAND.name}
+              width={logoWidthFor(FOOTER_LOGO_HEIGHT)}
+              height={FOOTER_LOGO_HEIGHT}
+              loading="lazy"
+              decoding="async"
+              className="site-footer-logo"
+            />
+          </a>
+          <p className="site-footer-desc">{t.footer.desc}</p>
+          <ul className="footer-social" aria-label={t.footer.social}>
+            {SOCIAL_LINKS.map(({ id, label, url }) => (
+              <li key={id}>
+                <a
+                  href={url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="footer-social-link"
+                  aria-label={`${BRAND.parent} ${t.footer.socialOn} ${label} ${
+                    lang === 'en' ? '(opens in a new tab)' : '(magbubukas sa bagong tab)'
+                  }`}
+                  title={label}
+                >
+                  <SocialIcon id={id} />
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
-        <div className="footer-links">
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            <span style={{ fontWeight: 600 }}>{t.footer.directory}</span>
-            <a href="/civictools" onClick={handleOpenCivicTools} style={{ color: '#555' }}>
-              {t.footer.civicTools}
-            </a>
-            <a href="/civictools/submit" onClick={handleOpenSubmit()} style={{ color: '#555' }}>
-              {t.footer.submitEntry}
-            </a>
-            <a
-              href="/civictools/submit#update"
-              onClick={handleOpenSubmit('#update')}
-              style={{ color: '#555' }}
-            >
-              {t.footer.postUpdate}
-            </a>
+
+        <nav
+          className="footer-links"
+          aria-label={lang === 'en' ? 'Footer' : 'Footer na nabigasyon'}
+        >
+          <div className="site-footer-col">
+            <h2 className="site-footer-heading">{t.footer.directory}</h2>
+            <ul>
+              <li>
+                <a href="/civictools" onClick={handleOpenCivicTools}>
+                  {t.footer.civicTools}
+                </a>
+              </li>
+              <li>
+                <a href="/civictools/submit" onClick={handleOpenSubmit()}>
+                  {t.footer.submitEntry}
+                </a>
+              </li>
+              <li>
+                <a href="/civictools/submit#update" onClick={handleOpenSubmit('#update')}>
+                  {t.footer.postUpdate}
+                </a>
+              </li>
+            </ul>
           </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            <span style={{ fontWeight: 600 }}>{t.footer.about}</span>
-            <a href="/mission" onClick={handleOpenInfo('mission')} style={{ color: '#555' }}>
-              {t.footer.ourMission}
-            </a>
-            <a
-              href="/editorial-standards"
-              onClick={handleOpenInfo('editorial-standards')}
-              style={{ color: '#555' }}
-            >
-              {t.footer.editorialStandards}
-            </a>
-            <a href="/corrections" onClick={handleOpenInfo('corrections')} style={{ color: '#555' }}>
-              {t.footer.corrections}
-            </a>
+
+          <div className="site-footer-col">
+            <h2 className="site-footer-heading">{t.footer.about}</h2>
+            <ul>
+              <li>
+                <a href="/mission" onClick={handleOpenInfo('mission')}>
+                  {t.footer.ourMission}
+                </a>
+              </li>
+              <li>
+                <a href="/editorial-standards" onClick={handleOpenInfo('editorial-standards')}>
+                  {t.footer.editorialStandards}
+                </a>
+              </li>
+              <li>
+                <a href="/corrections" onClick={handleOpenInfo('corrections')}>
+                  {t.footer.corrections}
+                </a>
+              </li>
+            </ul>
           </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            <span style={{ fontWeight: 600 }}>{t.footer.getInvolved}</span>
-            <a href="/volunteer" onClick={handleOpenInfo('volunteer')} style={{ color: '#555' }}>
-              {t.footer.volunteer}
-            </a>
-            <a
-              href="https://web.facebook.com/groups/bettergovph"
-              target="_blank"
-              rel="noreferrer"
-              style={{ color: '#555' }}
-            >
-              {t.footer.facebookGroup}
-            </a>
-            <a
-              href="/contact"
-              onClick={(e) => {
-                e.preventDefault();
-                window.history.pushState(null, '', '/contact');
-                window.dispatchEvent(new PopStateEvent('popstate'));
-                window.scrollTo({ top: 0 });
-              }}
-              style={{ color: '#555' }}
-            >
-              {t.footer.contact}
-            </a>
+
+          <div className="site-footer-col">
+            <h2 className="site-footer-heading">{t.footer.getInvolved}</h2>
+            <ul>
+              <li>
+                <a href="/volunteer" onClick={handleOpenInfo('volunteer')}>
+                  {t.footer.volunteer}
+                </a>
+              </li>
+              <li>
+                <ExternalLink href="https://web.facebook.com/groups/bettergovph" lang={lang}>
+                  {t.footer.facebookGroup}
+                </ExternalLink>
+              </li>
+              <li>
+                <a href="/contact" onClick={handleOpenContact}>
+                  {t.footer.contact}
+                </a>
+              </li>
+            </ul>
           </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            <span style={{ fontWeight: 600 }}>{t.footer.source}</span>
-            <a
-              href="https://github.com/melmarj0nes23/civictech-ph"
-              target="_blank"
-              rel="noreferrer"
-              style={{ color: '#555' }}
-            >
-              {t.footer.github}
-            </a>
-            <a
-              href="https://discord.gg/bettergovph"
-              target="_blank"
-              rel="noreferrer"
-              style={{ color: '#555' }}
-            >
-              {t.footer.discord}
-            </a>
-            <a
-              href="https://github.com/melmarj0nes23/civictech-ph/issues"
-              target="_blank"
-              rel="noreferrer"
-              style={{ color: '#555' }}
-            >
-              {t.footer.reportProblem}
-            </a>
+
+          <div className="site-footer-col">
+            <h2 className="site-footer-heading">{t.footer.source}</h2>
+            <ul>
+              <li>
+                <ExternalLink href={BRAND.repoUrl} lang={lang}>
+                  {t.footer.github}
+                </ExternalLink>
+              </li>
+              <li>
+                <ExternalLink href="https://discord.gg/bettergovph" lang={lang}>
+                  {t.footer.discord}
+                </ExternalLink>
+              </li>
+              <li>
+                <ExternalLink href={`${BRAND.repoUrl}/issues`} lang={lang}>
+                  {t.footer.reportProblem}
+                </ExternalLink>
+              </li>
+            </ul>
           </div>
-        </div>
+        </nav>
       </div>
 
-      <div
-        style={{
-          borderTop: '1px solid #E5E5E5',
-          background: '#FAFAFA',
-        }}
-      >
-        <div
-          className="footer-legal-inner"
-          style={{
-            maxWidth: 1380,
-            margin: '0 auto',
-            padding: '18px 24px',
-            display: 'flex',
-            flexWrap: 'wrap',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            gap: '12px 24px',
-            fontSize: 13,
-            color: '#555',
-          }}
-        >
-          <span style={{ fontWeight: 500, color: '#222' }}>{t.footer.copyright}</span>
+      <div className="site-footer-legal">
+        <div className="footer-legal-inner">
+          <p className="site-footer-copyright">
+            <span className="site-footer-copyright-part">
+              © 2026 {BRAND.name} {t.byPrefix} {BRAND.parent}.
+            </span>{' '}
+            <span className="site-footer-copyright-part">
+              {t.footer.codeLicense}: <LicenseLink {...LICENSES.code} lang={lang} />{' '}
+              <span aria-hidden="true" className="site-footer-copyright-sep">
+                ·
+              </span>{' '}
+              {t.footer.contentLicense}: <LicenseLink {...LICENSES.content} lang={lang} />.
+            </span>
+          </p>
           <nav
             className="footer-legal-links"
             aria-label={lang === 'en' ? 'Legal links' : 'Mga legal na link'}
-            style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px 20px' }}
           >
-            <a href="/privacy" onClick={handleOpenInfo('privacy')} style={{ color: '#444' }}>
+            <a href="/privacy" onClick={handleOpenInfo('privacy')}>
               {t.footer.privacyPolicy}
             </a>
-            <a href="/terms" onClick={handleOpenInfo('terms')} style={{ color: '#444' }}>
+            <a href="/terms" onClick={handleOpenInfo('terms')}>
               {t.footer.termsOfUse}
             </a>
           </nav>

@@ -40,11 +40,10 @@ const ROUTES = [
     type: 'website',
   },
   {
-    path: '/article',
-    title: 'The volunteers rebuilding how Filipinos read the national budget — Civic Tech',
-    description:
-      'A loose network of engineers, researchers and students is turning thousands of pages of appropriations into something anyone can search, compare and question.',
-    type: 'article',
+    path: '/category',
+    title: 'All Articles — Civic Tech by BetterGov.ph',
+    description: 'All published reporting, explainers, and analysis across every Civic Tech PH section.',
+    type: 'website',
   },
   ...[
     ['open-data', 'Open Data'],
@@ -79,6 +78,8 @@ const ROUTES = [
     title: `${title} — Civic Tech by BetterGov.ph`,
     description,
     type: 'website',
+    // Sign-in and account pages carry no public content: keep them out of search.
+    noindex: ['login', 'signup', 'profile'].includes(slug),
   })),
 ];
 
@@ -136,6 +137,9 @@ function injectRouteSeo(html, route) {
     /<meta\s+name="twitter:image"\s+content="[^"]*"\s*\/?>/i,
     `<meta name="twitter:image" content="${OG_IMAGE}" />`
   );
+  if (route.noindex) {
+    out = out.replace('</head>', '  <meta name="robots" content="noindex" />\n  </head>');
+  }
 
   return out;
 }
@@ -156,7 +160,7 @@ for (const route of ROUTES) {
 const today = new Date().toISOString().slice(0, 10);
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${ROUTES.map(
+${ROUTES.filter((r) => !r.noindex).map(
   (r) => `  <url>
     <loc>${SITE_URL}${r.path}</loc>
     <lastmod>${today}</lastmod>
@@ -166,4 +170,6 @@ ${ROUTES.map(
 `;
 fs.writeFileSync(path.join(distDir, 'sitemap.xml'), sitemap, 'utf8');
 
-console.log(`Pre-rendered SEO HTML for ${ROUTES.length} routes + sitemap.xml`);
+console.log(
+  `Pre-rendered SEO HTML for ${ROUTES.length} routes + sitemap.xml (${ROUTES.filter((r) => !r.noindex).length} URLs)`
+);

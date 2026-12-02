@@ -280,6 +280,9 @@ export async function onRequestPost({ request, env }: PagesContext) {
   const eventDate = String((body as { eventDate?: string }).eventDate || '').trim();
   const eventLocation = String((body as { eventLocation?: string }).eventLocation || '').trim();
   const eventUrl = String((body as { eventUrl?: string }).eventUrl || '').trim();
+  if (eventUrl && !/^https?:\/\//i.test(eventUrl)) {
+    return json({ ok: false, error: 'Event URL must start with http:// or https://.' }, 400);
+  }
 
   if (!title || !deck || !content) {
     return json({ ok: false, error: 'Title, deck, and article body are required.' }, 400);
@@ -412,6 +415,10 @@ export async function onRequestPatch({ request, env }: PagesContext) {
 
   if (!slug || !title || !deck || !content) {
     return json({ ok: false, error: 'Slug, title, deck, and body are required.' }, 400);
+  }
+
+  if (eventUrl && !/^https?:\/\//i.test(eventUrl)) {
+    return json({ ok: false, error: 'Event URL must start with http:// or https://.' }, 400);
   }
 
   if (!canEditAny(user.role)) {

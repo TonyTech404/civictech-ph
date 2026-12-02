@@ -14,7 +14,7 @@ import type { Lang } from '../data/i18n';
 import type { InfoPageSlug } from '../data/infoPages';
 import { handleVideoThumbError, resolveArticleImage } from '../data/videoEmbed';
 
-const ACCENT = '#0B3D91';
+const ACCENT = '#0A44BD';
 
 export function slugifyAuthor(name: string): string {
   return name
@@ -125,7 +125,7 @@ export function AuthorPage({
         onOpenCivicTools={onOpenCivicTools}
       />
 
-      <main
+      <main id="main-content"
         className="author-page-main"
         style={{
           width: '100%',
@@ -182,7 +182,7 @@ export function AuthorPage({
                 className="author-name"
                 style={{
                   margin: 0,
-                  fontFamily: 'Newsreader, Georgia, serif',
+                  fontFamily: 'var(--font-sans)',
                   fontSize: 38,
                   fontWeight: 600,
                   lineHeight: 1.12,
@@ -252,10 +252,10 @@ export function AuthorPage({
                       className="story-title author-story-title"
                       style={{
                         margin: 0,
-                        fontFamily: 'Newsreader, Georgia, serif',
+                        fontFamily: 'var(--font-sans)',
                         fontSize: 25,
                         lineHeight: 1.2,
-                        fontWeight: 500,
+                        fontWeight: 600,
                       }}
                     >
                       {story.title[lang]}

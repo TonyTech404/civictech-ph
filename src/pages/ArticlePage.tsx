@@ -20,7 +20,7 @@ import {
 import { TRANSLATIONS, type Lang } from '../data/i18n';
 import type { InfoPageSlug } from '../data/infoPages';
 
-const ACCENT = '#0B3D91';
+const ACCENT = '#0A44BD';
 const HAS_CLERK = Boolean(import.meta.env.VITE_CLERK_PUBLISHABLE_KEY);
 
 function AdminArticleEditButton({ slug, lang }: { slug: string; lang: Lang }) {
@@ -204,7 +204,7 @@ export function ArticlePage({
           onOpenCategory={onOpenCategory}
           onOpenCivicTools={onOpenCivicTools}
         />
-        <main style={{ maxWidth: 740, margin: '48px auto 72px', padding: '0 20px', minHeight: '50vh' }}>
+        <main id="main-content" style={{ maxWidth: 740, margin: '48px auto 72px', padding: '0 20px', minHeight: '50vh' }}>
           {loading ? (
             <div aria-busy="true" aria-label="Loading article">
               <div style={{ height: 14, width: 120, background: '#F4F6FA', marginBottom: 16 }} />
@@ -220,7 +220,7 @@ export function ArticlePage({
             <div style={{ padding: '40px 0', textAlign: 'center' }}>
               <h1
                 style={{
-                  fontFamily: "'Newsreader', Georgia, serif",
+                  fontFamily: 'var(--font-sans)',
                   fontSize: 32,
                   fontWeight: 600,
                   margin: '0 0 12px',
@@ -323,10 +323,12 @@ export function ArticlePage({
         activeCategory={article.category}
       />
 
+      <main id="main-content">
       <article>
-        {/* GovInsider-style centered 960px header + 16:9 hero */}
+        {/* Centered header: text on a readable measure, 16:9 hero media full column width */}
         <header style={{ maxWidth: 1020, margin: '0 auto', padding: '36px 24px 0' }}>
           <p
+            className="article-measure"
             style={{
               margin: '0 0 14px',
               fontSize: 12,
@@ -339,14 +341,13 @@ export function ArticlePage({
             {article.kicker[lang]}
           </p>
           <h1
-            className="article-title"
+            className="article-title article-measure"
             style={{
               margin: 0,
-              fontFamily: 'Newsreader, Georgia, serif',
-              fontWeight: 600,
-              fontSize: 50,
-              lineHeight: 1.08,
-              letterSpacing: '-0.02em',
+              fontFamily: 'var(--font-sans)',
+              fontWeight: 650,
+              fontSize: 46,
+              lineHeight: 1.1,
               color: '#111',
             }}
           >
@@ -355,6 +356,7 @@ export function ArticlePage({
 
           {/* Byline + Date + Share */}
           <div
+            className="article-measure"
             style={{
               margin: '22px 0 0',
               padding: '14px 0',
@@ -507,7 +509,7 @@ export function ArticlePage({
 
           {/* Bold sans-serif deck above hero */}
           <p
-            className="article-deck"
+            className="article-deck article-measure"
             style={{
               margin: '22px 0 0',
               fontFamily: 'Inter, system-ui, sans-serif',
@@ -573,14 +575,14 @@ export function ArticlePage({
           </figure>
         </header>
 
-        {/* Reading column aligned to hero image width (960px) */}
+        {/* Reading column: ~72 characters per line for comfortable long-form reading */}
         <section style={{ maxWidth: 1020, margin: '0 auto', padding: '36px 24px 0' }}>
           <div
-            className="body"
+            className="body article-measure"
             style={{
-              fontFamily: 'Newsreader, Georgia, serif',
-              fontSize: 20,
-              lineHeight: 1.68,
+              fontFamily: 'var(--font-sans)',
+              fontSize: 19,
+              lineHeight: 1.72,
               color: '#1A1A1A',
             }}
           >
@@ -617,9 +619,9 @@ export function ArticlePage({
                     <strong>{lang === 'en' ? 'Where:' : 'Saan:'}</strong> {article.eventLocation}
                   </p>
                 )}
-                {article.eventUrl && (
+                {article.eventUrl && /^https?:\/\//i.test(article.eventUrl.trim()) && (
                   <a
-                    href={article.eventUrl}
+                    href={article.eventUrl.trim()}
                     target="_blank"
                     rel="noreferrer"
                     style={{
@@ -734,7 +736,7 @@ export function ArticlePage({
                     }}
                   >
                     {t.article.inlineCaption}{' '}
-                    <span style={{ color: '#777' }}>
+                    <span style={{ color: '#666' }}>
                       {t.article.heroCreditPrefix} {t.home.photographerPlaceholder}
                     </span>
                   </figcaption>
@@ -803,6 +805,7 @@ export function ArticlePage({
         {/* Author box */}
         <footer style={{ maxWidth: 1020, margin: '0 auto', padding: '0 24px', boxSizing: 'border-box' }}>
           <div
+            className="article-measure"
             style={{
               margin: '40px 0 0',
               padding: '24px 0 0',
@@ -867,9 +870,9 @@ export function ArticlePage({
           id="related"
           style={{
             margin: '0 0 24px',
-            fontFamily: 'Newsreader, Georgia, serif',
+            fontFamily: 'var(--font-sans)',
             fontSize: 26,
-            fontWeight: 500,
+            fontWeight: 600,
             paddingBottom: 10,
             borderBottom: `2px solid ${ACCENT}`,
             display: 'inline-block',
@@ -916,10 +919,10 @@ export function ArticlePage({
                 className="story-title"
                 style={{
                   margin: 0,
-                  fontFamily: 'Newsreader, Georgia, serif',
+                  fontFamily: 'var(--font-sans)',
                   fontSize: 20,
                   lineHeight: 1.25,
-                  fontWeight: 500,
+                  fontWeight: 600,
                 }}
               >
                 {story.title[lang]}
@@ -929,6 +932,7 @@ export function ArticlePage({
           ))}
         </div>
       </section>
+      </main>
 
       <NewsletterBand lang={lang} fullBleed />
 
