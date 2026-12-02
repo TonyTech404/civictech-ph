@@ -1300,18 +1300,17 @@ a:hover .ph--photo img {
   color: #0B3D91;
 }
 
-.write-mobile-tabs {
-  display: none;
+.write-tabs {
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  border: 1px solid #111;
 }
 
 @media (max-width: 859px) {
-  .write-mobile-tabs {
+  .write-tabs {
     display: grid;
+    width: 100%;
     grid-template-columns: 1fr 1fr;
-  }
-
-  .write-mobile-hidden {
-    display: none !important;
   }
 
   .write-form-actions {
@@ -1330,26 +1329,6 @@ a:hover .ph--photo img {
 
   .write-form-notice {
     grid-column: 1 / -1;
-  }
-}
-
-@media (min-width: 860px) {
-  .write-aside {
-    position: relative;
-  }
-
-  .write-aside-inner {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-  }
-
-  .write-aside-list {
-    flex: 1 1 auto;
-    min-height: 0;
-    overflow-y: auto;
-    padding-right: 4px;
   }
 }
 

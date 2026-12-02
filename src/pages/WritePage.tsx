@@ -79,7 +79,7 @@ function WriteStudio({
   >(null);
   const [uploadingImage, setUploadingImage] = useState(false);
   const [uploadNote, setUploadNote] = useState<string | null>(null);
-  const [mobileTab, setMobileTab] = useState<'add' | 'edit'>('add');
+  const [activeTab, setActiveTab] = useState<'write' | 'archive'>('write');
   const [bodyTab, setBodyTab] = useState<'write' | 'preview'>('write');
   const [archiveCategory, setArchiveCategory] = useState<string>('all');
   const bodyRef = useRef<HTMLTextAreaElement>(null);
@@ -203,7 +203,7 @@ function WriteStudio({
     setEventLocation('');
     setEventUrl('');
     setNotice(null);
-    setMobileTab('add');
+    setActiveTab('write');
   };
 
   const handleSelectArticle = useCallback((art: D1ArticleRow) => {
@@ -223,7 +223,8 @@ function WriteStudio({
     setEventLocation(art.event_location || '');
     setEventUrl(art.event_url || '');
     setNotice(null);
-    setMobileTab('add');
+    setActiveTab('write');
+    window.scrollTo({ top: 0 });
   }, []);
 
   useEffect(() => {
@@ -507,81 +508,91 @@ function WriteStudio({
           </h1>
         </div>
 
-        {editingSlug && (
-          <button
-            type="button"
-            onClick={resetForm}
-            style={{
-              minHeight: 40,
-              padding: '0 16px',
-              border: '1px solid #111',
-              background: '#fff',
-              color: '#111',
-              fontWeight: 600,
-              fontSize: 13,
-              cursor: 'pointer',
-            }}
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
+          {editingSlug && (
+            <button
+              type="button"
+              onClick={resetForm}
+              style={{
+                minHeight: 40,
+                padding: '0 16px',
+                border: '1px solid #111',
+                background: '#fff',
+                color: '#111',
+                fontWeight: 600,
+                fontSize: 13,
+                cursor: 'pointer',
+              }}
+            >
+              + {isEn ? 'New article' : 'Bagong artikulo'}
+            </button>
+          )}
+          <div
+            className="write-tabs"
+            role="tablist"
+            aria-label={isEn ? 'Newsroom mode' : 'Mode ng Newsroom'}
           >
-            + {isEn ? 'New article' : 'Bagong artikulo'}
-          </button>
-        )}
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'write'}
+              onClick={() => setActiveTab('write')}
+              style={{
+                minHeight: 40,
+                padding: '0 18px',
+                border: 'none',
+                background: activeTab === 'write' ? ACCENT : '#fff',
+                color: activeTab === 'write' ? '#fff' : '#111',
+                fontFamily: 'inherit',
+                fontSize: 13,
+                fontWeight: 600,
+                whiteSpace: 'nowrap',
+                cursor: 'pointer',
+              }}
+            >
+              {editingSlug
+                ? isEn
+                  ? 'Editor'
+                  : 'Editor'
+                : isEn
+                  ? 'Write'
+                  : 'Sumulat'}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'archive'}
+              onClick={() => setActiveTab('archive')}
+              style={{
+                minHeight: 40,
+                padding: '0 18px',
+                border: 'none',
+                borderLeft: '1px solid #111',
+                background: activeTab === 'archive' ? ACCENT : '#fff',
+                color: activeTab === 'archive' ? '#fff' : '#111',
+                fontFamily: 'inherit',
+                fontSize: 13,
+                fontWeight: 600,
+                whiteSpace: 'nowrap',
+                cursor: 'pointer',
+              }}
+            >
+              {isEn ? `Archive (${articles.length})` : `Arkibo (${articles.length})`}
+            </button>
+          </div>
+        </div>
       </div>
 
-      {/* Mobile Add / Edit switcher */}
-      <div
-        className="write-mobile-tabs"
-        role="tablist"
-        aria-label={isEn ? 'Newsroom mode' : 'Mode ng Newsroom'}
-        style={{
-          marginBottom: 22,
-          border: '1px solid #111',
-        }}
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mobileTab === 'add'}
-          onClick={() => setMobileTab('add')}
-          style={{
-            minHeight: 40,
-            border: 'none',
-            background: mobileTab === 'add' ? ACCENT : '#fff',
-            color: mobileTab === 'add' ? '#fff' : '#111',
-            fontFamily: 'inherit',
-            fontSize: 13,
-            fontWeight: 600,
-            cursor: 'pointer',
-          }}
-        >
-          {isEn ? 'Add' : 'Dagdag'}
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mobileTab === 'edit'}
-          onClick={() => setMobileTab('edit')}
-          style={{
-            minHeight: 40,
-            border: 'none',
-            borderLeft: '1px solid #111',
-            background: mobileTab === 'edit' ? ACCENT : '#fff',
-            color: mobileTab === 'edit' ? '#fff' : '#111',
-            fontFamily: 'inherit',
-            fontSize: 13,
-            fontWeight: 600,
-            cursor: 'pointer',
-          }}
-        >
-          {isEn ? `Edit (${articles.length})` : `I-edit (${articles.length})`}
-        </button>
-      </div>
-
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 40, alignItems: 'stretch' }}>
-        {/* Form */}
+      {activeTab === 'write' ? (
         <form
           onSubmit={handleSave}
-          className={mobileTab === 'edit' ? 'write-mobile-hidden' : undefined}
-          style={{ flex: '2.4 1 560px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 18 }}
+          style={{
+            maxWidth: 1100,
+            margin: '0 auto',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 18,
+          }}
         >
           <div
             style={{
@@ -1110,86 +1121,105 @@ function WriteStudio({
             )}
           </div>
         </form>
-
-        {/* Published / Draft articles list */}
-        <aside
-          className={mobileTab === 'add' ? 'write-aside write-mobile-hidden' : 'write-aside'}
-          style={{ flex: '1 1 320px', minWidth: 0 }}
-        >
-          <div className="write-aside-inner">
+      ) : (
+        <section aria-label={isEn ? 'Newsroom Archive' : 'Arkibo ng Newsroom'}>
+          <div
+            style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              gap: 12,
+              paddingBottom: 14,
+              borderBottom: '2px solid #111',
+              marginBottom: 20,
+            }}
+          >
             <h2
               style={{
-                margin: '0 0 12px',
+                margin: 0,
                 fontSize: 12,
                 fontWeight: 600,
                 letterSpacing: '0.12em',
                 textTransform: 'uppercase',
-                borderBottom: '2px solid #111',
-                paddingBottom: 10,
-                flex: 'none',
               }}
             >
               {isEn ? `Newsroom Archive (${articles.length})` : `Arkibo ng Newsroom (${articles.length})`}
             </h2>
             {articles.length > 0 && (
-              <div style={{ marginBottom: 14, flex: 'none' }}>
-                <select
-                  aria-label={isEn ? 'Filter archive by category' : 'Salain ayon sa kategorya'}
-                  value={archiveCategory}
-                  onChange={(e) => setArchiveCategory(e.target.value)}
+              <select
+                aria-label={isEn ? 'Filter archive by category' : 'Salain ayon sa kategorya'}
+                value={archiveCategory}
+                onChange={(e) => setArchiveCategory(e.target.value)}
+                style={{
+                  minWidth: 220,
+                  minHeight: 38,
+                  padding: '0 10px',
+                  border: '1px solid #D4D4D4',
+                  background: '#fff',
+                  color: '#111',
+                  fontFamily: 'inherit',
+                  fontSize: 13,
+                  fontWeight: 500,
+                  cursor: 'pointer',
+                }}
+              >
+                <option value="all">
+                  {isEn ? `All categories (${articles.length})` : `Lahat ng kategorya (${articles.length})`}
+                </option>
+                {CATEGORIES.map((cat) => {
+                  const count = articles.filter((a) => a.category === cat.slug).length;
+                  if (count === 0) return null;
+                  return (
+                    <option key={cat.slug} value={cat.slug}>
+                      {cat.label[lang]} ({count})
+                    </option>
+                  );
+                })}
+              </select>
+            )}
+          </div>
+
+          {loadingList ? (
+            <p style={{ fontSize: 14, color: '#666' }}>{isEn ? 'Loading…' : 'Nilo-load…'}</p>
+          ) : articles.length === 0 ? (
+            <div
+              style={{
+                padding: 28,
+                border: '1px solid #E5E5E5',
+                background: '#FAFAFA',
+                fontSize: 14,
+                color: '#555',
+              }}
+            >
+              {isEn
+                ? 'No articles yet. Switch to Write to publish your first story.'
+                : 'Wala pang artikulo. Lumipat sa Sumulat upang mag-publish ng unang artikulo.'}
+            </div>
+          ) : (
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 340px), 1fr))',
+                gap: 16,
+              }}
+            >
+              {(archiveCategory === 'all'
+                ? articles
+                : articles.filter((a) => a.category === archiveCategory)
+              ).map((art) => (
+                <div
+                  key={art.slug}
                   style={{
-                    width: '100%',
-                    minHeight: 38,
-                    padding: '0 10px',
-                    border: '1px solid #D4D4D4',
-                    background: '#fff',
-                    color: '#111',
-                    fontFamily: 'inherit',
-                    fontSize: 13,
-                    fontWeight: 500,
-                    cursor: 'pointer',
+                    padding: '16px 18px',
+                    border: editingSlug === art.slug ? `1px solid ${ACCENT}` : '1px solid #E5E5E5',
+                    background: editingSlug === art.slug ? '#F4F6FA' : '#fff',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'space-between',
+                    gap: 10,
                   }}
                 >
-                  <option value="all">
-                    {isEn ? `All categories (${articles.length})` : `Lahat ng kategorya (${articles.length})`}
-                  </option>
-                  {CATEGORIES.map((cat) => {
-                    const count = articles.filter((a) => a.category === cat.slug).length;
-                    if (count === 0) return null;
-                    return (
-                      <option key={cat.slug} value={cat.slug}>
-                        {cat.label[lang]} ({count})
-                      </option>
-                    );
-                  })}
-                </select>
-              </div>
-            )}
-            {loadingList ? (
-              <p style={{ fontSize: 13, color: '#666' }}>{isEn ? 'Loading…' : 'Nilo-load…'}</p>
-            ) : articles.length === 0 ? (
-              <p style={{ fontSize: 13, color: '#666', lineHeight: 1.5 }}>
-                {isEn
-                  ? 'No articles yet. Publish your first story on the left!'
-                  : 'Wala pang artikulo. Mag-publish gamit ang form sa kaliwa!'}
-              </p>
-            ) : (
-              <div
-                className="write-aside-list"
-                style={{ display: 'flex', flexDirection: 'column', gap: 12 }}
-              >
-                {(archiveCategory === 'all'
-                  ? articles
-                  : articles.filter((a) => a.category === archiveCategory)
-                ).map((art) => (
-                  <div
-                    key={art.slug}
-                    style={{
-                      padding: '12px 14px',
-                      border: editingSlug === art.slug ? `1px solid ${ACCENT}` : '1px solid #E5E5E5',
-                      background: editingSlug === art.slug ? '#F4F6FA' : '#fff',
-                    }}
-                  >
                     <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, marginBottom: 4 }}>
                       <span style={{ fontSize: 11, fontWeight: 600, color: ACCENT, textTransform: 'uppercase' }}>
                         {art.status}
@@ -1277,11 +1307,10 @@ function WriteStudio({
                     </div>
                   </div>
                 ))}
-              </div>
-            )}
-          </div>
-        </aside>
-      </div>
+            </div>
+          )}
+        </section>
+      )}
 
       {confirmAction && (
         <div
