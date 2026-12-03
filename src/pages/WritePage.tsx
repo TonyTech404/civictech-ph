@@ -9,7 +9,7 @@ import type { Lang } from '../data/i18n';
 import type { InfoPageSlug } from '../data/infoPages';
 import { optimizeImageToWebp } from '../lib/imageToWebp';
 
-const ACCENT = '#0B3D91';
+const ACCENT = '#0A44BD';
 const HAS_CLERK = Boolean(import.meta.env.VITE_CLERK_PUBLISHABLE_KEY);
 
 interface D1ArticleRow {
@@ -389,7 +389,7 @@ function WriteStudio({
   if (!isSignedIn) {
     return (
       <div style={{ maxWidth: 460, margin: '0 auto', textAlign: 'center', padding: '24px 0' }}>
-        <h1 style={{ fontFamily: 'Newsreader, Georgia, serif', fontSize: 36, fontWeight: 500 }}>
+        <h1 style={{ fontFamily: 'var(--font-sans)', fontSize: 36, fontWeight: 600 }}>
           {isEn ? 'Sign in to access Newsroom Studio' : 'Mag-sign in para sa Newsroom Studio'}
         </h1>
         <button
@@ -427,7 +427,7 @@ function WriteStudio({
         >
           {isEn ? 'Access restricted' : 'Limitado ang access'}
         </p>
-        <h1 style={{ margin: '0 0 12px', fontFamily: 'Newsreader, Georgia, serif', fontSize: 34, fontWeight: 500 }}>
+        <h1 style={{ margin: '0 0 12px', fontFamily: 'var(--font-sans)', fontSize: 34, fontWeight: 600 }}>
           {isEn ? 'Writer, Editor, or Admin role required' : 'Kailangan ng Writer, Editor, o Admin role'}
         </h1>
         <p style={{ margin: 0, fontSize: 15, lineHeight: 1.55, color: '#555' }}>
@@ -492,7 +492,7 @@ function WriteStudio({
             className="directory-title"
             style={{
               margin: 0,
-              fontFamily: 'Newsreader, Georgia, serif',
+              fontFamily: 'var(--font-sans)',
               fontSize: 40,
               fontWeight: 600,
               lineHeight: 1.1,
@@ -972,7 +972,7 @@ function WriteStudio({
                   padding: '20px 22px',
                   border: '1px solid #DADADA',
                   background: '#fff',
-                  fontFamily: 'Newsreader, Georgia, serif',
+                  fontFamily: 'var(--font-sans)',
                   fontSize: 18,
                   lineHeight: 1.65,
                   color: '#1A1A1A',
@@ -981,7 +981,7 @@ function WriteStudio({
                 {content.trim() ? (
                   <RichBody blocks={content.split(/\n\n+/)} dropCap />
                 ) : (
-                  <p style={{ color: '#777', fontFamily: 'Inter, sans-serif', fontSize: 14, margin: 0 }}>
+                  <p style={{ color: '#666', fontFamily: 'Inter, sans-serif', fontSize: 14, margin: 0 }}>
                     {isEn ? 'Nothing to preview yet.' : 'Wala pang masisilip.'}
                   </p>
                 )}
@@ -1239,9 +1239,9 @@ function WriteStudio({
                     <p
                       style={{
                         margin: '0 0 10px',
-                        fontFamily: 'Newsreader, Georgia, serif',
+                        fontFamily: 'var(--font-sans)',
                         fontSize: 17,
-                        fontWeight: 500,
+                        fontWeight: 600,
                         lineHeight: 1.25,
                       }}
                     >
@@ -1373,7 +1373,7 @@ function WriteStudio({
               id="write-confirm-title"
               style={{
                 margin: '0 0 10px',
-                fontFamily: 'Newsreader, Georgia, serif',
+                fontFamily: 'var(--font-sans)',
                 fontSize: 26,
                 fontWeight: 600,
                 lineHeight: 1.15,
@@ -1515,7 +1515,7 @@ export function WritePage({
         onOpenCivicTools={onOpenCivicTools}
       />
 
-      <main style={{ maxWidth: 1380, margin: '0 auto', padding: '40px 24px 72px' }}>
+      <main id="main-content" style={{ maxWidth: 1380, margin: '0 auto', padding: '40px 24px 72px' }}>
         {HAS_CLERK ? (
           <WriteStudio
             lang={lang}

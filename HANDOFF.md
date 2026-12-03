@@ -1,7 +1,7 @@
 # civictech.ph — Session Handoff
 
 **Last updated:** 2026-11-29
-**Repository:** `https://github.com/melmarj0nes23/civictech-ph` (branch `main`)
+**Repository:** `https://github.com/bettergovph/civictech-ph` (branch `main`)
 **Staging URL:** `https://civictech-ph.pages.dev/`
 **Local project path:** `/Users/brucedlc/.gemini/antigravity/scratch/civictech-ph`
 
@@ -10,7 +10,8 @@
 ## 1. Tech Stack & Architecture
 - **Frontend:** Vite + React 19 + TypeScript (`npm run build` runs `sync:directory` → `tsc -b && vite build` → `scripts/prerender-seo.mjs` for 25 SEO routes + `sitemap.xml`).
   - **Local Dev Proxy (`vite.config.ts`):** Proxies `/api/*` to `https://civictech-ph.pages.dev` during `npm run dev` so `localhost:5173` loads live D1 articles, videos, events, and banners.
-- **Styling & Typography:** `src/index.css` + inline styles; **Newsreader** (serif headings/body) + **Inter** (UI); `#0B3D91` BetterGov.ph primary accent; sharp `0px` corners; universal `1380px` desktop container width (`1020px` focused article reader, `760px` submit form, `440px` auth card); uniform `40px` desktop / `28px` mobile `h1` page titles; bilingual **English | Filipino** (`en` | `fil`).
+- **Styling & Typography:** `src/index.css` design tokens (`:root`) + inline styles; **Inter** only (Google Fonts variable `opsz`/`wght`, exposed as `--font-sans`); official CivicTech brand blue `#0A44BD` (`--brand`); brand-blue footer with the dark-background wordmark; official logos imported from `branding/` via `src/brand.ts`; sharp `0px` corners; universal `1380px` desktop container width, including article pages (`720px` reading column between a share/contents rail and an author/latest/directory rail; `760px` submit form, `440px` auth card); uniform `40px` desktop / `28px` mobile `h1` page titles; bilingual **English | Filipino** (`en` | `fil`).
+  - *Article reader:* header text and body share a centered `720px` measure (`.article-measure`); hero media stays at the full `1020px` column.
   - *Constraints:* Keep desktop layout untouched unless asked; no global `box-sizing: border-box` in `src/index.css`; tablet rules under `@media (min-width: 769px) and (max-width: 1160px)` (with portrait tablet `769px–1100px` switching automatically to the hamburger menu); mobile rules under `@media (max-width: 768px)` (`overflow-x: clip` on `html, body` so sticky header works).
   - *Touch Feedback:* Universal `:active` press feedback (`scale: 0.975`, `opacity: 0.85`, `touch-action: manipulation`, respecting `prefers-reduced-motion`) applied to all `<button>` elements and button-styled links (`.info-cta`, `.site-auth-btn`, `.profile-cta`, `.btn-press`).
 - **Hosting:** Cloudflare Pages Free Tier (`dist/` build output, `functions/` automatically compiled as Pages Functions).
@@ -26,7 +27,9 @@
 - **Desktop Top Nav:** `Home` (`/`) | `Articles` (`/category`) | `Videos` | `Events` | `Civic Tools & CSO` (`/civictools`) | `Newsletter` (`/newsletter`) | `Contact` (`/contact`).
   - **Concise Filipino Header Labels:** `Tahanan` | `Artikulo` | `Bidyo` | `Kaganapan` | `Civic Tool at CSO` | `Newsletter` | `Ugnayan` (category pages & section headings retain `Mga Bidyo` and `Mga Kaganapan`).
 - **Mobile Drawer (`MobileMenu.tsx`):** `Opinion` moved into `Articles` subcategories; `Newsletter` removed from the drawer list and `Subscribe` button wired directly to `/newsletter`; language dropdown renders as an absolute overlay (`position: 'absolute'`) so toggling it does not shift menu items below.
-- **Footer Legal Bar (`Footer.tsx`):** Copyright notice (`© 2026 civictech.ph · BetterGov.ph. All rights reserved.`) and `Privacy Policy` (`/privacy`) + `Terms of Use` (`/terms`), stacked and center-aligned on mobile.
+- **Brand Lockup (`SiteHeader.tsx`):** CivicTech logo with `by BetterGov.ph` (sentence case, `t.byPrefix` → `ng` in Filipino) set beneath it at every breakpoint, left-aligned to the wordmark's "C". Logo height comes from `--brand-logo-h` (30px desktop/tablet, 26px mobile); the BetterGov.ph link keeps a 24px target.
+- **Footer Brand Column (`Footer.tsx`):** Logo, description (`t.footer.desc`), and BetterGov.ph social icons (LinkedIn, Facebook, Instagram from `SOCIAL_LINKS` in `src/brand.ts`) as 40px square links (44px on mobile) that open in a new tab with descriptive `aria-label`s.
+- **Footer Legal Bar (`Footer.tsx`):** `© 2026 CivicTech by BetterGov.ph. Code: MIT · Content: CC BY 4.0.` (license URLs in `LICENSES`, `src/brand.ts`) and `Privacy Policy` (`/privacy`) + `Terms of Use` (`/terms`), stacked and center-aligned on mobile.
 - **Accessibility:** Keyboard-focusable **Skip to content** link (`.skip-link` → `#main-content`), homepage visually hidden `<h1>`, CSS `.article-lead-p::first-letter` drop cap, and dedicated **404 / Page not found** view in `App.tsx`.
 - **Clerk Avatar Menu (`AdminUserButton`):** Role-gated shortcuts for `Newsroom` (`/write`), `Newsletter` (`/profile?panel=newsletter`), `Team Roles` (`/profile?panel=team`), and `Manage Banner` (`/profile?panel=banners`).
 
@@ -57,7 +60,7 @@
 ### Backend (`functions/`, `db/schema.sql`)
 - **`functions/api/articles.ts`:** `GET`/`POST`/`PATCH`/`DELETE` with `updateAuthor` support on `PATCH`, `NFKD` Unicode-normalized `slugify()`, collision-only suffix (`findUniqueSlug`), and structured JSON error handling.
 - **`functions/api/upload-image.ts`:** Role-gated (`admin`/`editor`) GitHub Contents API uploader using `GITHUB_ASSETS_TOKEN` (**confirmed working**).
-- **`functions/api/newsletter.ts` & `functions/api/newsletter/send.ts`:** D1 subscribe/unsubscribe, Resend welcome email, stats/CSV export, and batch broadcast *(live email delivery pending Resend domain verification)*.
+- **`functions/api/newsletter.ts` & `functions/api/newsletter/send.ts`:** D1 subscribe/unsubscribe, Resend welcome email, stats/CSV export, and batch broadcast *(live email delivery pending Resend domain verification)*. Every broadcast carries a signed per-subscriber unsubscribe link and `List-Unsubscribe` one-click headers, handled by `functions/api/newsletter/unsubscribe.ts` (needs `NEWSLETTER_SIGNING_SECRET`).
 - **`functions/api/contact.ts`, `users.ts`, `banners.ts`:** Contact submissions *(Resend delivery pending domain verification)*, Clerk role management, and D1 banner management.
 - **`functions/article/[slug].ts`:** Server-side OG/Twitter meta tag injection from D1 (including YouTube `hqdefault.jpg` thumbnails).
 
@@ -66,7 +69,7 @@
 ## 3. Environment & Dashboard Config
 - **Local `.env.local`** (gitignored): `VITE_CLERK_PUBLISHABLE_KEY`
 - **Cloudflare Pages → `civictech-ph` → Settings → Variables and secrets:**
-  - `VITE_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`, `RESEND_API_KEY`, `GITHUB_ASSETS_TOKEN`.
+  - `VITE_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`, `RESEND_API_KEY`, `NEWSLETTER_SIGNING_SECRET`, `GITHUB_ASSETS_TOKEN`.
   - Optional Resend/Contact vars: `RESEND_FROM_EMAIL`, `RESEND_AUDIENCE_ID`, `SITE_URL`, `CONTACT_TO_EMAIL`.
   - **Bindings:** D1 database `DB` → `civictech-db`.
 

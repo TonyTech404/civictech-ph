@@ -340,8 +340,8 @@ export const INFO_PAGES: Record<InfoPageSlug, InfoPageContent> = {
     kicker: { en: 'Legal · Terms & Licensing', fil: 'Legal · Mga Tuntunin at Lisensya' },
     title: { en: 'Terms of Use', fil: 'Mga Tuntunin sa Paggamit' },
     deck: {
-      en: 'Effective November 2026. The terms governing your access to civictech.ph, editorial licensing, directory submissions, and public-interest disclaimers.',
-      fil: 'Epektibo Nobyembre 2026. Mga tuntuning sumasaklaw sa paggamit ng civictech.ph, lisensya ng nilalaman, pagsusumite sa direktoryo, at mga paalala.',
+      en: 'Effective December 2026. The terms governing your access to civictech.ph, editorial licensing, directory submissions, and public-interest disclaimers.',
+      fil: 'Epektibo Disyembre 2026. Mga tuntuning sumasaklaw sa paggamit ng civictech.ph, lisensya ng nilalaman, pagsusumite sa direktoryo, at mga paalala.',
     },
     sections: [
       {
@@ -365,14 +365,16 @@ export const INFO_PAGES: Record<InfoPageSlug, InfoPageContent> = {
         },
         paragraphs: {
           en: [
-            'Unless otherwise indicated, original reporting, essays, photography, and editorial graphics published on civictech.ph are © 2026 civictech.ph · BetterGov.ph. All rights reserved.',
-            'You may quote brief excerpts and share links for reporting, research, education, or civic advocacy with clear attribution and a link back to the original article. Commercial republication, syndication, or automated bulk harvesting of articles requires prior written permission from the editorial team.',
-            'The underlying platform source code and public directory dataset are maintained openly on GitHub under their respective open-source licenses.',
+            'Unless otherwise indicated, original reporting, essays, photography, and editorial graphics published on civictech.ph are © 2026 CivicTech by BetterGov.ph and licensed under the Creative Commons Attribution 4.0 International License (CC BY 4.0): creativecommons.org/licenses/by/4.0.',
+            'You may share, republish, translate, and adapt that content for any purpose, including commercially, as long as you credit CivicTech by BetterGov.ph and the author, link to the original article and to the license, and indicate whether you made changes. You may not suggest that CivicTech or BetterGov.ph endorses you or your use.',
+            'The license does not cover photos, videos, or graphics credited to another source, content embedded from other platforms, or the CivicTech and BetterGov.ph names and logos. These remain under their owners\' terms, and reusing them requires their permission.',
+            'The platform\'s source code is released under the MIT License and maintained openly on GitHub. Directory entries describe third-party projects and organizations, whose names, logos, and linked resources belong to their respective owners.',
           ],
           fil: [
-            'Maliban kung iba ang nakasaad, ang orihinal na mga ulat, sanaysay, larawan, at grapiko sa civictech.ph ay © 2026 civictech.ph · BetterGov.ph. Nakalaan ang lahat ng karapatan.',
-            'Maaari kang sumipi ng maiikling bahagi at magbahagi ng link para sa pananaliksik, edukasyon, o adbokasiya na may malinaw na pagkilala at link pabalik sa orihinal na artikulo. Kinakailangan ang nakasulat na pahintulot para sa komersyal na muling paglalathala.',
-            'Ang source code ng plataporma at pampublikong dataset ng direktoryo ay bukas sa GitHub sa ilalim ng kani-kanilang open-source na lisensya.',
+            'Maliban kung iba ang nakasaad, ang orihinal na mga ulat, sanaysay, larawan, at grapiko sa civictech.ph ay © 2026 CivicTech ng BetterGov.ph at may lisensyang Creative Commons Attribution 4.0 International (CC BY 4.0): creativecommons.org/licenses/by/4.0.',
+            'Malaya mong maibabahagi, mailalathalang muli, maisasalin, at maiaangkop ang nilalamang iyon para sa anumang layunin, kabilang ang komersyal, basta kilalanin mo ang CivicTech ng BetterGov.ph at ang may-akda, mag-link ka sa orihinal na artikulo at sa lisensya, at banggitin mo kung may binago ka. Hindi mo maaaring ipahiwatig na ini-endorso ng CivicTech o BetterGov.ph ikaw o ang iyong paggamit.',
+            'Hindi saklaw ng lisensya ang mga larawan, video, o grapikong kinilala sa ibang pinagmulan, ang nilalamang naka-embed mula sa ibang plataporma, at ang mga pangalan at logo ng CivicTech at BetterGov.ph. Nananatili ang mga ito sa ilalim ng tuntunin ng kani-kanilang may-ari, at kailangan ang kanilang pahintulot bago gamitin muli.',
+            'Ang source code ng plataporma ay may lisensyang MIT at bukas na pinananatili sa GitHub. Inilalarawan ng mga entry sa direktoryo ang mga proyekto at organisasyon ng ibang partido; pag-aari ng kani-kanilang may-ari ang kanilang mga pangalan, logo, at naka-link na sanggunian.',
           ],
         },
       },

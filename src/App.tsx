@@ -1,5 +1,5 @@
 import { AuthenticateWithRedirectCallback } from '@clerk/react';
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import {
   ARTICLES,
   CATEGORIES,
@@ -21,9 +21,24 @@ import { DirectoryPage } from './pages/DirectoryPage';
 import { HomePage } from './pages/HomePage';
 import { InfoPage } from './pages/InfoPage';
 import { NewsletterPage } from './pages/NewsletterPage';
-import { ProfilePage, type ProfileSection } from './pages/ProfilePage';
+import type { ProfileSection } from './pages/ProfilePage';
 import { SubmitPage } from './pages/SubmitPage';
-import { WritePage } from './pages/WritePage';
+
+// Staff-only studios are split into their own chunks so readers never download them.
+const WritePage = lazy(() => import('./pages/WritePage').then((m) => ({ default: m.WritePage })));
+const ProfilePage = lazy(() =>
+  import('./pages/ProfilePage').then((m) => ({ default: m.ProfilePage }))
+);
+
+function RouteFallback({ children }: { children: ReactNode }) {
+  return (
+    <Suspense
+      fallback={<div aria-busy="true" style={{ minHeight: '100vh', background: '#fff' }} />}
+    >
+      {children}
+    </Suspense>
+  );
+}
 
 type RouteState =
   | { kind: 'home' }
@@ -133,6 +148,7 @@ export function App() {
           },
           description: ROUTE_SEO.home.description,
           type: 'website',
+          noindex: true,
         },
         lang
       );
@@ -264,6 +280,7 @@ export function App() {
             fil: 'Mag-publish at pamahalaan ang mga artikulo sa Civic Tech.',
           },
           type: 'website',
+          noindex: true,
         },
         lang
       );
@@ -289,6 +306,7 @@ export function App() {
             fil: 'Pamahalaan ang iyong Civic Tech ng BetterGov.ph account.',
           },
           type: 'website',
+          noindex: true,
         },
         lang
       );
@@ -313,6 +331,7 @@ export function App() {
             fil: 'Mag-sign in o gumawa ng Civic Tech ng BetterGov.ph account.',
           },
           type: 'website',
+          noindex: true,
         },
         lang
       );
@@ -388,35 +407,39 @@ export function App() {
 
   if (route.kind === 'write') {
     return (
-      <WritePage
-        lang={lang}
-        onLangChange={handleLangChange}
-        onBackHome={() => navigate({ kind: 'home' })}
-        onOpenCivicTools={() => navigate({ kind: 'civictools' })}
-        onOpenSubmit={(hash) => navigate({ kind: 'submit' }, hash)}
-        onOpenCategory={(slug) => navigate({ kind: 'category', slug })}
-        onOpenInfo={(slug) => navigate({ kind: 'info', slug })}
-        onOpenArticle={(slug) => navigate({ kind: 'article', slug })}
-        onOpenLogin={() => navigate({ kind: 'auth', mode: 'login' })}
-      />
+      <RouteFallback>
+        <WritePage
+          lang={lang}
+          onLangChange={handleLangChange}
+          onBackHome={() => navigate({ kind: 'home' })}
+          onOpenCivicTools={() => navigate({ kind: 'civictools' })}
+          onOpenSubmit={(hash) => navigate({ kind: 'submit' }, hash)}
+          onOpenCategory={(slug) => navigate({ kind: 'category', slug })}
+          onOpenInfo={(slug) => navigate({ kind: 'info', slug })}
+          onOpenArticle={(slug) => navigate({ kind: 'article', slug })}
+          onOpenLogin={() => navigate({ kind: 'auth', mode: 'login' })}
+        />
+      </RouteFallback>
     );
   }
 
   if (route.kind === 'profile') {
     return (
-      <ProfilePage
-        section={route.section}
-        lang={lang}
-        onLangChange={handleLangChange}
-        onBackHome={() => navigate({ kind: 'home' })}
-        onOpenCivicTools={() => navigate({ kind: 'civictools' })}
-        onOpenSubmit={(hash) => navigate({ kind: 'submit' }, hash)}
-        onOpenCategory={(slug) => navigate({ kind: 'category', slug })}
-        onOpenInfo={(slug) => navigate({ kind: 'info', slug })}
-        onOpenLogin={() => navigate({ kind: 'auth', mode: 'login' })}
-        onOpenWrite={() => navigate({ kind: 'write' })}
-        onOpenSection={(section) => navigate({ kind: 'profile', section })}
-      />
+      <RouteFallback>
+        <ProfilePage
+          section={route.section}
+          lang={lang}
+          onLangChange={handleLangChange}
+          onBackHome={() => navigate({ kind: 'home' })}
+          onOpenCivicTools={() => navigate({ kind: 'civictools' })}
+          onOpenSubmit={(hash) => navigate({ kind: 'submit' }, hash)}
+          onOpenCategory={(slug) => navigate({ kind: 'category', slug })}
+          onOpenInfo={(slug) => navigate({ kind: 'info', slug })}
+          onOpenLogin={() => navigate({ kind: 'auth', mode: 'login' })}
+          onOpenWrite={() => navigate({ kind: 'write' })}
+          onOpenSection={(section) => navigate({ kind: 'profile', section })}
+        />
+      </RouteFallback>
     );
   }
 
@@ -590,7 +613,7 @@ export function App() {
               fontWeight: 700,
               letterSpacing: '0.14em',
               textTransform: 'uppercase',
-              color: '#0B3D91',
+              color: '#0A44BD',
             }}
           >
             404
@@ -598,7 +621,7 @@ export function App() {
           <h1
             style={{
               margin: '0 0 14px',
-              fontFamily: 'Newsreader, Georgia, serif',
+              fontFamily: 'var(--font-sans)',
               fontSize: 38,
               fontWeight: 600,
               lineHeight: 1.15,
@@ -615,7 +638,7 @@ export function App() {
             type="button"
             onClick={() => navigate({ kind: 'home' })}
             style={{
-              background: '#0B3D91',
+              background: '#0A44BD',
               color: '#fff',
               border: 'none',
               padding: '11px 22px',

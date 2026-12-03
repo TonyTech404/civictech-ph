@@ -9,8 +9,9 @@ import {
 import { DIRECTORY_ENTRIES } from '../data/directory';
 import { getLocalizedSummary } from '../data/directoryI18n';
 import { SECTOR_LABELS, STATUS_LABELS, type Lang } from '../data/i18n';
+import { useDialogFocus } from '../lib/useDialogFocus';
 
-const ACCENT = '#0B3D91';
+const ACCENT = '#0A44BD';
 
 interface SearchModalProps {
   open: boolean;
@@ -32,6 +33,9 @@ export function SearchModal({
     () => readCachedD1Articles() ?? []
   );
   const inputRef = useRef<HTMLInputElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+
+  useDialogFocus(open, dialogRef, inputRef);
 
   useEffect(() => {
     if (!open) return;
@@ -97,6 +101,7 @@ export function SearchModal({
 
   return (
     <div
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-label={lang === 'en' ? 'Search Civic Tech' : 'Maghanap sa Civic Tech'}
@@ -260,9 +265,9 @@ export function SearchModal({
                     <p
                       style={{
                         margin: 0,
-                        fontFamily: 'Newsreader, Georgia, serif',
+                        fontFamily: 'var(--font-sans)',
                         fontSize: 18,
-                        fontWeight: 500,
+                        fontWeight: 600,
                         lineHeight: 1.25,
                         color: '#111',
                       }}

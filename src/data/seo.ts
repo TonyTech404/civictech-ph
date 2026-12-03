@@ -5,6 +5,8 @@ export interface PageSeo {
   title: Localized;
   description: Localized;
   type: 'website' | 'article';
+  /** Keep the page out of search results (404s, sign-in, account, and editor views). */
+  noindex?: boolean;
 }
 
 export const SITE_URL = 'https://civictech-ph.pages.dev';
@@ -92,4 +94,11 @@ export function applyDocumentSeo(seo: PageSeo, lang: Lang = 'en') {
     document.head.appendChild(canonical);
   }
   canonical.setAttribute('href', `${SITE_URL}${seo.path}`);
+
+  const robots = document.head.querySelector<HTMLMetaElement>('meta[name="robots"]');
+  if (seo.noindex) {
+    setMeta('meta[name="robots"]', 'name', 'robots', 'noindex');
+  } else if (robots) {
+    robots.remove();
+  }
 }

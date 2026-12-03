@@ -25,7 +25,7 @@ import {
 } from '../data/i18n';
 import type { InfoPageSlug } from '../data/infoPages';
 
-const ACCENT = '#0B3D91';
+const ACCENT = '#0A44BD';
 
 interface HomePageProps {
   lang: Lang;
@@ -168,7 +168,7 @@ export function HomePage({
       <div className="edition-strip">
         <div className="edition-strip-inner">
           <span>{formatTodayDate(lang)}</span>
-          <div className="edition-strip-right" style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+          <div className="edition-strip-right">
             <span>
               {lang === 'en'
                 ? 'Philippine Civic Tech & Digital Government'
@@ -237,8 +237,8 @@ export function HomePage({
                 style={{
                   display: 'flex',
                   justifyContent: 'center',
-                  gap: 6,
-                  marginTop: 10,
+                  gap: 2,
+                  marginTop: 4,
                 }}
               >
                 {banners.map((_, i) => {
@@ -248,18 +248,22 @@ export function HomePage({
                       key={i}
                       type="button"
                       aria-label={`Go to banner ${i + 1}`}
+                      aria-current={isCurrent ? 'true' : undefined}
                       onClick={() => setBannerIdx(i)}
-                      style={{
-                        width: isCurrent ? 22 : 8,
-                        height: 6,
-                        borderRadius: 999,
-                        border: 'none',
-                        padding: 0,
-                        background: isCurrent ? ACCENT : '#D4D4D4',
-                        cursor: 'pointer',
-                        transition: 'width 0.2s ease',
-                      }}
-                    />
+                      className="banner-dot"
+                    >
+                      <span
+                        aria-hidden="true"
+                        style={{
+                          display: 'block',
+                          width: isCurrent ? 22 : 8,
+                          height: 6,
+                          borderRadius: 999,
+                          background: isCurrent ? ACCENT : '#8C8C8C', // 3.3:1 non-text contrast
+                          transition: 'width 0.2s ease',
+                        }}
+                      />
+                    </button>
                   );
                 })}
               </div>
@@ -341,8 +345,8 @@ export function HomePage({
                   className="hero-title story-title"
                   style={{
                     margin: 0,
-                    fontFamily: 'Newsreader, Georgia, serif',
-                    fontWeight: 500,
+                    fontFamily: 'var(--font-sans)',
+                    fontWeight: 600,
                     fontSize: 46,
                     lineHeight: 1.08,
                     letterSpacing: '-0.015em',
@@ -356,7 +360,7 @@ export function HomePage({
                   className="home-lead-deck"
                   style={{
                     margin: '14px 0 0',
-                    fontFamily: 'Newsreader, Georgia, serif',
+                    fontFamily: 'var(--font-sans)',
                     fontSize: 21,
                     lineHeight: 1.45,
                     color: '#333',
@@ -427,10 +431,10 @@ export function HomePage({
                     className="story-title"
                     style={{
                       margin: 0,
-                      fontFamily: 'Newsreader, Georgia, serif',
-                      fontSize: 19,
-                      lineHeight: 1.25,
-                      fontWeight: 500,
+                      fontFamily: 'var(--font-sans)',
+                      fontSize: 17,
+                      lineHeight: 1.3,
+                      fontWeight: 600,
                     }}
                   >
                     {story.title[lang]}
@@ -479,7 +483,8 @@ export function HomePage({
             >
               {lang === 'en' ? 'Latest Articles' : 'Mga Pinakabagong Artikulo'}
             </h2>
-            <a href="/category" onClick={handleOpenAll} style={{ fontSize: 13, fontWeight: 600, color: ACCENT }}>
+            <a href="/category" onClick={handleOpenAll} className="section-more-link"
+                style={{ fontSize: 13, fontWeight: 600, color: ACCENT }}>
               {t.home.viewAll}
             </a>
           </div>
@@ -522,10 +527,10 @@ export function HomePage({
                     className="story-title"
                     style={{
                       margin: 0,
-                      fontFamily: 'Newsreader, Georgia, serif',
+                      fontFamily: 'var(--font-sans)',
                       fontSize: 23,
                       lineHeight: 1.2,
-                      fontWeight: 500,
+                      fontWeight: 600,
                     }}
                   >
                     {story.title[lang]}
@@ -579,6 +584,7 @@ export function HomePage({
                   e.preventDefault();
                   onOpenCategory('videos');
                 }}
+                className="section-more-link"
                 style={{ fontSize: 13, fontWeight: 600, color: ACCENT }}
               >
                 {t.home.viewAll}
@@ -644,10 +650,10 @@ export function HomePage({
                       className="story-title"
                       style={{
                         margin: 0,
-                        fontFamily: 'Newsreader, Georgia, serif',
+                        fontFamily: 'var(--font-sans)',
                         fontSize: 23,
                         lineHeight: 1.2,
-                        fontWeight: 500,
+                        fontWeight: 600,
                       }}
                     >
                       {story.title[lang]}
@@ -702,6 +708,7 @@ export function HomePage({
                   e.preventDefault();
                   onOpenCategory('events');
                 }}
+                className="section-more-link"
                 style={{ fontSize: 13, fontWeight: 600, color: ACCENT }}
               >
                 {t.home.viewAll}
@@ -749,10 +756,10 @@ export function HomePage({
                         className="story-title"
                         style={{
                           margin: 0,
-                          fontFamily: 'Newsreader, Georgia, serif',
+                          fontFamily: 'var(--font-sans)',
                           fontSize: 23,
                           lineHeight: 1.2,
-                          fontWeight: 500,
+                          fontWeight: 600,
                         }}
                       >
                         {story.title[lang]}
@@ -806,10 +813,10 @@ export function HomePage({
               className="feature-title"
               style={{
                 margin: 0,
-                fontFamily: 'Newsreader, Georgia, serif',
+                fontFamily: 'var(--font-sans)',
                 fontSize: 36,
                 lineHeight: 1.12,
-                fontWeight: 500,
+                fontWeight: 600,
               }}
             >
               <a
@@ -823,7 +830,7 @@ export function HomePage({
               className="home-longread-deck"
               style={{
                 margin: '14px 0 0',
-                fontFamily: 'Newsreader, Georgia, serif',
+                fontFamily: 'var(--font-sans)',
                 fontSize: 19,
                 lineHeight: 1.5,
                 color: '#D7E0EC',
@@ -881,7 +888,8 @@ export function HomePage({
                       e.preventDefault();
                       onOpenCategory('videos');
                     }}
-                    style={{ fontSize: 12, fontWeight: 600, color: ACCENT }}
+                    className="section-more-link"
+                style={{ fontSize: 12, fontWeight: 600, color: ACCENT }}
                   >
                     {t.home.viewAll}
                   </a>
@@ -945,10 +953,10 @@ export function HomePage({
                         className="story-title"
                         style={{
                           margin: 0,
-                          fontFamily: 'Newsreader, Georgia, serif',
+                          fontFamily: 'var(--font-sans)',
                           fontSize: 21,
                           lineHeight: 1.24,
-                          fontWeight: 500,
+                          fontWeight: 600,
                         }}
                       >
                         {story.title[lang]}
@@ -1005,7 +1013,8 @@ export function HomePage({
                       e.preventDefault();
                       onOpenCategory('events');
                     }}
-                    style={{ fontSize: 12, fontWeight: 600, color: ACCENT }}
+                    className="section-more-link"
+                style={{ fontSize: 12, fontWeight: 600, color: ACCENT }}
                   >
                     {t.home.viewAll}
                   </a>
@@ -1042,10 +1051,10 @@ export function HomePage({
                           className="story-title"
                           style={{
                             margin: 0,
-                            fontFamily: 'Newsreader, Georgia, serif',
+                            fontFamily: 'var(--font-sans)',
                             fontSize: 19,
                             lineHeight: 1.25,
-                            fontWeight: 500,
+                            fontWeight: 600,
                           }}
                         >
                           {story.title[lang]}
@@ -1118,7 +1127,7 @@ export function HomePage({
                       className="story-title"
                       style={{
                         margin: 0,
-                        fontFamily: 'Newsreader, Georgia, serif',
+                        fontFamily: 'var(--font-sans)',
                         fontStyle: 'italic',
                         fontSize: 25,
                         lineHeight: 1.24,
@@ -1188,6 +1197,7 @@ export function HomePage({
               <a
                 href="/civictools"
                 onClick={handleOpenCivicTools}
+                className="section-more-link"
                 style={{ fontSize: 12, fontWeight: 600, color: ACCENT }}
               >
                 {DIRECTORY_ENTRIES.length} {lang === 'en' ? 'entries →' : 'nakalista →'}

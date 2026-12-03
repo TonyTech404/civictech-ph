@@ -5,7 +5,7 @@ import { type CategorySlug } from '../data/articles';
 import { type Lang } from '../data/i18n';
 import { INFO_PAGES, type InfoPageSlug } from '../data/infoPages';
 
-const ACCENT = '#0B3D91';
+const ACCENT = '#0A44BD';
 
 interface InfoPageProps {
   slug: InfoPageSlug;
@@ -54,7 +54,7 @@ export function InfoPage({
         onOpenCivicTools={onOpenCivicTools}
       />
 
-      <main
+      <main id="main-content"
         className="info-main"
         style={{
           width: '100%',
@@ -81,7 +81,7 @@ export function InfoPage({
             className="info-title"
             style={{
               margin: 0,
-              fontFamily: 'Newsreader, Georgia, serif',
+              fontFamily: 'var(--font-sans)',
               fontWeight: 600,
               fontSize: 40,
               lineHeight: 1.1,
@@ -118,7 +118,7 @@ export function InfoPage({
               <h2
                 style={{
                   margin: '0 0 10px',
-                  fontFamily: 'Newsreader, Georgia, serif',
+                  fontFamily: 'var(--font-sans)',
                   fontSize: 22,
                   lineHeight: 1.25,
                   fontWeight: 600,

@@ -14,7 +14,7 @@ import type { EntryKind } from '../data/schema';
 import type { InfoPageSlug } from '../data/infoPages';
 import { SECTORS, type Sector } from '../data/sectors';
 
-const ACCENT = '#0B3D91';
+const ACCENT = '#0A44BD';
 const PAGE_SIZE = 24;
 
 interface DirectoryPageProps {
@@ -107,7 +107,7 @@ export function DirectoryPage({
         onOpenCivicTools={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
       />
 
-      <main className="directory-main" style={{ maxWidth: 1380, margin: '0 auto', padding: '40px 24px 64px' }}>
+      <main id="main-content" className="directory-main" style={{ maxWidth: 1380, margin: '0 auto', padding: '40px 24px 64px' }}>
         {/* Header block */}
         <div
           className="category-desk-band"
@@ -137,7 +137,7 @@ export function DirectoryPage({
               className="directory-title"
               style={{
                 margin: 0,
-                fontFamily: 'Newsreader, Georgia, serif',
+                fontFamily: 'var(--font-sans)',
                 fontWeight: 600,
                 fontSize: 40,
                 lineHeight: 1.1,
@@ -302,7 +302,7 @@ export function DirectoryPage({
             <p
               style={{
                 margin: '0 0 12px',
-                fontFamily: 'Newsreader, Georgia, serif',
+                fontFamily: 'var(--font-sans)',
                 fontSize: 22,
               }}
             >
@@ -387,8 +387,8 @@ export function DirectoryPage({
                     <h2
                       style={{
                         margin: '0 0 8px',
-                        fontFamily: 'Newsreader, Georgia, serif',
-                        fontWeight: 500,
+                        fontFamily: 'var(--font-sans)',
+                        fontWeight: 600,
                         fontSize: 24,
                         lineHeight: 1.2,
                       }}
@@ -427,6 +427,7 @@ export function DirectoryPage({
                           href={entry.repoUrl}
                           target="_blank"
                           rel="noreferrer"
+                          className="directory-card-link"
                           style={{ color: '#555', fontWeight: 500 }}
                         >
                           GitHub
@@ -437,6 +438,7 @@ export function DirectoryPage({
                           href={entry.website || entry.demo || entry.repoUrl}
                           target="_blank"
                           rel="noreferrer"
+                          className="directory-card-link"
                           style={{ color: ACCENT, fontWeight: 600 }}
                         >
                           {t.directory.visit}

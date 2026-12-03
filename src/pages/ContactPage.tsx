@@ -5,7 +5,7 @@ import type { CategorySlug } from '../data/articles';
 import type { Lang } from '../data/i18n';
 import type { InfoPageSlug } from '../data/infoPages';
 
-const ACCENT = '#0B3D91';
+const ACCENT = '#0A44BD';
 
 interface ContactPageProps {
   lang: Lang;
@@ -109,7 +109,7 @@ export function ContactPage({
             className="newsletter-page-title"
             style={{
               margin: 0,
-              fontFamily: 'Newsreader, Georgia, serif',
+              fontFamily: 'var(--font-sans)',
               fontSize: 40,
               fontWeight: 600,
               lineHeight: 1.1,
@@ -136,7 +136,7 @@ export function ContactPage({
                   borderLeft: `4px solid ${ACCENT}`,
                 }}
               >
-                <h2 style={{ margin: '0 0 8px', fontFamily: 'Newsreader, Georgia, serif', fontSize: 24 }}>
+                <h2 style={{ margin: '0 0 8px', fontFamily: 'var(--font-sans)', fontSize: 24 }}>
                   {isEn ? 'Message received' : 'Natanggap ang mensahe'}
                 </h2>
                 <p style={{ margin: '0 0 16px', fontSize: 15, lineHeight: 1.55, color: '#333' }}>
@@ -292,9 +292,9 @@ export function ContactPage({
               id="contact-channels-heading"
               style={{
                 margin: 0,
-                fontFamily: 'Newsreader, Georgia, serif',
+                fontFamily: 'var(--font-sans)',
                 fontSize: 28,
-                fontWeight: 500,
+                fontWeight: 600,
                 lineHeight: 1.15,
               }}
             >

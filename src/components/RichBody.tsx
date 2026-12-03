@@ -1,6 +1,6 @@
 import { Fragment, type ReactNode } from 'react';
 
-const ACCENT = '#0B3D91';
+const ACCENT = '#0A44BD';
 
 function isSafeUrl(raw: string): boolean {
   const trimmed = raw.trim();
@@ -212,7 +212,10 @@ export function RichBody({ blocks, dropCap = false }: RichBodyProps) {
         }
 
         // Plain paragraph (apply drop cap via CSS ::first-letter so screen readers don't split the first word)
-        const shouldDropCap = dropCap && !usedDropCap && idx === 0 && /^[A-Za-z0-9]/.test(block);
+        // Only paragraphs long enough to wrap past the initial cap get one, so a short
+        // one-line opener never leaves the cap hanging into the next paragraph.
+        const shouldDropCap =
+          dropCap && !usedDropCap && idx === 0 && block.length >= 160 && /^[A-Za-z0-9]/.test(block);
         if (shouldDropCap) {
           usedDropCap = true;
           return (

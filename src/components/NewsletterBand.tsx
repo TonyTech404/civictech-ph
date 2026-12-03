@@ -2,7 +2,7 @@ import { useUser } from '@clerk/react';
 import { useState, type FormEvent } from 'react';
 import { TRANSLATIONS, type Lang } from '../data/i18n';
 
-const ACCENT = '#0B3D91';
+const ACCENT = '#0A44BD';
 const HAS_CLERK = Boolean(import.meta.env.VITE_CLERK_PUBLISHABLE_KEY);
 
 interface NewsletterBandProps {
@@ -47,7 +47,7 @@ function NewsletterBandInner({
     <section
       id="newsletter"
       aria-labelledby="nl"
-      className="newsletter-band"
+      className={fullBleed ? 'newsletter-band newsletter-band--bleed' : 'newsletter-band'}
       style={{
         margin: fullBleed ? '40px 0 0' : '40px 0',
         padding: '36px 24px',
@@ -61,9 +61,9 @@ function NewsletterBandInner({
         id="nl"
         style={{
           margin: 0,
-          fontFamily: 'Newsreader, Georgia, serif',
+          fontFamily: 'var(--font-sans)',
           fontSize: 36,
-          fontWeight: 500,
+          fontWeight: 600,
           lineHeight: 1.15,
         }}
       >

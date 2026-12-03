@@ -6,7 +6,7 @@ import type { CategorySlug } from '../data/articles';
 import { TRANSLATIONS, type Lang } from '../data/i18n';
 import type { InfoPageSlug } from '../data/infoPages';
 
-const ACCENT = '#0B3D91';
+const ACCENT = '#0A44BD';
 const HAS_CLERK = Boolean(import.meta.env.VITE_CLERK_PUBLISHABLE_KEY);
 
 interface NewsletterPageProps {
@@ -83,9 +83,9 @@ function NewsletterSignupCard({ lang, firstName }: { lang: Lang; firstName?: str
         id="newsletter-signup-heading"
         style={{
           margin: 0,
-          fontFamily: 'Newsreader, Georgia, serif',
+          fontFamily: 'var(--font-sans)',
           fontSize: 30,
-          fontWeight: 500,
+          fontWeight: 600,
           lineHeight: 1.15,
         }}
       >
@@ -289,7 +289,7 @@ export function NewsletterPage({
             className="newsletter-page-title"
             style={{
               margin: 0,
-              fontFamily: 'Newsreader, Georgia, serif',
+              fontFamily: 'var(--font-sans)',
               fontSize: 40,
               fontWeight: 600,
               lineHeight: 1.12,

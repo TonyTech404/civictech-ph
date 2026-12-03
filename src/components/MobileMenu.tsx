@@ -1,13 +1,15 @@
-import { useEffect, useState, type MouseEvent } from 'react';
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { createPortal } from 'react-dom';
 import {
   TOP_NAV_CATEGORIES,
   getCategoryBySlug,
   type CategorySlug,
 } from '../data/articles';
+import { BRAND, logoWidthFor } from '../brand';
 import { TRANSLATIONS, type Lang } from '../data/i18n';
+import { useDialogFocus } from '../lib/useDialogFocus';
 
-const ACCENT = '#0B3D91';
+const ACCENT = '#0A44BD';
 
 interface MobileMenuProps {
   lang: Lang;
@@ -49,7 +51,10 @@ export function MobileMenu({
 }: MobileMenuProps) {
   const [open, setOpen] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
+  const panelRef = useRef<HTMLDivElement>(null);
   const t = TRANSLATIONS[lang];
+
+  useDialogFocus(open, panelRef);
 
   useEffect(() => {
     if (!open) return;
@@ -138,6 +143,7 @@ export function MobileMenu({
             }}
           />
           <div
+            ref={panelRef}
             style={{
               position: 'relative',
               zIndex: 1001,
@@ -168,22 +174,16 @@ export function MobileMenu({
               <a
                 href="/"
                 onClick={handleHome}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 8,
-                  fontFamily: 'Newsreader, Georgia, serif',
-                  fontSize: 24,
-                  fontWeight: 600,
-                  color: '#111',
-                }}
+                style={{ display: 'inline-flex', alignItems: 'center' }}
               >
                 <img
-                  src="/logo.png"
-                  alt="Civic Tech logo"
-                  style={{ height: 24, width: 'auto', display: 'block' }}
+                  src={BRAND.logoOnLight}
+                  alt={BRAND.name}
+                  width={logoWidthFor(26)}
+                  height={26}
+                  decoding="async"
+                  style={{ height: 26, width: 'auto', display: 'block' }}
                 />
-                Civic Tech
               </a>
               <button
                 type="button"

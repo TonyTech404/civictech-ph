@@ -12,7 +12,7 @@ import {
 import type { Lang } from '../data/i18n';
 import type { InfoPageSlug } from '../data/infoPages';
 
-const ACCENT = '#0B3D91';
+const ACCENT = '#0A44BD';
 const HAS_CLERK = Boolean(import.meta.env.VITE_CLERK_PUBLISHABLE_KEY);
 
 export type ProfileSection = 'api' | 'roles' | 'banners' | 'newsletter';
@@ -81,7 +81,12 @@ function ClerkProfileContent({
       const email =
         user.primaryEmailAddress?.emailAddress ?? user.emailAddresses[0]?.emailAddress;
       if (email) {
-        fetch(`/api/newsletter?email=${encodeURIComponent(email)}`)
+        getToken()
+          .then((token) =>
+            fetch(`/api/newsletter?email=${encodeURIComponent(email)}`, {
+              headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+            })
+          )
           .then((r) => (r.ok ? r.json() : null))
           .then((data: { ok?: boolean; subscribed?: boolean } | null) => {
             if (data?.ok) setNlActive(Boolean(data.subscribed));
@@ -131,9 +136,9 @@ function ClerkProfileContent({
         <h1
           style={{
             margin: '0 0 14px',
-            fontFamily: 'Newsreader, Georgia, serif',
+            fontFamily: 'var(--font-sans)',
             fontSize: 38,
-            fontWeight: 500,
+            fontWeight: 600,
             lineHeight: 1.15,
           }}
         >
@@ -462,7 +467,7 @@ function ClerkProfileContent({
             className="directory-title"
             style={{
               margin: 0,
-              fontFamily: 'Newsreader, Georgia, serif',
+              fontFamily: 'var(--font-sans)',
               fontSize: 40,
               fontWeight: 600,
               lineHeight: 1.1,
@@ -831,9 +836,9 @@ function ClerkProfileContent({
               className="profile-title"
               style={{
                 margin: 0,
-                fontFamily: 'Newsreader, Georgia, serif',
+                fontFamily: 'var(--font-sans)',
                 fontSize: 34,
-                fontWeight: 500,
+                fontWeight: 600,
                 lineHeight: 1.12,
                 letterSpacing: '-0.02em',
               }}
@@ -901,9 +906,9 @@ function ClerkProfileContent({
           <h2
             style={{
               margin: '0 0 4px',
-              fontFamily: 'Newsreader, Georgia, serif',
+              fontFamily: 'var(--font-sans)',
               fontSize: 21,
-              fontWeight: 500,
+              fontWeight: 600,
             }}
           >
             {isEn ? 'The Civic Tech Weekly' : 'Ang Civic Tech Weekly'}
@@ -974,9 +979,9 @@ function ClerkProfileContent({
             <h2
               style={{
                 margin: '0 0 4px',
-                fontFamily: 'Newsreader, Georgia, serif',
+                fontFamily: 'var(--font-sans)',
                 fontSize: 21,
-                fontWeight: 500,
+                fontWeight: 600,
               }}
             >
               {isEn ? 'Profile & security' : 'Profile at seguridad'}
@@ -1247,9 +1252,9 @@ function ClerkProfileContent({
                   <h2
                     style={{
                       margin: '0 0 4px',
-                      fontFamily: 'Newsreader, Georgia, serif',
+                      fontFamily: 'var(--font-sans)',
                       fontSize: 21,
-                      fontWeight: 500,
+                      fontWeight: 600,
                     }}
                   >
                     Newsroom Studio
@@ -1323,9 +1328,9 @@ function ClerkProfileContent({
               <h2
                 style={{
                   margin: "0 0 4px",
-                  fontFamily: "Newsreader, Georgia, serif",
+                  fontFamily: 'var(--font-sans)',
                   fontSize: 21,
-                  fontWeight: 500,
+                  fontWeight: 600,
                 }}
               >
                 {isEn ? "Team roles" : "Mga role ng team"}
@@ -1390,9 +1395,9 @@ function ClerkProfileContent({
               <h2
                 style={{
                   margin: "0 0 4px",
-                  fontFamily: "Newsreader, Georgia, serif",
+                  fontFamily: 'var(--font-sans)',
                   fontSize: 21,
-                  fontWeight: 500,
+                  fontWeight: 600,
                 }}
               >
                 {isEn ? "Homepage banners" : "Mga banner sa homepage"}
@@ -1530,17 +1535,17 @@ function NewsletterStudioCard({
       .map(
         (s) =>
           `<tr><td style="padding:16px 0;border-bottom:1px solid #E5E5E5;">
-            <p style="margin:0 0 4px;font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#0B3D91;">${s.kicker.en}</p>
-            <h3 style="margin:0 0 6px;font-family:Georgia,serif;font-size:20px;line-height:1.25;color:#111;"><a href="${origin}/article/${s.slug}" style="color:#111;text-decoration:none;">${s.title.en}</a></h3>
+            <p style="margin:0 0 4px;font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#0A44BD;">${s.kicker.en}</p>
+            <h3 style="margin:0 0 6px;font-family:Inter,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:20px;line-height:1.25;color:#111;"><a href="${origin}/article/${s.slug}" style="color:#111;text-decoration:none;">${s.title.en}</a></h3>
             <p style="margin:0;font-size:14px;line-height:1.5;color:#444;">${s.deck.en}</p>
           </td></tr>`
       )
       .join('');
     const html = `<div style="background:#F7F8FA;padding:32px 16px;font-family:Inter,system-ui,sans-serif;color:#111;">
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:0 auto;background:#fff;border:1px solid #E5E5E5;border-top:4px solid #0B3D91;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:0 auto;background:#fff;border:1px solid #E5E5E5;border-top:4px solid #0A44BD;">
         <tr><td style="padding:24px 32px;border-bottom:1px solid #E5E5E5;">
-          <p style="margin:0 0 6px;font-size:11px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#0B3D91;">Civic Tech PH Briefing</p>
-          <h1 style="margin:0;font-family:Georgia,serif;font-size:26px;font-weight:600;color:#111;">${subject}</h1>
+          <p style="margin:0 0 6px;font-size:11px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#0A44BD;">Civic Tech PH Briefing</p>
+          <h1 style="margin:0;font-family:Inter,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:26px;font-weight:600;color:#111;">${subject}</h1>
         </td></tr>
         <tr><td style="padding:20px 32px 8px;font-size:15px;line-height:1.6;color:#222;">
           <p style="margin:0;">${intro}</p>
@@ -1549,7 +1554,7 @@ function NewsletterStudioCard({
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${itemsHtml}</table>
         </td></tr>
         <tr><td style="padding:16px 32px;background:#F7F8FA;border-top:1px solid #E5E5E5;font-size:12px;color:#666;">
-          Civic Tech by BetterGov.ph · <a href="${origin}/profile" style="color:#0B3D91;">Manage subscription</a>
+          Civic Tech by BetterGov.ph · <a href="${origin}/profile" style="color:#0A44BD;">Manage subscription</a>
         </td></tr>
       </table>
     </div>`;
@@ -1653,9 +1658,9 @@ function NewsletterStudioCard({
           <h2
             style={{
               margin: '0 0 4px',
-              fontFamily: 'Newsreader, Georgia, serif',
+              fontFamily: 'var(--font-sans)',
               fontSize: 21,
-              fontWeight: 500,
+              fontWeight: 600,
             }}
           >
             {isEn ? 'Newsletter Studio' : 'Studio ng Newsletter'}
@@ -2047,9 +2052,9 @@ function ApiKeysCard({
           <h2
             style={{
               margin: '0 0 4px',
-              fontFamily: 'Newsreader, Georgia, serif',
+              fontFamily: 'var(--font-sans)',
               fontSize: 21,
-              fontWeight: 500,
+              fontWeight: 600,
             }}
           >
             {isEn ? 'API Keys & MCP' : 'Mga API Key at MCP'}
@@ -2426,7 +2431,7 @@ function ApiKeysCard({
                   id="api-mcp-docs-title"
                   style={{
                     margin: 0,
-                    fontFamily: 'Newsreader, Georgia, serif',
+                    fontFamily: 'var(--font-sans)',
                     fontSize: 22,
                     fontWeight: 600,
                     color: '#111',
@@ -2585,7 +2590,7 @@ export function ProfilePage({
         onOpenCivicTools={onOpenCivicTools}
       />
 
-      <main
+      <main id="main-content"
         className="info-main"
         style={{
           width: '100%',

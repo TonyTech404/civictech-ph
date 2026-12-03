@@ -21,7 +21,7 @@ import { getLocalizedSummary } from '../data/directoryI18n';
 import { SECTOR_LABELS, STATUS_LABELS, TRANSLATIONS, type Lang } from '../data/i18n';
 import type { InfoPageSlug } from '../data/infoPages';
 
-const ACCENT = '#0B3D91';
+const ACCENT = '#0A44BD';
 
 interface CategoryPageProps {
   categorySlug: CategorySlug | 'all';
@@ -120,7 +120,7 @@ export function CategoryPage({
         activeCategory={category?.slug}
       />
 
-      <main
+      <main id="main-content"
         className="category-main"
         style={{
           width: '100%',
@@ -156,7 +156,7 @@ export function CategoryPage({
             className="directory-title category-title"
             style={{
               margin: 0,
-              fontFamily: 'Newsreader, Georgia, serif',
+              fontFamily: 'var(--font-sans)',
               fontWeight: 600,
               fontSize: 40,
               lineHeight: 1.1,
@@ -302,10 +302,10 @@ export function CategoryPage({
                         className="story-title category-story-title"
                         style={{
                           margin: 0,
-                          fontFamily: 'Newsreader, Georgia, serif',
+                          fontFamily: 'var(--font-sans)',
                           fontSize: 26,
                           lineHeight: 1.18,
-                          fontWeight: 500,
+                          fontWeight: 600,
                         }}
                       >
                         {story.title[lang]}
@@ -412,10 +412,10 @@ export function CategoryPage({
                           className="story-title"
                           style={{
                             margin: 0,
-                            fontFamily: 'Newsreader, Georgia, serif',
+                            fontFamily: 'var(--font-sans)',
                             fontSize: 18,
                             lineHeight: 1.25,
-                            fontWeight: 500,
+                            fontWeight: 600,
                           }}
                         >
                           {story.title[lang]}
@@ -464,6 +464,7 @@ export function CategoryPage({
                   <a
                     href="/civictools"
                     onClick={handleOpenCivicToolsClick}
+                    className="section-more-link"
                     style={{ fontSize: 12, fontWeight: 600, color: ACCENT }}
                   >
                     {DIRECTORY_ENTRIES.length} {lang === 'en' ? 'entries →' : 'nakalista →'}
