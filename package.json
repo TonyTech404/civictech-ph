@@ -20,7 +20,8 @@
     "db:import:remote": "node scripts/import-d1.mjs --remote",
     "deploy": "npm run build && wrangler deploy",
     "deploy:check": "wrangler deploy --dry-run",
-    "test": "tsx --test tests/*.test.ts"
+    "test": "tsx --test tests/*.test.ts",
+    "auth:configure": "node scripts/configure-clerk.mjs"
   },
   "dependencies": {
     "@clerk/react": "^6.19.7",

@@ -13,6 +13,8 @@ interface D1Database {
 interface Env {
   DB?: D1Database;
   CLERK_ISSUER?: string;
+  CLERK_SECRET_KEY?: string;
+  CLERK_AUTHORIZED_PARTIES?: string;
 }
 
 interface PagesContext {
@@ -81,7 +83,7 @@ export async function onRequestPut({ request, env }: PagesContext) {
     return json({ ok: false, error: 'D1 database binding (DB) is not configured.' }, 503);
   }
 
-  const caller = await verifyClerkRequest(request, env.CLERK_ISSUER);
+  const caller = await verifyClerkRequest(request, env);
   if (!caller) {
     return json({ ok: false, error: 'Authentication required.' }, 401);
   }

@@ -17,6 +17,8 @@ interface D1Database {
 interface Env {
   DB?: D1Database;
   CLERK_ISSUER?: string;
+  CLERK_SECRET_KEY?: string;
+  CLERK_AUTHORIZED_PARTIES?: string;
   RESEND_API_KEY?: string;
   RESEND_FROM_EMAIL?: string;
   NEWSLETTER_SIGNING_SECRET?: string;
@@ -104,7 +106,7 @@ async function personalizeForRecipient(
 }
 
 async function requireEditorOrAdmin(request: Request, env: Env) {
-  const user = await verifyClerkRequest(request, env.CLERK_ISSUER);
+  const user = await verifyClerkRequest(request, env);
   if (!user) return { error: json({ ok: false, error: 'Unauthorized.' }, 401) };
   if (user.role !== 'admin' && user.role !== 'editor') {
     return { error: json({ ok: false, error: 'Forbidden.' }, 403) };

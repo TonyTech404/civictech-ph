@@ -16,6 +16,7 @@ export interface Env {
   ASSETS: Fetcher;
   UPLOADS: R2Bucket;
   CLERK_ISSUER?: string;
+  CLERK_AUTHORIZED_PARTIES?: string;
   CLERK_SECRET_KEY?: string;
   RESEND_API_KEY?: string;
   RESEND_FROM_EMAIL?: string;

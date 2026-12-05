@@ -5,6 +5,8 @@ interface Env {
   DB?: D1Database;
   UPLOADS?: R2Bucket;
   CLERK_ISSUER?: string;
+  CLERK_SECRET_KEY?: string;
+  CLERK_AUTHORIZED_PARTIES?: string;
 }
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;

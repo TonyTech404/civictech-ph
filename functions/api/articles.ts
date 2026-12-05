@@ -30,6 +30,8 @@ interface D1Database {
 interface Env {
   DB?: D1Database;
   CLERK_ISSUER?: string;
+  CLERK_SECRET_KEY?: string;
+  CLERK_AUTHORIZED_PARTIES?: string;
 }
 
 interface PagesContext {

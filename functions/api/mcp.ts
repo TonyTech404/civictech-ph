@@ -11,6 +11,8 @@ import { onRequestPost as uploadImage } from './upload-image';
 interface Env {
   DB?: D1Database;
   CLERK_ISSUER?: string;
+  CLERK_SECRET_KEY?: string;
+  CLERK_AUTHORIZED_PARTIES?: string;
   UPLOADS?: R2Bucket;
 }
 

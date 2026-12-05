@@ -3,6 +3,7 @@ import { verifyClerkRequest } from '../_lib/clerkAuth';
 interface Env {
   CLERK_SECRET_KEY?: string;
   CLERK_ISSUER?: string;
+  CLERK_AUTHORIZED_PARTIES?: string;
 }
 
 interface PagesContext {
@@ -37,7 +38,7 @@ export async function onRequestGet({ request, env }: PagesContext) {
     return json({ ok: false, error: 'CLERK_SECRET_KEY is not configured.' }, 503);
   }
 
-  const caller = await verifyClerkRequest(request, env.CLERK_ISSUER);
+  const caller = await verifyClerkRequest(request, env);
   if (!caller) {
     return json({ ok: false, error: 'Authentication required.' }, 401);
   }
@@ -87,7 +88,7 @@ export async function onRequestPatch({ request, env }: PagesContext) {
     return json({ ok: false, error: 'CLERK_SECRET_KEY is not configured.' }, 503);
   }
 
-  const caller = await verifyClerkRequest(request, env.CLERK_ISSUER);
+  const caller = await verifyClerkRequest(request, env);
   if (!caller) {
     return json({ ok: false, error: 'Authentication required.' }, 401);
   }

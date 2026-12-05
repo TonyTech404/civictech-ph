@@ -9,6 +9,8 @@ import { verifyClerkRequest } from '../_lib/clerkAuth';
 interface Env {
   DB?: D1Database;
   CLERK_ISSUER?: string;
+  CLERK_SECRET_KEY?: string;
+  CLERK_AUTHORIZED_PARTIES?: string;
 }
 
 interface PagesContext {
@@ -33,7 +35,7 @@ export async function onRequestGet({ request, env }: PagesContext) {
     return json({ ok: false, error: 'D1 database binding (DB) is not configured.' }, 503);
   }
 
-  const user = await verifyClerkRequest(request, env.CLERK_ISSUER);
+  const user = await verifyClerkRequest(request, env);
   if (!user) {
     return json({ ok: false, error: 'Authentication required.' }, 401);
   }
@@ -62,7 +64,7 @@ export async function onRequestPost({ request, env }: PagesContext) {
     return json({ ok: false, error: 'D1 database binding (DB) is not configured.' }, 503);
   }
 
-  const user = await verifyClerkRequest(request, env.CLERK_ISSUER);
+  const user = await verifyClerkRequest(request, env);
   if (!user) {
     return json({ ok: false, error: 'Authentication required.' }, 401);
   }
@@ -125,7 +127,7 @@ export async function onRequestDelete({ request, env }: PagesContext) {
     return json({ ok: false, error: 'D1 database binding (DB) is not configured.' }, 503);
   }
 
-  const user = await verifyClerkRequest(request, env.CLERK_ISSUER);
+  const user = await verifyClerkRequest(request, env);
   if (!user) {
     return json({ ok: false, error: 'Authentication required.' }, 401);
   }

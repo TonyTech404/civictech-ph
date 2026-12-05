@@ -1,0 +1,24 @@
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { parseEnv } from 'node:util';
+import { fileURLToPath } from 'node:url';
+
+const root = new URL('../', import.meta.url);
+const source = process.argv[2];
+if (!source) throw new Error('Usage: npm run auth:configure -- /path/to/Clerk.env');
+const input = parseEnv(readFileSync(source, 'utf8'));
+const publishable = input.VITE_CLERK_PUBLISHABLE_KEY || '';
+if (!/^pk_(test|live)_/.test(publishable)) throw new Error('Missing or invalid VITE_CLERK_PUBLISHABLE_KEY.');
+const host = Buffer.from(publishable.split('_').slice(2).join('_'), 'base64').toString('utf8').replace(/\$$/, '');
+if (!/^[a-z0-9.-]+$/i.test(host) || !host.includes('.')) throw new Error('Invalid Clerk frontend domain.');
+const issuer = `https://${host}`;
+if (input.CLERK_ISSUER && input.CLERK_ISSUER.replace(/\/+$/, '') !== issuer) throw new Error('CLERK_ISSUER does not match the publishable key.');
+const secret = input.CLERK_SECRET_KEY || '';
+if (!secret.startsWith(publishable.startsWith('pk_test_') ? 'sk_test_' : 'sk_live_')) throw new Error('Provide the matching CLERK_SECRET_KEY.');
+const runtimePath = new URL('.dev.vars', root);
+const runtime = existsSync(runtimePath) ? parseEnv(readFileSync(runtimePath, 'utf8')) : {};
+runtime.CLERK_ISSUER = issuer;
+runtime.CLERK_SECRET_KEY = secret;
+runtime.CLERK_AUTHORIZED_PARTIES = input.CLERK_AUTHORIZED_PARTIES || 'http://100.79.209.24:5164,http://127.0.0.1:5164,http://127.0.0.1:5563';
+writeFileSync(new URL('.env.local', root), `VITE_CLERK_PUBLISHABLE_KEY=${publishable}\n`, { mode: 0o600 });
+writeFileSync(runtimePath, Object.entries(runtime).map(([name, value]) => `${name}=${JSON.stringify(value)}`).join('\n') + '\n', { mode: 0o600 });
+console.log(`Configured ignored Clerk build/runtime files in ${fileURLToPath(root)}. No credentials were printed.`);
