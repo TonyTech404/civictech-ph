@@ -5,7 +5,7 @@ import { getPlatformProxy } from 'wrangler';
 import worker, { type Env } from '../worker/index';
 import { sha256Hex } from '../functions/_lib/apiKeys';
 
-test('Worker routes use migrated D1 for articles, contact, newsletter, and API keys', async () => {
+test('Worker routes use real local D1 and R2 bindings', async (t) => {
   const platform = await getPlatformProxy<Env>({ persist: false });
   const env = platform.env;
   try {
@@ -41,6 +41,57 @@ test('Worker routes use migrated D1 for articles, contact, newsletter, and API k
     const head = await request('/api/articles', 'HEAD');
     assert.equal(head.status, 200);
     assert.equal(await head.text(), '');
+
+    await t.test('authenticated JSON and multipart uploads round-trip through R2', async () => {
+      const base64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=';
+      const png = Buffer.from(base64, 'base64');
+      const upload = { base64, mimeType: 'image/png', filename: '../../Budget cover.png' };
+      assert.equal((await request('/api/upload-image', 'POST', upload)).status, 401);
+      const response = await request('/api/upload-image', 'POST', upload, true);
+      assert.equal(response.status, 201, await response.clone().text());
+      const image = await response.json() as { url: string; path: string };
+      assert.match(image.path, /^images\/budget-cover-[a-f0-9-]+\.png$/);
+      const served = await request(image.url);
+      assert.equal(served.status, 200);
+      assert.equal(served.headers.get('Content-Type'), 'image/png');
+      assert.match(served.headers.get('Cache-Control') || '', /immutable/);
+      assert.deepEqual(Buffer.from(await served.arrayBuffer()), png);
+      const stored = await env.UPLOADS.head(image.path);
+      assert.equal(stored?.customMetadata?.uploadedBy, 'test-writer');
+      const cached = await worker.fetch(new Request(`https://civictech.test${image.url}`, { headers: { 'If-None-Match': served.headers.get('ETag')! } }), env);
+      assert.equal(cached.status, 304);
+      const imageHead = await request(image.url, 'HEAD');
+      assert.equal(imageHead.headers.get('Content-Length'), String(png.length));
+      assert.equal(await imageHead.text(), '');
+      assert.equal((await request('/media/images/missing.png')).status, 404);
+      assert.equal((await request('/media/private.json')).status, 404);
+      assert.equal((await request(image.url, 'DELETE')).status, 405);
+
+      const form = new FormData();
+      form.set('file', new Blob([png], { type: 'image/png' }), 'cover.png');
+      const multipart = await worker.fetch(new Request('https://civictech.test/api/upload-image', {
+        method: 'POST', headers: { Authorization: `Bearer ${token}` }, body: form,
+      }), env);
+      assert.equal(multipart.status, 201, await multipart.clone().text());
+      const second = await multipart.json() as { path: string };
+      assert.notEqual(second.path, image.path);
+
+      for (const invalid of [{ ...upload, base64: '!!!=' }, { ...upload, mimeType: 'image/jpeg' }, { ...upload, base64: btoa('<html>bad</html>') }, null]) {
+        assert.equal((await request('/api/upload-image', 'POST', invalid, true)).status, 400);
+      }
+      const tooLarge = { ...upload, base64: Buffer.alloc(5 * 1024 * 1024 + 1).toString('base64') };
+      assert.equal((await request('/api/upload-image', 'POST', tooLarge, true)).status, 413);
+      await env.DB.prepare("UPDATE api_keys SET role = 'reader'").run();
+      assert.equal((await request('/api/upload-image', 'POST', upload, true)).status, 403);
+      await env.DB.prepare("UPDATE api_keys SET role = 'writer'").run();
+
+      const rpc = await request('/api/mcp', 'POST', {
+        jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'upload_image', arguments: upload },
+      }, true);
+      const result = await rpc.json() as { result: { content: { text: string }[]; isError?: boolean } };
+      assert.equal(result.result.isError, undefined);
+      assert.match(JSON.parse(result.result.content[0].text).url, /^\/media\/images\//);
+    });
   } finally {
     await platform.dispose();
   }

@@ -11,9 +11,7 @@ import { onRequestPost as uploadImage } from './upload-image';
 interface Env {
   DB?: D1Database;
   CLERK_ISSUER?: string;
-  GITHUB_ASSETS_TOKEN?: string;
-  GITHUB_ASSETS_REPO?: string;
-  GITHUB_ASSETS_BRANCH?: string;
+  UPLOADS?: R2Bucket;
 }
 
 interface PagesContext {
@@ -161,7 +159,7 @@ const TOOLS = [
   {
     name: 'upload_image',
     description:
-      'Upload an image (via base64 or an existing imageUrl) to the civictech.ph CDN and return the public jsDelivr URL for use in create_article/update_article.',
+      'Upload an image (via base64 or an existing imageUrl) to Cloudflare R2 and return its public /media URL for use in create_article/update_article.',
     inputSchema: {
       type: 'object',
       properties: {

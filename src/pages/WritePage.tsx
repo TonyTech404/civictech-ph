@@ -98,17 +98,15 @@ function WriteStudio({
     try {
       const optimized = await optimizeImageToWebp(file);
       const token = await getToken();
+      const form = new FormData();
+      form.set('file', optimized.blob, `cover.${optimized.ext}`);
+      form.set('filename', title.trim() || file.name);
       const res = await fetch('/api/upload-image', {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json',
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
-        body: JSON.stringify({
-          base64: optimized.base64,
-          mimeType: optimized.mimeType,
-          filename: title.trim() || file.name,
-        }),
+        body: form,
       });
       const data = (await res.json().catch(() => ({}))) as {
         ok?: boolean;

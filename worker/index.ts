@@ -9,10 +9,12 @@ import * as unsubscribe from '../functions/api/newsletter/unsubscribe';
 import * as uploadImage from '../functions/api/upload-image';
 import * as users from '../functions/api/users';
 import { onRequestGet as articlePage } from '../functions/article/[slug]';
+import { serveMedia } from './media';
 
 export interface Env {
   DB: D1Database;
   ASSETS: Fetcher;
+  UPLOADS: R2Bucket;
   CLERK_ISSUER?: string;
   CLERK_SECRET_KEY?: string;
   RESEND_API_KEY?: string;
@@ -69,6 +71,8 @@ export default {
         } else {
           response = await handlers[method]({ request, env });
         }
+      } else if (path.startsWith('/media/')) {
+        response = await serveMedia(request, env.UPLOADS);
       } else {
         const article = path.match(/^\/article\/([^/]+)$/);
         response = article && method === 'GET'

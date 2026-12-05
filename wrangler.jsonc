@@ -25,5 +25,11 @@
   "dev": {
     "ip": "127.0.0.1",
     "port": 5563
-  }
+  },
+  "r2_buckets": [
+    {
+      "binding": "UPLOADS",
+      "bucket_name": "civictech-uploads"
+    }
+  ]
 }
