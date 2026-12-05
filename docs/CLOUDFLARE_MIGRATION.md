@@ -8,7 +8,7 @@ Branch: `codex/civictech-d1-r2`
 
 The project is deployed at **https://civictech.ph** as one Worker named `civictech-ph`, serving the Vite build, existing REST/MCP handlers, article SEO responses, and uploaded images. The original Pages project and original database have not been changed. The branch has not been pushed.
 
-Deployment version: `cfc88485-14c9-454c-994b-3837740fd873` (2026-12-05). `wrangler.jsonc` tracks the custom domain, canonical email origin, and Clerk allowed browser origin. Cloudflare manages the proxied DNS record and certificate; the zone redirects HTTP to HTTPS and requires TLS 1.2 or newer. Clerk issuer and secret key were uploaded with the Worker version, with no credential values committed. The matching live Clerk keys are deployed; the production instance and domain records have been verified. Public forms use a provisioned Turnstile widget and native rate-limit bindings.
+Deployment version: `fdf6ef1f-1fd9-445d-86ae-d9ce029b5270` (2026-12-05). `wrangler.jsonc` tracks the custom domain, canonical email origin, and Clerk allowed browser origin. Cloudflare manages the proxied DNS record and certificate; the zone redirects HTTP to HTTPS and requires TLS 1.2 or newer. Clerk issuer and secret key were uploaded with the Worker version, with no credential values committed. The matching live Clerk keys are deployed; the production instance and domain records have been verified. Public forms use a provisioned Turnstile widget and native rate-limit bindings. Login/signup use Clerk-managed verification, MFA, and password reset, including continuation after page refresh.
 
 | Resource | Binding | Migration result |
 | --- | --- | --- |

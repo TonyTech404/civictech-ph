@@ -1,6 +1,6 @@
 # Security remediation — 2026-12-05
 
-The security fixes are deployed to `https://civictech.ph`, Worker version `cfc88485-14c9-454c-994b-3837740fd873`. All nine identified audit findings have been addressed. Clerk now uses the verified production instance for civictech.ph, with matching live build/runtime keys and the required DNS records.
+The security fixes are deployed to `https://civictech.ph`, Worker version `fdf6ef1f-1fd9-445d-86ae-d9ce029b5270`. All nine identified audit findings have been addressed. Clerk now uses the verified production instance for civictech.ph, with matching live build/runtime keys and the required DNS records.
 
 | Finding | Status | Change |
 | --- | --- | --- |
