@@ -2481,7 +2481,7 @@ function ApiKeysCard({
                 </strong>
                 <p style={{ margin: '4px 0 0', color: '#444' }}>
                   {isEn
-                    ? 'Send Authorization: Bearer ctph_... on every MCP or REST request. Keys inherit your Clerk role (writer: read/draft/publish/update own articles/upload_image; editor: also update any article; admin: also delete_article). Keys do not auto-expire (max 10 active keys), revoking a key blocks access immediately, and there is no custom rate limit beyond Cloudflare Pages / GitHub API limits.'
+                    ? 'Send Authorization: Bearer ctph_... on every MCP or REST request. Keys inherit your Clerk role (writer: read/draft/publish/update own articles/upload_image; editor: also update any article; admin: also delete_article). Keys do not auto-expire (max 10 active keys), revoking a key blocks access immediately, and there is no custom rate limit beyond Cloudflare Workers storage and request limits.'
                     : 'Ilagay ang Authorization: Bearer ctph_... sa bawat MCP o REST request. Sumusunod ang key sa iyong Clerk role (writer: magbasa/mag-draft/mag-publish/mag-update ng sariling artikulo/upload_image; editor: mag-update ng kahit anong artikulo; admin: may delete_article din). Hindi nag-e-expire nang kusa ang mga key (max 10 aktibo), at agad napuputol ang access kapag ni-revoke.'}
                 </p>
               </div>
@@ -2532,7 +2532,7 @@ function ApiKeysCard({
                   <li><code>POST /api/articles</code> (<code>{'{ title, deck, content, ... }'}</code>) → <code>201 {'{ ok: true, slug, status }'}</code></li>
                   <li><code>PATCH /api/articles</code> (<code>{'{ slug, title, deck, content, updateAuthor?, ... }'}</code>) → <code>200 {'{ ok: true, slug, status }'}</code></li>
                   <li><code>DELETE /api/articles?slug=...</code> (admin) → <code>200 {'{ ok: true, deleted }'}</code></li>
-                  <li><code>POST /api/upload-image</code> (<code>{'{ base64, mimeType, filename }'}</code>, raw base64) → <code>200 {'{ ok: true, url, path }'}</code></li>
+                  <li><code>POST /api/upload-image</code> (<code>{'{ base64, mimeType, filename }'}</code>, raw base64) → <code>201 {'{ ok: true, url, path }'}</code></li>
                 </ul>
                 <p style={{ margin: '6px 0 0', color: '#444' }}>
                   <strong>{isEn ? 'Categories:' : 'Mga Kategorya:'}</strong>{' '}

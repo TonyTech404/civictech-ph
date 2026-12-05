@@ -1,12 +1,12 @@
 # Civic Tech PH — Private API & MCP Documentation
 
-Internal reference for `admin` and `editor` team members connecting AI clients (Claude Desktop, Cursor, ChatGPT, Antigravity) or scripts to `civictech.ph`.
+Internal reference for `writer`, `editor`, and `admin` team members connecting AI clients (Claude Desktop, Cursor, ChatGPT, Antigravity) or scripts to `civictech.ph`.
 
 ---
 
 ## 1. Getting Started
 
-1. Sign in to `/profile` with an `admin` or `editor` account.
+1. Sign in to `/profile` with a `writer`, `editor`, or `admin` account.
 2. Open **API Keys & MCP → Manage API keys**.
 3. Enter a label (e.g., `Claude Desktop`, `Cursor`, `Antigravity`) and click **Generate API key**.
 4. Copy the `ctph_...` key immediately (it is shown only once).
@@ -34,7 +34,8 @@ Paste the remote MCP configuration into your AI client:
 
 - **Key format:** `ctph_` followed by 48 hex characters. Only the SHA-256 hash is stored in Cloudflare D1.
 - **Header:** `Authorization: Bearer ctph_your_api_key_here`
-- **Role inheritance:** Each API key inherits the Clerk role (`editor` or `admin`) of the user who generated it:
+- **Role inheritance:** Each API key inherits the Clerk role (`writer`, `editor`, or `admin`) of the user who generated it:
+  - `writer`: Read, create, publish, and update their own articles; upload images.
   - `editor`: `list_articles`, `get_article`, `create_article` (draft or published), `update_article`, `upload_image`.
   - `admin`: All `editor` permissions plus `delete_article`.
 
@@ -48,7 +49,7 @@ This server implements the **Model Context Protocol (MCP)** over Streamable HTTP
 - `notifications/initialized` → returns `202`
 - `ping` → returns `{}`
 - `tools/list` → returns full JSON Schemas for all 6 tools for automatic AI discovery
-- `tools/call` → executes the requested tool against Cloudflare D1 / GitHub CDN
+- `tools/call` → executes the requested tool against Cloudflare D1 / R2
 
 ---
 
@@ -108,7 +109,7 @@ Fetches a single article by slug (retrieves both `published` and `draft` article
   "deck_en": "Short summary.",
   "body_en": "## Subheading\n\nFull Markdown body.",
   "author_name": "Melmar Jones Velasco",
-  "photo_url": "https://cdn.jsdelivr.net/gh/civictech-ph/assets@main/images/...",
+  "photo_url": "/media/images/...",
   "status": "draft",
   "is_featured": 0,
   "is_long_read": 0,
@@ -166,7 +167,7 @@ Updates an existing article by `slug` using **full field replacement**.
 - **Example response:** `{ "ok": true, "deleted": "understanding-open-data" }`
 
 ### 4.6 `upload_image`
-Uploads an image to `civictech-ph/assets` and returns a public jsDelivr CDN URL.
+Uploads an image to the private `civictech-uploads` R2 bucket and returns a public same-origin `/media/images/*` URL.
 
 - **Required (one of):**
   - `base64` (string — raw base64 bytes; MCP strips a `data:...;base64,` prefix if present, REST expects raw base64 without prefix)
@@ -178,7 +179,7 @@ Uploads an image to `civictech-ph/assets` and returns a public jsDelivr CDN URL.
 ```json
 {
   "ok": true,
-  "url": "https://cdn.jsdelivr.net/gh/civictech-ph/assets@main/images/budget-cover-m8k1x2.webp",
+  "url": "/media/images/budget-cover-m8k1x2.webp",
   "path": "images/budget-cover-m8k1x2.webp"
 }
 ```
@@ -192,20 +193,23 @@ All protected endpoints accept `Authorization: Bearer ctph_...` and `Content-Typ
 | Method & Path | Auth | Request Body / Query | Success Response |
 | --- | --- | --- | --- |
 | `GET /api/articles` | Public | Optional `?category=<slug>` | `{ "ok": true, "articles": [...] }` |
-| `GET /api/articles?all=1` | `editor` / `admin` | Lists published + drafts (max 100) | `{ "ok": true, "articles": [...] }` |
+| `GET /api/articles?all=1` | `writer` / `editor` / `admin` | Lists published + drafts (writers: own articles; max 100) | `{ "ok": true, "articles": [...] }` |
 | `GET /api/articles?slug=<slug>` | Public | Single article lookup | `{ "ok": true, "article": { ... } \| null }` |
-| `POST /api/articles` | `editor` / `admin` | `{ title, deck, content, category?, kicker?, authorName?, authorBio?, photoUrl?, status?, isFeatured?, isLongRead?, eventDate?, eventLocation?, eventUrl? }` | `201`: `{ "ok": true, "slug": "...", "status": "..." }` |
-| `PATCH /api/articles` | `editor` / `admin` | `{ slug, title, deck, content, category?, kicker?, photoUrl?, status?, isFeatured?, isLongRead?, updateAuthor?, authorName?, authorBio?, eventDate?, eventLocation?, eventUrl? }` | `200`: `{ "ok": true, "slug": "...", "status": "..." }` |
+| `POST /api/articles` | `writer` / `editor` / `admin` | `{ title, deck, content, category?, kicker?, authorName?, authorBio?, photoUrl?, status?, isFeatured?, isLongRead?, eventDate?, eventLocation?, eventUrl? }` | `201`: `{ "ok": true, "slug": "...", "status": "..." }` |
+| `PATCH /api/articles` | `writer` / `editor` / `admin` | `{ slug, title, deck, content, category?, kicker?, photoUrl?, status?, isFeatured?, isLongRead?, updateAuthor?, authorName?, authorBio?, eventDate?, eventLocation?, eventUrl? }` | `200`: `{ "ok": true, "slug": "...", "status": "..." }` |
 | `DELETE /api/articles?slug=<slug>` | `admin` only | Query param `slug` | `200`: `{ "ok": true, "deleted": "..." }` |
-| `POST /api/upload-image` | `editor` / `admin` | `{ base64, mimeType, filename }` (raw base64 without `data:` prefix) | `200`: `{ "ok": true, "url": "https://cdn.jsdelivr.net/...", "path": "images/..." }` |
+| `POST /api/upload-image` | `writer` / `editor` / `admin` | `{ base64, mimeType, filename }` (raw base64 without `data:` prefix) | `201`: `{ "ok": true, "url": "/media/images/...", "path": "images/..." }` |
 
 ---
 
 ## 6. Image Uploads
 
-- **Formats:** `image/webp`, `image/jpeg`, `image/png` (WebP recommended).
-- **Max size:** 5 MB binary (~6,800,000 base64 characters).
-- **Storage:** Committed to `civictech-ph/assets` (`images/<slug>-<timestamp>.<ext>`) and served via `https://cdn.jsdelivr.net/gh/civictech-ph/assets@main/images/...`.
+- **Formats:** `image/webp`, `image/jpeg`, `image/png` (WebP recommended). File signatures must match the MIME type.
+- **Browser uploads:** `POST /api/upload-image` also accepts `multipart/form-data` with a `file` field and optional `filename`. Keep the Bearer token; let the browser set the multipart Content-Type boundary.
+- **Public reads:** `GET` and `HEAD` support ETags and immutable caching. The bucket itself has no public access.
+- **Relative URLs:** Resolve returned URLs against the API origin when using them outside this website.
+- **Max size:** 5 MiB binary (5,242,880 bytes; up to 6,990,508 base64 characters).
+- **Storage:** Private Cloudflare R2 bucket `civictech-uploads`, with immutable UUID-based keys (`images/<slug>-<uuid>.<ext>`). Public reads go through the Worker at `/media/images/*`.
 
 ---
 
@@ -213,10 +217,10 @@ All protected endpoints accept `Authorization: Bearer ctph_...` and `Content-Typ
 
 - **MCP JSON-RPC Errors:**
   - `-32001` (`401`): Missing or invalid/revoked `ctph_...` Bearer token.
-  - `-32003` (`403`): Account role is not `admin` or `editor`.
+  - `-32003` (`403`): Account role does not permit the requested operation.
   - `-32601`: Unknown MCP method or tool name.
   - Tool-level validation/permission errors return `{ content: [{ type: "text", text: "{\"error\": \"...\"}" }], isError: true }`.
-- **REST Errors:** Return `{ "ok": false, "error": "..." }` with HTTP `400`, `401`, `403`, `500`, or `503`.
+- **REST Errors:** Return `{ "ok": false, "error": "..." }` with HTTP `400`, `401`, `403`, `413` (oversize), `415` (content type), `500`, `502` (storage), or `503` (binding/configuration).
 
 ---
 
@@ -225,4 +229,4 @@ All protected endpoints accept `Authorization: Bearer ctph_...` and `Content-Typ
 - **Key expiration:** API keys **do not auto-expire**; they remain valid until manually revoked.
 - **Immediate revocation:** Revoking a key in `/profile` sets `revoked_at` in D1 and blocks access immediately.
 - **Key limits:** Maximum **10 active keys** per user.
-- **Rate limits:** No custom app-level rate limit; requests are subject to Cloudflare Pages Free Tier and GitHub API limits (for image uploads).
+- **Rate limits:** No custom app-level rate limit; requests are subject to Cloudflare Workers, D1, and R2 limits.

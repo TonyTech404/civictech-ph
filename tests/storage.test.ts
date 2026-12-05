@@ -7,7 +7,7 @@ import { sha256Hex } from '../functions/_lib/apiKeys';
 
 test('Worker routes use real local D1 and R2 bindings', async (t) => {
   const platform = await getPlatformProxy<Env>({ persist: false });
-  const env = platform.env;
+  const env = { ...platform.env, CLERK_SECRET_KEY: undefined, RESEND_API_KEY: undefined, RESEND_AUDIENCE_ID: undefined };
   try {
     const schema = await readFile(new URL('../db/migrations/0001_initial.sql', import.meta.url), 'utf8');
     await env.DB.batch(schema.split(';').map((sql) => sql.trim()).filter(Boolean).map((sql) => env.DB.prepare(sql)));

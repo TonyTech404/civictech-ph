@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, chmodSync } from 'node:fs';
 import { parseEnv } from 'node:util';
 import { fileURLToPath } from 'node:url';
 
@@ -19,6 +19,12 @@ const runtime = existsSync(runtimePath) ? parseEnv(readFileSync(runtimePath, 'ut
 runtime.CLERK_ISSUER = issuer;
 runtime.CLERK_SECRET_KEY = secret;
 runtime.CLERK_AUTHORIZED_PARTIES = input.CLERK_AUTHORIZED_PARTIES || 'http://100.79.209.24:5164,http://127.0.0.1:5164,http://127.0.0.1:5563';
-writeFileSync(new URL('.env.local', root), `VITE_CLERK_PUBLISHABLE_KEY=${publishable}\n`, { mode: 0o600 });
+const frontendPath = new URL('.env.local', root);
+const frontend = existsSync(frontendPath) ? parseEnv(readFileSync(frontendPath, 'utf8')) : {};
+frontend.VITE_CLERK_PUBLISHABLE_KEY = publishable;
+if (input.VITE_SITE_URL) frontend.VITE_SITE_URL = input.VITE_SITE_URL;
+writeFileSync(frontendPath, Object.entries(frontend).map(([name, value]) => `${name}=${JSON.stringify(value)}`).join('\n') + '\n', { mode: 0o600 });
 writeFileSync(runtimePath, Object.entries(runtime).map(([name, value]) => `${name}=${JSON.stringify(value)}`).join('\n') + '\n', { mode: 0o600 });
+chmodSync(frontendPath, 0o600);
+chmodSync(runtimePath, 0o600);
 console.log(`Configured ignored Clerk build/runtime files in ${fileURLToPath(root)}. No credentials were printed.`);

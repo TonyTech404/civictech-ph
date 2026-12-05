@@ -67,7 +67,7 @@ Keep your branch up to date with `main` by rebasing or merging, whichever you pr
 - Use **function components and hooks**. Prefer small, readable components over clever abstractions.
 - **Match the surrounding code.** Follow the patterns of the file you're editing rather than introducing a new style.
 - **Don't add dependencies** without discussing them in an issue first. The project deliberately keeps its dependency list short.
-- **Never commit secrets,** `.env.local`, `.dev.vars`, or a `wrangler.toml` containing D1 IDs.
+- **Never commit secrets,** environment files, `.dev.vars`, or `.local/` data exports. `wrangler.jsonc` intentionally tracks the real D1/R2 binding identifiers; they are not credentials.
 
 ### Styling and design tokens
 
@@ -88,7 +88,7 @@ Keep your branch up to date with `main` by rebasing or merging, whichever you pr
 - Every user-facing string needs **both English (`en`) and Filipino (`fil`)** versions. Add them to `src/data/i18n.ts`, or use the `lang === 'en' ? … : …` pattern for one-off strings.
 - Don't machine-translate without a review. If you aren't confident in the Filipino, say so in your pull request so a fluent reviewer can check it.
 
-### Pages Functions (`functions/`)
+### Worker and API handlers (`worker/`, `functions/`)
 
 - Validate all input on the server, and return structured JSON errors.
 - Enforce authentication and roles on the server using `functions/_lib/clerkAuth.ts` and `functions/_lib/apiKeys.ts`. Client-side checks are only for convenience.

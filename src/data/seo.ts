@@ -9,7 +9,7 @@ export interface PageSeo {
   noindex?: boolean;
 }
 
-export const SITE_URL = 'https://civictech-ph.pages.dev';
+export const SITE_URL = (import.meta.env.VITE_SITE_URL || 'https://civictech-ph.pages.dev').replace(/\/+$/, '');
 export const DEFAULT_OG_IMAGE = `${SITE_URL}/og-image.jpg`;
 
 export const ROUTE_SEO: Record<'home' | 'civictools' | 'submit' | 'article', PageSeo> = {
