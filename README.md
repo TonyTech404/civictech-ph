@@ -178,13 +178,15 @@ Copy [`.env.example`](.env.example) to an ignored local file and add the matchin
 | Setting | Location | Purpose |
 | --- | --- | --- |
 | `VITE_CLERK_PUBLISHABLE_KEY` | Build `.env.local` | Clerk browser SDK. |
+| `VITE_TURNSTILE_SITE_KEY` | Build `.env.local` | Public Turnstile widget key for the deployed hostname. |
+| `TURNSTILE_SECRET_KEY` | Runtime secret | Server-side public-form verification; never prefix the secret with `VITE_`. |
 | `VITE_SITE_URL` | Build `.env.local` | Final public origin for canonical URLs, sitemap, robots, and social metadata. Defaults to `https://civictech.ph`. |
 | `DB` | D1 binding in `wrangler.jsonc` | `civictech-db`; real resource ID is committed, with no credentials. |
 | `UPLOADS` | R2 binding in `wrangler.jsonc` | Private `civictech-uploads` bucket. |
 | `CLERK_SECRET_KEY` | Runtime secret | Resolve current user roles/email and manage team roles. Never prefix this with `VITE_`. |
 | `CLERK_ISSUER` | Runtime setting | Issuer derived from the same publishable key; no hardcoded instance fallback. |
 | `CLERK_AUTHORIZED_PARTIES` | Runtime setting | Comma-separated allowed browser origins. Local helper uses the reserved local preview origins; set the actual site origin for deployment. |
-| `RESEND_API_KEY` | Runtime secret | Optional email delivery. |
+| `RESEND_API_KEY` | Runtime secret | Required for anonymous double opt-in confirmation and email delivery. Verified signed-in owners can manage their subscription without email delivery. |
 | `RESEND_FROM_EMAIL` | Runtime setting | Verified sender address. |
 | `RESEND_AUDIENCE_ID` | Runtime setting | Optional Resend audience sync. |
 | `NEWSLETTER_SIGNING_SECRET` | Runtime secret | At least 32 random characters; required for newsletter broadcasts and signed unsubscribe links. Preserve it across migration so old links keep working. |
@@ -193,7 +195,9 @@ Copy [`.env.example`](.env.example) to an ignored local file and add the matchin
 
 Runtime settings are loaded from `.dev.vars` locally. For deployment, configure them as Worker variables/secrets; `.dev.vars` is not uploaded. The upload route uses the R2 binding and needs no GitHub token, R2 access key, or public bucket domain.
 
-Clerk session signatures, issuer, expiration, and authorized party are verified before fetching current `public_metadata.role` and primary email from the Backend API. No custom JWT template is required with the secret configured. For a new Clerk instance, sign up, then set the first administrator's public metadata to `{ "role": "admin" }` in the Clerk dashboard. That administrator can manage subsequent roles in `/profile/roles`.
+Use matching `pk_live_` / `sk_live_` keys for production; the current deployment uses the verified production instance. Clerk session signatures, issuer, expiration, and authorized party are verified before fetching current `public_metadata.role` and primary email from the Backend API. No custom JWT template is required with the secret configured. For a new Clerk instance, sign up, then set the first administrator's public metadata to `{ "role": "admin" }` in the Clerk dashboard. That administrator can manage subsequent roles in `/profile/roles`.
+
+See [security remediation and remaining configuration](docs/SECURITY_REMEDIATION.md) for deployment checks, rate limits, and key reissuance.
 
 ## Scripts
 
@@ -201,6 +205,7 @@ Clerk session signatures, issuer, expiration, and authorized party are verified 
 | --- | --- |
 | `npm run dev` | Vite on fixed loopback port 5164, with local API/media proxies. |
 | `npm run dev:worker` | Full Worker on loopback port 5563 with local D1 and R2. Requires a built `dist/`. |
+| `npm run auth:check-production` | Reject development/mismatched Clerk keys and verify the civictech.ph production instance before deployment. |
 | `npm run auth:configure -- <file>` | Configure ignored Clerk build/runtime files from a matching key pair. |
 | `npm run db:migrate:local` / `db:migrate:remote` | Apply numbered D1 migrations. |
 | `npm run db:prepare-import -- <dump>` | Generate ignored, data-only `.local/d1-import.sql`, preserving IDs and sequence values. |
@@ -223,7 +228,7 @@ npm run build
 npm run deploy:check
 ```
 
-Tests use disposable D1/R2 stores, exercise authenticated article writes, contact/newsletter persistence, JSON/multipart/MCP uploads, image reads/ETags/HEAD, invalid files, size limits, and authorization. Signed-token tests cover issuer/origin checks, expiry, signature verification, current Clerk roles, and blocked users. They do not send real email or create Clerk accounts.
+Tests use disposable D1/R2 stores and generated signatures to exercise draft access, current API-key authority, newsletter consent and confirmation, public-form verification, request limits, CSV/HTML safety, remote-image restrictions, and JSON/multipart/MCP uploads. Signed-token tests cover issuer/origin checks, expiry, signature verification, current Clerk roles, and blocked users. They do not send real email or create Clerk accounts.
 
 For UI changes, also check English/Filipino, keyboard navigation, and phone/tablet/desktop layouts. The browser sign-in flow still needs a real Clerk user.
 
