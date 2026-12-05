@@ -70,3 +70,10 @@ CREATE TABLE IF NOT EXISTS contact_messages (
   message TEXT NOT NULL,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+CREATE TABLE newsletter_confirmations (
+  email TEXT PRIMARY KEY,
+  token_hash TEXT NOT NULL UNIQUE,
+  lang TEXT NOT NULL DEFAULT 'en',
+  expires_at INTEGER NOT NULL,
+  requested_at INTEGER NOT NULL
+);

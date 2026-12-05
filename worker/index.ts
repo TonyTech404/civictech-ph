@@ -1,3 +1,5 @@
+import { secureApiRequest, RequestError } from './requestSecurity';
+import * as newsletterConfirm from '../functions/api/newsletter/confirm';
 import * as articles from '../functions/api/articles';
 import * as banners from '../functions/api/banners';
 import * as contact from '../functions/api/contact';
@@ -13,6 +15,10 @@ import { serveMedia } from './media';
 
 export interface Env {
   DB: D1Database;
+  API_RATE_LIMITER: RateLimit;
+  FORM_RATE_LIMITER: RateLimit;
+  USER_RATE_LIMITER: RateLimit;
+  TURNSTILE_SECRET_KEY?: string;
   ASSETS: Fetcher;
   UPLOADS: R2Bucket;
   CLERK_ISSUER?: string;
@@ -35,6 +41,7 @@ const routes: Record<string, Record<string, Handler>> = {
   '/api/mcp': { GET: mcp.onRequestGet, POST: mcp.onRequestPost, OPTIONS: mcp.onRequestOptions },
   '/api/newsletter': { GET: newsletter.onRequestGet, POST: newsletter.onRequestPost },
   '/api/newsletter/send': { GET: newsletterSend.onRequestGet, POST: newsletterSend.onRequestPost },
+  '/api/newsletter/confirm': { GET: newsletterConfirm.onRequestGet, POST: newsletterConfirm.onRequestPost },
   '/api/newsletter/unsubscribe': { GET: unsubscribe.onRequestGet, POST: unsubscribe.onRequestPost },
   '/api/upload-image': { POST: uploadImage.onRequestPost },
   '/api/users': { GET: users.onRequestGet, PATCH: users.onRequestPatch },
@@ -43,7 +50,7 @@ const routes: Record<string, Record<string, Handler>> = {
 function secureResponse(response: Response, head: boolean, api: boolean): Response {
   const headers = new Headers(response.headers);
   headers.set('X-Content-Type-Options', 'nosniff');
-  headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+  if (!headers.has('Referrer-Policy')) headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
   headers.set('X-Frame-Options', 'DENY');
   headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=()');
   headers.set('Strict-Transport-Security', 'max-age=31536000');
@@ -70,7 +77,8 @@ export default {
             headers: { Allow: [...Object.keys(handlers), ...(handlers.GET ? ['HEAD'] : [])].join(', ') },
           });
         } else {
-          response = await handlers[method]({ request, env });
+          const safeRequest = await secureApiRequest(request, env, path);
+          response = await handlers[method]({ request: safeRequest, env });
         }
       } else if (path.startsWith('/media/')) {
         response = await serveMedia(request, env.UPLOADS);
@@ -80,8 +88,10 @@ export default {
           ? await articlePage({ request, env, params: { slug: decodeURIComponent(article[1]) }, next: () => env.ASSETS.fetch(request) })
           : await env.ASSETS.fetch(request);
       }
-    } catch {
-      response = Response.json({ ok: false, error: 'The request could not be completed.' }, { status: 500 });
+    } catch (error) {
+      if (error instanceof RequestError) {
+        response = Response.json({ ok: false, error: error.message }, { status: error.status, headers: error.status === 429 ? { 'Retry-After': '60' } : {} });
+      } else response = Response.json({ ok: false, error: 'The request could not be completed.' }, { status: 500 });
     }
     return secureResponse(response, head, api);
   },

@@ -235,9 +235,10 @@ function ClerkProfileContent({
     setNlBusy(true);
     const nextAction = nlActive ? 'unsubscribe' : 'subscribe';
     try {
+      const token = await getToken();
       const res = await fetch('/api/newsletter', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify({
           email: primaryEmail,
           lang,

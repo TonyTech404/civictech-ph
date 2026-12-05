@@ -1,3 +1,4 @@
+import { Turnstile } from './Turnstile';
 import { useUser } from '@clerk/react';
 import { useState, type FormEvent } from 'react';
 import { TRANSLATIONS, type Lang } from '../data/i18n';
@@ -16,6 +17,9 @@ function NewsletterBandInner({
   fullBleed = false,
 }: NewsletterBandProps & { firstName?: string }) {
   const t = TRANSLATIONS[lang];
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const [verificationReset, setVerificationReset] = useState(0);
+  const [error, setError] = useState('');
   const [nlEmail, setNlEmail] = useState('');
   const [nlSubmitting, setNlSubmitting] = useState(false);
   const [nlSubscribed, setNlSubscribed] = useState<string | null>(null);
@@ -24,23 +28,26 @@ function NewsletterBandInner({
     e.preventDefault();
     const clean = nlEmail.trim();
     if (!clean) return;
+    setError('');
     setNlSubmitting(true);
     try {
       const res = await fetch('/api/newsletter', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: clean, lang, firstName: firstName || undefined }),
+        body: JSON.stringify({ email: clean, lang, turnstileToken, firstName: firstName || undefined }),
       });
-      if (res.ok) {
+      const data = await res.json() as { ok?: boolean; error?: string };
+      if (res.ok && data.ok) {
         setNlSubscribed(clean);
         return;
       }
+      setError(data.error || 'Could not submit. Please try again.');
     } catch {
-      // Fallback when running plain Vite dev server without Pages Functions
+      setError('Network error. Please try again.');
     } finally {
       setNlSubmitting(false);
+      setVerificationReset(value => value + 1);
     }
-    setNlSubscribed(clean);
   };
 
   return (
@@ -102,8 +109,8 @@ function NewsletterBandInner({
         >
           <span>
             {lang === 'en'
-              ? `Subscribed (${nlSubscribed}).`
-              : `Naka-subscribe na (${nlSubscribed}).`}
+              ? `Check your inbox (${nlSubscribed}) to confirm if needed.`
+              : `Tingnan ang inbox (${nlSubscribed}) upang kumpirmahin kung kailangan.`}
           </span>
           <button
             type="button"
@@ -125,6 +132,7 @@ function NewsletterBandInner({
           </button>
         </div>
       ) : (
+        <div>
         <form
           onSubmit={handleNlSubmit}
           className="newsletter-form"
@@ -169,7 +177,7 @@ function NewsletterBandInner({
           />
           <button
             type="submit"
-            disabled={nlSubmitting}
+            disabled={nlSubmitting || !turnstileToken}
             className="newsletter-submit"
             style={{
               flex: 'none',
@@ -187,6 +195,9 @@ function NewsletterBandInner({
             {nlSubmitting ? (lang === 'en' ? 'Saving…' : 'Sine-save…') : t.home.nlSignUp}
           </button>
         </form>
+        <Turnstile action="newsletter" onToken={setTurnstileToken} resetKey={verificationReset} />
+        {error && <p role="alert">{error}</p>}
+        </div>
       )}
     </section>
   );

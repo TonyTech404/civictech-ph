@@ -39,7 +39,7 @@ async function getJwks(issuer: string, refresh = false): Promise<JwkKey[]> {
   if (cachedJwks && cachedJwks.issuer === issuer && now - cachedJwks.fetchedAt < (refresh ? 5_000 : 300_000)) {
     return cachedJwks.keys;
   }
-  const res = await fetch(`${issuer}/.well-known/jwks.json`, { headers: { 'User-Agent': 'civictech-ph' } });
+  const res = await fetch(`${issuer}/.well-known/jwks.json`, { headers: { 'User-Agent': 'civictech-ph' }, signal: AbortSignal.timeout(10_000) });
   if (!res.ok) throw new Error('Clerk signing keys are unavailable.');
   const data = (await res.json()) as { keys?: JwkKey[] };
   const keys = data.keys ?? [];
@@ -73,7 +73,7 @@ export async function getClerkUser(userId: string, env: ClerkConfig): Promise<Ve
 export async function verifyClerkRequest(request: Request, env: ClerkConfig): Promise<VerifiedClerkUser | null> {
   // The issuer must come from the same instance as the front-end publishable key.
   const issuer = (env.CLERK_ISSUER || '').trim().replace(/\/+$/, '');
-  if (!issuer || !issuer.startsWith('https://')) return null;
+  if (!env.CLERK_SECRET_KEY || !issuer || !issuer.startsWith('https://')) return null;
   const authorization = request.headers.get('Authorization') || '';
   if (!authorization.startsWith('Bearer ')) return null;
   const parts = authorization.slice(7).trim().split('.');
@@ -103,12 +103,7 @@ export async function verifyClerkRequest(request: Request, env: ClerkConfig): Pr
       base64UrlToUint8Array(signature) as unknown as BufferSource, new TextEncoder().encode(`${headerPart}.${payloadPart}`));
     if (!valid) return null;
 
-    if (env.CLERK_SECRET_KEY) {
-      return getClerkUser(payload.sub, env);
-    }
-    const role = payload.role || payload.public_metadata?.role || payload.metadata?.role;
-    return { userId: payload.sub, role: typeof role === 'string' ? role.toLowerCase() : '',
-      email: typeof payload.email === 'string' ? payload.email : '' };
+    return getClerkUser(payload.sub, env);
   } catch {
     return null;
   }

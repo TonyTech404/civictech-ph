@@ -1,3 +1,4 @@
+import { Turnstile } from '../components/Turnstile';
 import { useState, type FormEvent } from 'react';
 import { Footer } from '../components/Footer';
 import { SiteHeader } from '../components/SiteHeader';
@@ -27,6 +28,8 @@ export function ContactPage({
   onOpenInfo,
 }: ContactPageProps) {
   const isEn = lang === 'en';
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const [verificationReset, setVerificationReset] = useState(0);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [topic, setTopic] = useState('News Tip');
@@ -43,7 +46,7 @@ export function ContactPage({
       const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, email, topic, message }),
+        body: JSON.stringify({ name, email, topic, message, turnstileToken }),
       });
       const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
       if (!res.ok || !data.ok) {
@@ -58,6 +61,7 @@ export function ContactPage({
       setError(isEn ? 'Network error sending message.' : 'May error sa pagpapadala.');
     } finally {
       setSending(false);
+      setVerificationReset(value => value + 1);
     }
   };
 
@@ -232,9 +236,10 @@ export function ContactPage({
                 )}
 
                 <div>
+                  <Turnstile action="contact" onToken={setTurnstileToken} resetKey={verificationReset} />
                   <button
                     type="submit"
-                    disabled={sending}
+                    disabled={sending || !turnstileToken}
                     style={{
                       minHeight: 44,
                       padding: '0 24px',

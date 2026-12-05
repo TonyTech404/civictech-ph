@@ -46,5 +46,5 @@ test('Clerk verifies signed sessions for the configured instance and resolves cu
   unavailable = true;
   assert.equal(await verifyClerkRequest(request(token), env), null);
   const fallback = await verifyClerkRequest(request(await sign({ metadata: { role: 'writer' }, email: 'writer@example.org' })), { CLERK_ISSUER: issuer });
-  assert.equal(fallback?.role, 'writer');
+  assert.equal(fallback, null);
 });

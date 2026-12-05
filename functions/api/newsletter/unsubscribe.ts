@@ -16,15 +16,6 @@ import {
  *        (form body `List-Unsubscribe=One-Click`), which get a JSON 200.
  */
 
-interface D1PreparedStatement {
-  bind(...values: unknown[]): D1PreparedStatement;
-  run(): Promise<{ success: boolean }>;
-}
-
-interface D1Database {
-  prepare(query: string): D1PreparedStatement;
-}
-
 interface Env {
   DB?: D1Database;
   NEWSLETTER_SIGNING_SECRET?: string;
@@ -319,15 +310,16 @@ export async function onRequestPost({ request, env }: PagesContext): Promise<Res
   // subscriber's language preference is left as it is. Idempotent: repeat requests are fine,
   // and an address with no row gets an 'unsubscribed' row so it stays suppressed.
   try {
-    await env.DB.prepare(
+    await env.DB.batch([env.DB.prepare(
       `INSERT INTO newsletter_subscribers (email, status)
        VALUES (?, 'unsubscribed')
        ON CONFLICT(email) DO UPDATE SET
          status = 'unsubscribed',
          updated_at = datetime('now')`
     )
-      .bind(email)
-      .run();
+      .bind(email),
+      env.DB.prepare('DELETE FROM newsletter_confirmations WHERE email=?').bind(email),
+    ]);
   } catch {
     return unavailable('Could not update the subscription. Please try again.');
   }

@@ -211,6 +211,10 @@ export async function onRequestPost({ request, env }: PagesContext) {
     return jsonRpcError(null, -32700, 'Parse error: Invalid JSON.', 400);
   }
 
+  if (!rpc || typeof rpc !== 'object' || Array.isArray(rpc) || typeof rpc.method !== 'string' ||
+    (rpc.params !== undefined && (!rpc.params || typeof rpc.params !== 'object' || Array.isArray(rpc.params)))) {
+    return jsonRpcError(null, -32600, 'Invalid request.', 400);
+  }
   const { id, method, params } = rpc;
 
   if (method === 'initialize') {
