@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="https://civictech-ph.pages.dev/">
+<a href="https://civictech.ph/">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="branding/civictech_civictech-logo-dark-bacground.svg" />
     <img src="branding/civictech_civictech-logo-light-bacground.svg" alt="CivicTech" width="340" />
@@ -18,7 +18,7 @@ An initiative of [BetterGov.ph](https://bettergov.ph/), the volunteer-run moveme
 [![Clerk](https://img.shields.io/badge/Auth-Clerk-6C47FF?logo=clerk&logoColor=white)](https://clerk.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-0A44BD.svg)](LICENSE)
 
-[Live site](https://civictech-ph.pages.dev/) · [Report a bug](https://github.com/bettergovph/civictech-ph/issues) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+[Live site](https://civictech.ph/) · [Report a bug](https://github.com/bettergovph/civictech-ph/issues) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
 </div>
 
@@ -48,7 +48,7 @@ An initiative of [BetterGov.ph](https://bettergov.ph/), the volunteer-run moveme
 
 It has two jobs:
 
-1. **Report.** Explainers, analysis, videos, and event coverage on how public data and digital services affect Filipinos, published under clear [editorial standards](https://civictech-ph.pages.dev/editorial-standards) with a public [corrections](https://civictech-ph.pages.dev/corrections) policy.
+1. **Report.** Explainers, analysis, videos, and event coverage on how public data and digital services affect Filipinos, published under clear [editorial standards](https://civictech.ph/editorial-standards) with a public [corrections](https://civictech.ph/corrections) policy.
 2. **Map the ecosystem.** An open, community-maintained directory of 200+ Philippine civic tech projects and civil society organizations (CSOs) across 15 public-interest sectors, so citizens, journalists, and builders can find and support each other's work.
 
 CivicTech is built and run by volunteers as part of [BetterGov.ph](https://bettergov.ph/). The code is open source so that anyone can audit how it works, reuse it, or help improve it.
@@ -178,7 +178,7 @@ Copy [`.env.example`](.env.example) to an ignored local file and add the matchin
 | Setting | Location | Purpose |
 | --- | --- | --- |
 | `VITE_CLERK_PUBLISHABLE_KEY` | Build `.env.local` | Clerk browser SDK. |
-| `VITE_SITE_URL` | Build `.env.local` | Final public origin for canonical URLs, sitemap, robots, and social metadata. Defaults to the existing Pages URL until cutover. |
+| `VITE_SITE_URL` | Build `.env.local` | Final public origin for canonical URLs, sitemap, robots, and social metadata. Defaults to `https://civictech.ph`. |
 | `DB` | D1 binding in `wrangler.jsonc` | `civictech-db`; real resource ID is committed, with no credentials. |
 | `UPLOADS` | R2 binding in `wrangler.jsonc` | Private `civictech-uploads` bucket. |
 | `CLERK_SECRET_KEY` | Runtime secret | Resolve current user roles/email and manage team roles. Never prefix this with `VITE_`. |
@@ -229,7 +229,7 @@ For UI changes, also check English/Filipino, keyboard navigation, and phone/tabl
 
 ## Deployment
 
-The target is **Cloudflare Workers with static assets**, configured in [`wrangler.jsonc`](wrangler.jsonc). The previous Pages site stays live until an explicit cutover. The Cloudflare account needs `civictech-db` and `civictech-uploads`; both were created and populated for this migration. Do not replace the configured D1 ID with a placeholder or apply the private dump to an occupied database.
+The target is **Cloudflare Workers with static assets**, configured in [`wrangler.jsonc`](wrangler.jsonc). The custom domain is `civictech.ph`; the previous Pages URL remains independent. The Cloudflare account needs `civictech-db` and `civictech-uploads`; both were created and populated for this migration. Do not replace the configured D1 ID with a placeholder or apply the private dump to an occupied database.
 
 Before publishing, configure Worker runtime settings, set `VITE_SITE_URL` to the final public origin, set the runtime `SITE_URL` and `CLERK_AUTHORIZED_PARTIES`, and run the quality checks. Apply any pending migrations with `npm run db:migrate:remote`, then publish with `npm run deploy`. See [the runbook](docs/CLOUDFLARE_MIGRATION.md) for the exact sequence and rollback boundaries.
 
@@ -270,7 +270,7 @@ How the assets reach the site:
 
 Contributions are welcome, including code, design, translations, reporting, and directory entries. Start with [CONTRIBUTING.md](CONTRIBUTING.md), and follow the [Code of Conduct](CODE_OF_CONDUCT.md) in all project spaces.
 
-- **Add or update a directory entry:** use the [submission form](https://civictech-ph.pages.dev/civictools/submit), which opens a pre-filled GitHub issue.
+- **Add or update a directory entry:** use the [submission form](https://civictech.ph/civictools/submit), which opens a pre-filled GitHub issue.
 - **Report a bug or suggest an improvement:** [open an issue](https://github.com/bettergovph/civictech-ph/issues).
 - **Talk with the community:** the BetterGov.ph [Discord](https://discord.gg/bettergovph) and [Facebook group](https://web.facebook.com/groups/bettergovph).
 

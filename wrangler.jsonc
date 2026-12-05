@@ -31,5 +31,16 @@
       "binding": "UPLOADS",
       "bucket_name": "civictech-uploads"
     }
-  ]
+  ],
+  "routes": [
+    {
+      "pattern": "civictech.ph",
+      "custom_domain": true
+    }
+  ],
+  "workers_dev": false,
+  "vars": {
+    "SITE_URL": "https://civictech.ph",
+    "CLERK_AUTHORIZED_PARTIES": "https://civictech.ph"
+  }
 }

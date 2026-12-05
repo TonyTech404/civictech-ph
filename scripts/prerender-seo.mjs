@@ -8,7 +8,7 @@ const rootDir = path.resolve(__dirname, '..');
 const distDir = path.join(rootDir, 'dist');
 const baseHtmlPath = path.join(distDir, 'index.html');
 
-const SITE_URL = (process.env.VITE_SITE_URL || loadEnv('production', rootDir, 'VITE_').VITE_SITE_URL || 'https://civictech-ph.pages.dev').replace(/\/+$/, '');
+const SITE_URL = (process.env.VITE_SITE_URL || loadEnv('production', rootDir, 'VITE_').VITE_SITE_URL || 'https://civictech.ph').replace(/\/+$/, '');
 const OG_IMAGE = `${SITE_URL}/og-image.jpg`;
 
 const ROUTES = [
