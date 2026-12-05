@@ -1,3 +1,4 @@
+import { fetchRemoteImage } from '../_lib/remoteImages';
 import type { D1Database } from '../_lib/apiKeys';
 import { verifyApiOrClerkRequest } from '../_lib/clerkAuth';
 import {
@@ -166,7 +167,7 @@ const TOOLS = [
       type: 'object',
       properties: {
         base64: { type: 'string', description: 'Base64-encoded image bytes (without data: prefix)' },
-        imageUrl: { type: 'string', description: 'Public http(s) image URL to mirror onto the civictech.ph CDN' },
+        imageUrl: { type: 'string', description: 'HTTPS image URL from images.unsplash.com, cdn.jsdelivr.net, raw.githubusercontent.com, upload.wikimedia.org, or civictech.ph. Other images must use base64 upload.' },
         mimeType: {
           type: 'string',
           enum: ['image/webp', 'image/jpeg', 'image/png'],
@@ -389,18 +390,9 @@ export async function onRequestPost({ request, env }: PagesContext) {
         const filename = typeof args.filename === 'string' ? args.filename.trim() : 'article-cover';
 
         if (!base64 && typeof args.imageUrl === 'string' && args.imageUrl.trim()) {
-          const imgRes = await fetch(args.imageUrl.trim());
-          if (!imgRes.ok) {
-            return jsonRpcResult(
-              id,
-              toolText({ error: `Failed to fetch imageUrl (${imgRes.status}).` }, true)
-            );
-          }
-          const contentType = (imgRes.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
-          if (!mimeType) {
-            mimeType = contentType || 'image/jpeg';
-          }
-          const buf = new Uint8Array(await imgRes.arrayBuffer());
+          const image = await fetchRemoteImage(args.imageUrl.trim());
+          if (!mimeType) mimeType = image.mimeType;
+          const buf = image.bytes;
           let binary = '';
           const CHUNK = 0x8000;
           for (let i = 0; i < buf.length; i += CHUNK) {

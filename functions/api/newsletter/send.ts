@@ -1,3 +1,4 @@
+import { csvCell } from '../../_lib/csv';
 import { verifyClerkRequest } from '../../_lib/clerkAuth';
 import {
   MIN_SIGNING_SECRET_LENGTH,
@@ -129,7 +130,7 @@ export async function onRequestGet({ request, env }: PagesContext) {
   if (url.searchParams.get('format') === 'csv') {
     const lines = ['email,lang,created_at'];
     for (const row of results) {
-      lines.push(`"${row.email.replace(/"/g, '""')}","${row.lang}","${row.created_at}"`);
+      lines.push([row.email, row.lang, row.created_at].map(csvCell).join(','));
     }
     return new Response(lines.join('\n'), {
       status: 200,
