@@ -13,6 +13,7 @@ export interface D1Database {
 export interface ApiKeyRow {
   id: number;
   user_id: string;
+  clerk_issuer: string;
   user_email: string;
   user_name: string;
   role: string;
@@ -30,6 +31,7 @@ export async function ensureApiKeysTable(db: D1Database): Promise<void> {
       `CREATE TABLE IF NOT EXISTS api_keys (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         user_id TEXT NOT NULL,
+        clerk_issuer TEXT NOT NULL DEFAULT '',
         user_email TEXT NOT NULL DEFAULT '',
         user_name TEXT NOT NULL DEFAULT '',
         role TEXT NOT NULL,

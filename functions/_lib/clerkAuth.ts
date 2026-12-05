@@ -14,6 +14,7 @@ export interface VerifiedClerkUser {
   role: string;
   email: string;
   name?: string;
+  verifiedEmails?: string[];
 }
 
 export interface ClerkConfig {
@@ -44,6 +45,29 @@ async function getJwks(issuer: string, refresh = false): Promise<JwkKey[]> {
   const keys = data.keys ?? [];
   cachedJwks = { issuer, keys, fetchedAt: now };
   return keys;
+}
+
+/** Resolve current identity and role; never treat an unverified address as ownership. */
+export async function getClerkUser(userId: string, env: ClerkConfig): Promise<VerifiedClerkUser | null> {
+  if (!env.CLERK_SECRET_KEY) return null;
+  try {
+    const response = await fetch(`https://api.clerk.com/v1/users/${encodeURIComponent(userId)}`, {
+      headers: { Authorization: `Bearer ${env.CLERK_SECRET_KEY}`, 'User-Agent': 'civictech-ph' },
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!response.ok) return null;
+    const user = await response.json() as {
+      id: string; banned?: boolean; locked?: boolean; first_name?: string; last_name?: string;
+      public_metadata?: { role?: string }; primary_email_address_id?: string;
+      email_addresses?: { id: string; email_address: string; verification?: { status?: string } }[];
+    };
+    if (user.id !== userId || user.banned || user.locked) return null;
+    const verified = (user.email_addresses || []).filter(item => item.verification?.status === 'verified');
+    const email = verified.find(item => item.id === user.primary_email_address_id)?.email_address || '';
+    return { userId: user.id, role: String(user.public_metadata?.role || '').toLowerCase(), email: email.toLowerCase(),
+      verifiedEmails: verified.map(item => item.email_address.trim().toLowerCase()),
+      name: [user.first_name, user.last_name].filter(Boolean).join(' ') };
+  } catch { return null; }
 }
 
 export async function verifyClerkRequest(request: Request, env: ClerkConfig): Promise<VerifiedClerkUser | null> {
@@ -80,21 +104,7 @@ export async function verifyClerkRequest(request: Request, env: ClerkConfig): Pr
     if (!valid) return null;
 
     if (env.CLERK_SECRET_KEY) {
-      // Default Clerk session tokens omit email and public metadata. Resolve both
-      // from the verified user so a fresh Clerk instance needs no JWT template.
-      const response = await fetch(`https://api.clerk.com/v1/users/${encodeURIComponent(payload.sub)}`, {
-        headers: { Authorization: `Bearer ${env.CLERK_SECRET_KEY}`, 'User-Agent': 'civictech-ph' },
-      });
-      if (!response.ok) return null;
-      const user = await response.json() as {
-        id: string; banned?: boolean; locked?: boolean; first_name?: string; last_name?: string;
-        public_metadata?: { role?: string }; primary_email_address_id?: string;
-        email_addresses?: { id: string; email_address: string }[];
-      };
-      if (user.id !== payload.sub || user.banned || user.locked) return null;
-      const email = user.email_addresses?.find((item) => item.id === user.primary_email_address_id)?.email_address || '';
-      return { userId: user.id, role: String(user.public_metadata?.role || '').toLowerCase(), email,
-        name: [user.first_name, user.last_name].filter(Boolean).join(' ') };
+      return getClerkUser(payload.sub, env);
     }
     const role = payload.role || payload.public_metadata?.role || payload.metadata?.role;
     return { userId: payload.sub, role: typeof role === 'string' ? role.toLowerCase() : '',
@@ -113,32 +123,33 @@ export async function verifyApiOrClerkRequest(
   const token = authHeader.slice('Bearer '.length).trim();
 
   if (token.startsWith('ctph_')) {
-    if (!env.DB) return null;
+    if (!env.DB || !env.CLERK_SECRET_KEY || !env.CLERK_ISSUER) return null;
     try {
       await ensureApiKeysTable(env.DB);
       const keyHash = await sha256Hex(token);
       const row = await env.DB.prepare(
-        `SELECT id, user_id, user_email, user_name, role
+        `SELECT id, user_id, user_email, user_name, role, clerk_issuer
          FROM api_keys
          WHERE key_hash = ? AND revoked_at IS NULL
          LIMIT 1`
       )
         .bind(keyHash)
-        .first<Pick<ApiKeyRow, 'id' | 'user_id' | 'user_email' | 'user_name' | 'role'>>();
+        .first<Pick<ApiKeyRow, 'id' | 'user_id' | 'user_email' | 'user_name' | 'role' | 'clerk_issuer'>>();
 
-      if (!row) return null;
+      if (!row || row.clerk_issuer !== env.CLERK_ISSUER.replace(/\/+$/, '')) return null;
+      const owner = await getClerkUser(row.user_id, env);
+      if (!owner) return null;
+      const ranks: Record<string, number> = { writer: 1, editor: 2, admin: 3 };
+      const scope = (row.role || '').toLowerCase();
+      if (!ranks[owner.role] || !ranks[scope]) return null;
+      const role = ranks[owner.role] < ranks[scope] ? owner.role : scope;
 
       await env.DB.prepare("UPDATE api_keys SET last_used_at = datetime('now') WHERE id = ?")
         .bind(row.id)
         .run()
         .catch(() => {});
 
-      return {
-        userId: row.user_id,
-        role: (row.role || '').toLowerCase(),
-        email: row.user_email || '',
-        name: row.user_name || '',
-      };
+      return { ...owner, role };
     } catch {
       return null;
     }

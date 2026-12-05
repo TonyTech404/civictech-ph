@@ -7,13 +7,17 @@ import { sha256Hex } from '../functions/_lib/apiKeys';
 
 test('Worker routes use real local D1 and R2 bindings', async (t) => {
   const platform = await getPlatformProxy<Env>({ persist: false });
-  const env = { ...platform.env, CLERK_SECRET_KEY: undefined, RESEND_API_KEY: undefined, RESEND_AUDIENCE_ID: undefined };
+  const env = { ...platform.env, CLERK_SECRET_KEY: 'test-secret', CLERK_ISSUER: 'https://clerk.test', RESEND_API_KEY: undefined, RESEND_AUDIENCE_ID: undefined };
   try {
     const schema = await readFile(new URL('../db/migrations/0001_initial.sql', import.meta.url), 'utf8');
     await env.DB.batch(schema.split(';').map((sql) => sql.trim()).filter(Boolean).map((sql) => env.DB.prepare(sql)));
+    const migration = await readFile(new URL('../db/migrations/0002_key_identity.sql', import.meta.url), 'utf8');
+    await env.DB.batch(migration.split(';').map(sql => sql.trim()).filter(Boolean).map(sql => env.DB.prepare(sql)));
+    t.mock.method(globalThis, 'fetch', async () => Response.json({ id: 'test-writer', public_metadata: { role: 'writer' },
+      primary_email_address_id: 'email_1', email_addresses: [{ id: 'email_1', email_address: 'writer@example.org', verification: { status: 'verified' } }] }));
     const token = 'ctph_integration_test';
-    await env.DB.prepare(`INSERT INTO api_keys (user_id, role, label, key_prefix, key_hash)
-      VALUES ('test-writer', 'writer', 'Test', 'ctph_test', ?)`)
+    await env.DB.prepare(`INSERT INTO api_keys (user_id, role, label, key_prefix, key_hash, clerk_issuer)
+      VALUES ('test-writer', 'writer', 'Test', 'ctph_test', ?, 'https://clerk.test')`)
       .bind(await sha256Hex(token)).run();
     const request = (path: string, method = 'GET', body?: unknown, auth = false) => worker.fetch(new Request(`https://civictech.test${path}`, {
       method,
@@ -27,6 +31,17 @@ test('Worker routes use real local D1 and R2 bindings', async (t) => {
     }, true);
     assert.equal(created.status, 201, await created.clone().text());
     const { slug } = await created.json() as { slug: string };
+    const draftResponse = await request('/api/articles', 'POST', { title: 'Private draft', deck: 'Private', content: 'Secret', status: 'draft' }, true);
+    const draft = await draftResponse.json() as { slug: string };
+    assert.equal((await request(`/api/articles?slug=${draft.slug}`)).status, 404);
+    const ownDraft = await request(`/api/articles?slug=${draft.slug}`, 'GET', undefined, true);
+    assert.equal(ownDraft.status, 200);
+    assert.equal((await ownDraft.text()).includes('author_email'), false);
+    await env.DB.prepare("UPDATE articles SET author_email = 'other@example.org' WHERE slug = ?").bind(draft.slug).run();
+    assert.equal((await request(`/api/articles?slug=${draft.slug}`, 'GET', undefined, true)).status, 404);
+    await env.DB.prepare("UPDATE api_keys SET clerk_issuer = 'https://wrong.test'").run();
+    assert.equal((await request('/api/articles', 'POST', { title: 'Denied' }, true)).status, 401);
+    await env.DB.prepare("UPDATE api_keys SET clerk_issuer = 'https://clerk.test'").run();
     const list = await request('/api/articles');
     assert.equal(list.headers.get('Cache-Control'), 'no-store');
     const data = await list.json() as { articles: { slug: string; event_date: string }[] };
@@ -82,7 +97,7 @@ test('Worker routes use real local D1 and R2 bindings', async (t) => {
       const tooLarge = { ...upload, base64: Buffer.alloc(5 * 1024 * 1024 + 1).toString('base64') };
       assert.equal((await request('/api/upload-image', 'POST', tooLarge, true)).status, 413);
       await env.DB.prepare("UPDATE api_keys SET role = 'reader'").run();
-      assert.equal((await request('/api/upload-image', 'POST', upload, true)).status, 403);
+      assert.equal((await request('/api/upload-image', 'POST', upload, true)).status, 401);
       await env.DB.prepare("UPDATE api_keys SET role = 'writer'").run();
 
       const rpc = await request('/api/mcp', 'POST', {

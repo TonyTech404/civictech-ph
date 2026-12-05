@@ -101,15 +101,25 @@ export async function onRequestGet({ request, env }: PagesContext) {
 
   if (slug) {
     const row = await env.DB.prepare(
-      `SELECT slug, category, kicker_en, kicker_fil, title_en, title_fil, deck_en, deck_fil,
+      `SELECT author_email, slug, category, kicker_en, kicker_fil, title_en, title_fil, deck_en, deck_fil,
               body_en, body_fil, author_name, author_bio, photo_url, status, is_featured, is_long_read,
               event_date, event_location, event_url, created_at, updated_at
        FROM articles
        WHERE slug = ?`
     )
       .bind(slug)
-      .first();
-    return json({ ok: true, article: row ?? null });
+      .first<Record<string, unknown>>();
+    if (!row) return json({ ok: false, error: 'Article not found.' }, 404);
+    if (row.status !== 'published') {
+      const user = await verifyApiOrClerkRequest(request, env);
+      const owner = String(row.author_email || '').trim().toLowerCase();
+      const own = user && owner && owner === (user.email || user.userId).trim().toLowerCase();
+      if (!user || !canWrite(user.role) || (!canEditAny(user.role) && !own)) {
+        return json({ ok: false, error: 'Article not found.' }, 404);
+      }
+    }
+    const { author_email: _privateEmail, ...article } = row;
+    return json({ ok: true, article });
   }
 
   if (includeDrafts) {

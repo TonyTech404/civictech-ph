@@ -104,10 +104,10 @@ export async function onRequestPost({ request, env }: PagesContext) {
   const keyHash = await sha256Hex(plaintext);
 
   await env.DB.prepare(
-    `INSERT INTO api_keys (user_id, user_email, user_name, role, label, key_prefix, key_hash)
-     VALUES (?, ?, ?, ?, ?, ?, ?)`
+    `INSERT INTO api_keys (user_id, user_email, user_name, role, label, key_prefix, key_hash, clerk_issuer)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
   )
-    .bind(user.userId, user.email, userName, user.role, label, prefix, keyHash)
+    .bind(user.userId, user.email, userName, user.role, label, prefix, keyHash, (env.CLERK_ISSUER || '').replace(/\/+$/, ''))
     .run();
 
   const created = await env.DB.prepare(

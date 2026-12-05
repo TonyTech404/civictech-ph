@@ -15,7 +15,7 @@ test('Clerk verifies signed sessions for the configured instance and resolves cu
     assert.equal(new Headers(init?.headers).get('Authorization'), 'Bearer test-only-secret');
     if (unavailable) return new Response(null, { status: 503 });
     return Response.json({ id: 'user_1', banned, first_name: 'Test', last_name: 'Writer', public_metadata: { role: 'editor' },
-      primary_email_address_id: 'email_1', email_addresses: [{ id: 'email_1', email_address: 'writer@example.org' }] });
+      primary_email_address_id: 'email_1', email_addresses: [{ id: 'email_1', email_address: 'writer@example.org', verification: { status: 'verified' } }] });
   });
   const claims = { sub: 'user_1', sid: 'sess_1', iss: issuer, exp: Math.floor(Date.now() / 1000) + 60, azp: 'https://civictech.test' };
   const sign = async (overrides = {}, headerOverrides = {}) => {
@@ -27,7 +27,7 @@ test('Clerk verifies signed sessions for the configured instance and resolves cu
   const request = (token: string) => new Request('https://civictech.test/api/articles', { headers: { Authorization: `Bearer ${token}` } });
   const token = await sign();
   assert.deepEqual(await verifyClerkRequest(request(token), env), {
-    userId: 'user_1', role: 'editor', email: 'writer@example.org', name: 'Test Writer',
+    userId: 'user_1', role: 'editor', email: 'writer@example.org', name: 'Test Writer', verifiedEmails: ['writer@example.org'],
   });
   // Backend metadata wins over stale or differently configured custom claims.
   assert.equal((await verifyClerkRequest(request(await sign({ role: 'admin', email: 'other@example.org' })), env))?.role, 'editor');
