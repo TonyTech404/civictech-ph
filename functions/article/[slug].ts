@@ -107,7 +107,7 @@ export async function onRequestGet(context: PagesContext) {
   const pageTitle = `${article.title_en} — Civic Tech`;
   const canonicalUrl = `${reqUrl.origin}/article/${slug}`;
 
-  const assetRes = await env.ASSETS.fetch(new Request(new URL('/index.html', reqUrl.origin)));
+  const assetRes = await env.ASSETS.fetch(new Request(new URL('/', reqUrl.origin)));
 
   return new HTMLRewriter()
     .on('title', {

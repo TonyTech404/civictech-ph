@@ -1,0 +1,83 @@
+import * as articles from '../functions/api/articles';
+import * as banners from '../functions/api/banners';
+import * as contact from '../functions/api/contact';
+import * as keys from '../functions/api/keys';
+import * as mcp from '../functions/api/mcp';
+import * as newsletter from '../functions/api/newsletter';
+import * as newsletterSend from '../functions/api/newsletter/send';
+import * as unsubscribe from '../functions/api/newsletter/unsubscribe';
+import * as uploadImage from '../functions/api/upload-image';
+import * as users from '../functions/api/users';
+import { onRequestGet as articlePage } from '../functions/article/[slug]';
+
+export interface Env {
+  DB: D1Database;
+  ASSETS: Fetcher;
+  CLERK_ISSUER?: string;
+  CLERK_SECRET_KEY?: string;
+  RESEND_API_KEY?: string;
+  RESEND_FROM_EMAIL?: string;
+  RESEND_AUDIENCE_ID?: string;
+  NEWSLETTER_SIGNING_SECRET?: string;
+  CONTACT_TO_EMAIL?: string;
+  SITE_URL?: string;
+}
+
+type Handler = (context: { request: Request; env: Env }) => Promise<Response>;
+const routes: Record<string, Record<string, Handler>> = {
+  '/api/articles': { GET: articles.onRequestGet, POST: articles.onRequestPost, PATCH: articles.onRequestPatch, DELETE: articles.onRequestDelete },
+  '/api/banners': { GET: banners.onRequestGet, PUT: banners.onRequestPut },
+  '/api/contact': { POST: contact.onRequestPost },
+  '/api/keys': { GET: keys.onRequestGet, POST: keys.onRequestPost, DELETE: keys.onRequestDelete },
+  '/api/mcp': { GET: mcp.onRequestGet, POST: mcp.onRequestPost, OPTIONS: mcp.onRequestOptions },
+  '/api/newsletter': { GET: newsletter.onRequestGet, POST: newsletter.onRequestPost },
+  '/api/newsletter/send': { GET: newsletterSend.onRequestGet, POST: newsletterSend.onRequestPost },
+  '/api/newsletter/unsubscribe': { GET: unsubscribe.onRequestGet, POST: unsubscribe.onRequestPost },
+  '/api/upload-image': { POST: uploadImage.onRequestPost },
+  '/api/users': { GET: users.onRequestGet, PATCH: users.onRequestPatch },
+};
+
+function secureResponse(response: Response, head: boolean, api: boolean): Response {
+  const headers = new Headers(response.headers);
+  headers.set('X-Content-Type-Options', 'nosniff');
+  headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+  headers.set('X-Frame-Options', 'DENY');
+  headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=()');
+  headers.set('Strict-Transport-Security', 'max-age=31536000');
+  if (api) headers.set('Cache-Control', 'no-store');
+  return new Response(head ? null : response.body, { status: response.status, statusText: response.statusText, headers });
+}
+
+export default {
+  async fetch(request: Request, env: Env): Promise<Response> {
+    const url = new URL(request.url);
+    const path = url.pathname.replace(/\/+$/, '') || '/';
+    const api = path === '/api' || path.startsWith('/api/');
+    const head = request.method === 'HEAD';
+    const method = head ? 'GET' : request.method;
+    let response: Response;
+    try {
+      if (api) {
+        const handlers = routes[path];
+        if (!handlers) {
+          response = Response.json({ ok: false, error: 'API route not found.' }, { status: 404 });
+        } else if (!handlers[method]) {
+          response = Response.json({ ok: false, error: 'Method not allowed.' }, {
+            status: 405,
+            headers: { Allow: [...Object.keys(handlers), ...(handlers.GET ? ['HEAD'] : [])].join(', ') },
+          });
+        } else {
+          response = await handlers[method]({ request, env });
+        }
+      } else {
+        const article = path.match(/^\/article\/([^/]+)$/);
+        response = article && method === 'GET'
+          ? await articlePage({ request, env, params: { slug: decodeURIComponent(article[1]) }, next: () => env.ASSETS.fetch(request) })
+          : await env.ASSETS.fetch(request);
+      }
+    } catch {
+      response = Response.json({ ok: false, error: 'The request could not be completed.' }, { status: 500 });
+    }
+    return secureResponse(response, head, api);
+  },
+};

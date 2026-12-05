@@ -87,48 +87,10 @@ function canEditAny(role: string): boolean {
   return role === 'admin' || role === 'editor';
 }
 
-let ensuredPlacementColumns = false;
-
-async function ensurePlacementColumns(db: D1Database) {
-  if (ensuredPlacementColumns) return;
-  try {
-    await db.prepare('ALTER TABLE articles ADD COLUMN is_featured INTEGER NOT NULL DEFAULT 0').run();
-  } catch {
-    // Column already exists
-  }
-  try {
-    await db.prepare('ALTER TABLE articles ADD COLUMN is_long_read INTEGER NOT NULL DEFAULT 0').run();
-  } catch {
-    // Column already exists
-  }
-  try {
-    await db.prepare("ALTER TABLE articles ADD COLUMN author_bio TEXT NOT NULL DEFAULT ''").run();
-  } catch {
-    // Column already exists
-  }
-  try {
-    await db.prepare("ALTER TABLE articles ADD COLUMN event_date TEXT NOT NULL DEFAULT ''").run();
-  } catch {
-    // Column already exists
-  }
-  try {
-    await db.prepare("ALTER TABLE articles ADD COLUMN event_location TEXT NOT NULL DEFAULT ''").run();
-  } catch {
-    // Column already exists
-  }
-  try {
-    await db.prepare("ALTER TABLE articles ADD COLUMN event_url TEXT NOT NULL DEFAULT ''").run();
-  } catch {
-    // Column already exists
-  }
-  ensuredPlacementColumns = true;
-}
-
 export async function onRequestGet({ request, env }: PagesContext) {
   if (!env.DB) {
-    return json({ ok: true, articles: [] });
+    return json({ ok: false, error: 'D1 database binding (DB) is not configured.' }, 503);
   }
-  await ensurePlacementColumns(env.DB);
 
   const url = new URL(request.url);
   const category = (url.searchParams.get('category') || '').trim();
@@ -289,7 +251,6 @@ export async function onRequestPost({ request, env }: PagesContext) {
   }
 
   try {
-    await ensurePlacementColumns(env.DB);
     if (isFeatured) {
       await env.DB.prepare('UPDATE articles SET is_featured = 0 WHERE is_featured = 1').run();
     }
@@ -381,7 +342,6 @@ export async function onRequestPatch({ request, env }: PagesContext) {
     return json({ ok: false, error: 'Invalid JSON body.' }, 400);
   }
 
-  await ensurePlacementColumns(env.DB);
 
   if (typeof body.syncAuthorBio === 'string') {
     const authorIdentifier = user.email || user.userId;
