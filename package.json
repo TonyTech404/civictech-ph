@@ -21,7 +21,9 @@
     "deploy": "npm run build && wrangler deploy",
     "deploy:check": "wrangler deploy --dry-run",
     "test": "tsx --test tests/*.test.ts",
-    "auth:configure": "node scripts/configure-clerk.mjs"
+    "auth:configure": "node scripts/configure-clerk.mjs",
+    "assets:migrate:local": "node scripts/migrate-legacy-images.mjs --local",
+    "assets:migrate:remote": "node scripts/migrate-legacy-images.mjs --remote"
   },
   "dependencies": {
     "@clerk/react": "^6.19.7",
