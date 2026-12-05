@@ -24,7 +24,8 @@
     "auth:configure": "node scripts/configure-clerk.mjs",
     "assets:migrate:local": "node scripts/migrate-legacy-images.mjs --local",
     "assets:migrate:remote": "node scripts/migrate-legacy-images.mjs --remote",
-    "auth:check-production": "node scripts/check-production-auth.mjs"
+    "auth:check-production": "node scripts/check-production-auth.mjs",
+    "test:auth": "npm run build && node scripts/check-auth-browser.mjs"
   },
   "dependencies": {
     "@clerk/react": "^6.19.7",
@@ -36,6 +37,7 @@
     "@types/react": "^19.1.2",
     "@types/react-dom": "^19.1.2",
     "@vitejs/plugin-react": "^4.4.1",
+    "playwright": "^1.65.2",
     "tsx": "^4.23.15",
     "typescript": "~5.8.3",
     "vite": "^6.3.5",

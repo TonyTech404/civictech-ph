@@ -32,3 +32,9 @@ The security fixes are deployed to `https://civictech.ph`, Worker version `cfc88
 Live verification used one temporary draft, removed in a `finally` block. Anonymous draft reads returned 404, full draft listing returned 403, unsigned subscription/opt-out requests returned 403, invalid JSON shapes returned 400, an oversized public body returned 413, and unauthenticated uploads/MCP returned 401. All 28 real published articles remain available. No active API keys remain. All three numbered schema migrations are applied. TLS was verified using actual handshakes.
 
 Browser checks use the deployed frontend. Public pages and responsive layouts are checked with the actual scripts; controlled request/challenge interception checks submission failure and pending states without sending messages or email. The live production Clerk SDK loaded successfully on the login page, and the actual Turnstile iframe rendered. These checks do not replace a real production Clerk sign-in or end-to-end live email delivery test. Private audit evidence and screenshots remain under ignored `.local/`.
+
+## Sign-in flow follow-up
+
+The former custom form stopped at “Additional verification is required” and only initiated password reset. The login/signup pages now use Clerk-managed components, preserving the site shell and brand styling. Explicit hash routing and callback URLs keep device verification, MFA, password reset, and OAuth continuation on the SPA's authentication routes. Common authentication labels follow the site's English/Filipino language choice.
+
+`npm run test:auth` replays required device verification (including page reload), authenticator MFA, incorrect-code rejection, password-reset code entry/new-password fields, and Filipino/mobile layout against the real Clerk UI with intercepted sign-in responses. No real account sign-in, email send, or verification bypass is part of these browser checks.

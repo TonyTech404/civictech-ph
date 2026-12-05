@@ -70,6 +70,8 @@ CivicTech is built and run by volunteers as part of [BetterGov.ph](https://bette
 
 **Newsroom Studio and accounts** (Clerk authentication, role-based)
 
+- `/login` and `/signup` use Clerk’s managed components for verification, Device Trust, MFA, and password reset. Hash routing keeps each authentication step on the existing SPA routes; social providers follow the production instance settings.
+
 - `/write`: draft, publish, edit, and delete articles, with client-side WebP image conversion and uploads to the assets CDN. Roles: `admin`, `editor`, `writer`.
 - `/profile`: reader profile and newsletter preferences, plus staff panels for team roles, homepage banners, the newsletter studio, and personal API keys.
 - A private REST API and remote MCP server (`/api/mcp`) for managing articles. See [`docs/API_AND_MCP.md`](docs/API_AND_MCP.md).
@@ -211,6 +213,7 @@ See [security remediation and remaining configuration](docs/SECURITY_REMEDIATION
 | `npm run db:prepare-import -- <dump>` | Generate ignored, data-only `.local/d1-import.sql`, preserving IDs and sequence values. |
 | `npm run db:import:local` / `db:import:remote` | Import into an empty, migrated database. |
 | `npm run assets:migrate:local` / `assets:migrate:remote` | Copy CivicTech GitHub images to R2, verify bytes, then update D1 references. |
+| `npm run test:auth` | Build and replay device verification, MFA, password reset, and Filipino/mobile auth UI in Chromium. Run `npx playwright install chromium` once first. |
 | `npm test` | Signed Clerk-token checks and integration tests using isolated real local D1/R2 bindings. |
 | `npm run typecheck` | Type-check the frontend, API handlers, and Worker. |
 | `npm run sync:directory` | Build the directory index from Markdown. |
@@ -229,6 +232,8 @@ npm run deploy:check
 ```
 
 Tests use disposable D1/R2 stores and generated signatures to exercise draft access, current API-key authority, newsletter consent and confirmation, public-form verification, request limits, CSV/HTML safety, remote-image restrictions, and JSON/multipart/MCP uploads. Signed-token tests cover issuer/origin checks, expiry, signature verification, current Clerk roles, and blocked users. They do not send real email or create Clerk accounts.
+
+`npm run test:auth` loads the real Clerk UI with its public production configuration and intercepts all sign-in writes. It checks code entry, incorrect-code handling, resumed verification, authenticator MFA, password-reset code/new-password fields, and Filipino/mobile layout without sending email, changing an account, or activating a session. It requires network access to Clerk’s public scripts/configuration.
 
 For UI changes, also check English/Filipino, keyboard navigation, and phone/tablet/desktop layouts. The browser sign-in flow still needs a real Clerk user.
 
