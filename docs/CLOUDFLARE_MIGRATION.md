@@ -6,7 +6,9 @@ Worktree: `/home/jason/.codex/worktrees/civictech-d1-r2/civictech-ph`
 
 Branch: `codex/civictech-d1-r2`
 
-The target runs as one Worker named `civictech-ph`, serving the Vite build, existing REST/MCP handlers, article SEO responses, and uploaded images. The original Pages project and original database have not been changed. No branch push or Worker deployment has been performed.
+The project is deployed at **https://civictech.ph** as one Worker named `civictech-ph`, serving the Vite build, existing REST/MCP handlers, article SEO responses, and uploaded images. The original Pages project and original database have not been changed. The branch has not been pushed.
+
+Deployment version: `67a580ef-98d1-4462-8e5c-760cee9de494` (2026-12-05). `wrangler.jsonc` tracks the custom domain, canonical email origin, and Clerk allowed browser origin. Cloudflare manages the proxied DNS record and certificate; the zone redirects HTTP to HTTPS. Clerk issuer and secret key were uploaded with the Worker version, with no credential values committed. The supplied Clerk keys are development keys.
 
 | Resource | Binding | Migration result |
 | --- | --- | --- |
@@ -18,7 +20,7 @@ The SQL dump imported **28 articles**, **2 newsletter subscribers**, **1 site se
 
 **23 CivicTech GitHub image URLs** were copied to both local and remote R2. Every destination was downloaded and compared using SHA-256 before article/body/banner references changed to `/media/images/legacy-<content-hash>.<ext>`. External media from other repositories and video providers retains its original URLs. Article timestamps are preserved during the reference update.
 
-The supplied Clerk instance has no existing users. Sign up normally and set the first administrator's public metadata to `{ "role": "admin" }` in Clerk. Subsequent team roles can be managed through `/profile/roles`. Default session tokens work because the server reads current role/email from Clerk after verifying the token. Imported API keys continue to work independently of Clerk session sign-in.
+At initial migration, the supplied Clerk instance had no existing users. Sign up normally and set the first administrator's public metadata to `{ "role": "admin" }` in Clerk. Subsequent team roles can be managed through `/profile/roles`. Default session tokens work because the server reads current role/email from Clerk after verifying the token. Imported API keys continue to work independently of Clerk session sign-in.
 
 ## Local setup
 
@@ -57,7 +59,7 @@ The legacy image tool copies only `civictech-ph/assets` URLs found in D1 article
 
 ## Deployment and cutover
 
-1. Set build-time `VITE_CLERK_PUBLISHABLE_KEY` and `VITE_SITE_URL` for the final public origin. `VITE_SITE_URL` controls client metadata, pre-rendered HTML, sitemap, and robots. Its default remains the old Pages origin until cutover.
+1. Set build-time `VITE_CLERK_PUBLISHABLE_KEY` and `VITE_SITE_URL` for the final public origin. `VITE_SITE_URL` controls client metadata, pre-rendered HTML, sitemap, and robots. Its default is `https://civictech.ph`.
 2. Configure Worker `CLERK_SECRET_KEY`, `CLERK_ISSUER`, and `CLERK_AUTHORIZED_PARTIES`. The latter must contain the actual deployed browser origin, without paths or trailing slashes. The local helper's Tailscale/loopback origins are for local use. `.dev.vars` is not deployed.
 3. Preserve existing `NEWSLETTER_SIGNING_SECRET` for unsubscribe compatibility. Add `RESEND_API_KEY`, verified `RESEND_FROM_EMAIL`, optional `RESEND_AUDIENCE_ID`, `CONTACT_TO_EMAIL`, and runtime `SITE_URL` when email is being enabled. These credentials were not supplied for this migration; no live email delivery was tested.
 4. Run `npm run db:migrate:remote`, `npm run typecheck`, `npm test`, `npm run build`, and `npm run deploy:check`.
@@ -69,6 +71,6 @@ The legacy image tool copies only `civictech-ph/assets` URLs found in D1 article
 
 Automated tests use disposable local D1/R2 and generated signing keys. They cover database writes, legacy JSON and browser multipart uploads, MCP upload compatibility, role rejection, file size/type rejection, public image bytes/ETags/HEAD, issuer/origin/expiry checks, and Clerk metadata lookup. They do not authenticate a real browser user or send emails.
 
-The migration was also checked in Wrangler against the imported local database: article feed, banners, unknown API 404, SPA routes, and article HTML title/canonical injection. The frontend build and Worker deployment dry run pass.
+The migration was checked in Wrangler against the imported local database, and then over production HTTPS: homepage, directory, login/studio/profile routes, 28 published articles, banners, article title/canonical injection, sitemap/robots origins, unknown API 404, and unauthenticated upload rejection. All 23 migrated image URLs were downloaded from `civictech.ph` and matched to their original SHA-256 checksums. A temporary writer API key successfully uploaded an image to production R2, and the downloaded bytes matched exactly. The temporary key and object were removed afterward; the original imported API key was retained. HTTP-to-HTTPS redirects were also verified. Type checks, integration tests, the frontend build, and the Worker deployment dry run pass. A real user browser sign-in was not exercised; raw requests to Clerk with development keys require the SDK development-browser handshake.
 
-Until cutover, rollback means continuing to serve the original Pages deployment. The new database/bucket are separate. After cutover, account for any new D1 writes or R2 uploads before reverting traffic; a previous dump cannot contain newer submissions. Keep the source dump and `.local/` manifests available privately. No automatic deletion or destructive reset is part of these scripts.
+The original Pages deployment remains available independently. The new database/bucket are separate. Production traffic now serves the new Worker at `civictech.ph`; account for any new D1 writes or R2 uploads before reverting traffic; a previous dump cannot contain newer submissions. Keep the source dump and `.local/` manifests available privately. No automatic deletion or destructive reset is part of these scripts.
