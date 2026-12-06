@@ -1,5 +1,5 @@
 export interface OptimizedImageResult {
-  base64: string;
+  blob: Blob;
   mimeType: 'image/webp' | 'image/jpeg';
   ext: 'webp' | 'jpg';
   width: number;
@@ -42,23 +42,6 @@ function loadImageElement(file: File): Promise<{ img: HTMLImageElement; cleanup:
 function canvasToBlob(canvas: HTMLCanvasElement, mimeType: string, quality: number): Promise<Blob | null> {
   return new Promise((resolve) => {
     canvas.toBlob((blob) => resolve(blob), mimeType, quality);
-  });
-}
-
-function blobToBase64(blob: Blob): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      const result = typeof reader.result === 'string' ? reader.result : '';
-      const commaIdx = result.indexOf(',');
-      if (commaIdx === -1) {
-        reject(new Error('Failed to encode image.'));
-        return;
-      }
-      resolve(result.slice(commaIdx + 1));
-    };
-    reader.onerror = () => reject(new Error('Failed to read encoded image.'));
-    reader.readAsDataURL(blob);
   });
 }
 
@@ -114,13 +97,12 @@ export async function optimizeImageToWebp(file: File): Promise<OptimizedImageRes
       throw new Error('Could not convert image in this browser.');
     }
 
-    const base64 = await blobToBase64(blob);
     // Release canvas backing store promptly on iOS Safari.
     canvas.width = 0;
     canvas.height = 0;
 
     return {
-      base64,
+      blob,
       mimeType,
       ext,
       width,

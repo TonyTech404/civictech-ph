@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="https://civictech-ph.pages.dev/">
+<a href="https://civictech.ph/">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="branding/civictech_civictech-logo-dark-bacground.svg" />
     <img src="branding/civictech_civictech-logo-light-bacground.svg" alt="CivicTech" width="340" />
@@ -14,11 +14,11 @@ An initiative of [BetterGov.ph](https://bettergov.ph/), the volunteer-run moveme
 [![React](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white)](https://vite.dev/)
-[![Cloudflare Pages](https://img.shields.io/badge/Cloudflare-Pages%20%2B%20D1-F38020?logo=cloudflare&logoColor=white)](https://pages.cloudflare.com/)
+[![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers%20%2B%20D1%20%2B%20R2-F38020?logo=cloudflare&logoColor=white)](https://developers.cloudflare.com/workers/)
 [![Clerk](https://img.shields.io/badge/Auth-Clerk-6C47FF?logo=clerk&logoColor=white)](https://clerk.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-0A44BD.svg)](LICENSE)
 
-[Live site](https://civictech-ph.pages.dev/) · [Report a bug](https://github.com/bettergovph/civictech-ph/issues) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+[Live site](https://civictech.ph/) · [Report a bug](https://github.com/bettergovph/civictech-ph/issues) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
 </div>
 
@@ -48,7 +48,7 @@ An initiative of [BetterGov.ph](https://bettergov.ph/), the volunteer-run moveme
 
 It has two jobs:
 
-1. **Report.** Explainers, analysis, videos, and event coverage on how public data and digital services affect Filipinos, published under clear [editorial standards](https://civictech-ph.pages.dev/editorial-standards) with a public [corrections](https://civictech-ph.pages.dev/corrections) policy.
+1. **Report.** Explainers, analysis, videos, and event coverage on how public data and digital services affect Filipinos, published under clear [editorial standards](https://civictech.ph/editorial-standards) with a public [corrections](https://civictech.ph/corrections) policy.
 2. **Map the ecosystem.** An open, community-maintained directory of 200+ Philippine civic tech projects and civil society organizations (CSOs) across 15 public-interest sectors, so citizens, journalists, and builders can find and support each other's work.
 
 CivicTech is built and run by volunteers as part of [BetterGov.ph](https://bettergov.ph/). The code is open source so that anyone can audit how it works, reuse it, or help improve it.
@@ -70,6 +70,8 @@ CivicTech is built and run by volunteers as part of [BetterGov.ph](https://bette
 
 **Newsroom Studio and accounts** (Clerk authentication, role-based)
 
+- `/login` and `/signup` use Clerk’s managed components for verification, Device Trust, MFA, and password reset. Hash routing keeps each authentication step on the existing SPA routes; social providers follow the production instance settings.
+
 - `/write`: draft, publish, edit, and delete articles, with client-side WebP image conversion and uploads to the assets CDN. Roles: `admin`, `editor`, `writer`.
 - `/profile`: reader profile and newsletter preferences, plus staff panels for team roles, homepage banners, the newsletter studio, and personal API keys.
 - A private REST API and remote MCP server (`/api/mcp`) for managing articles. See [`docs/API_AND_MCP.md`](docs/API_AND_MCP.md).
@@ -87,12 +89,12 @@ CivicTech is built and run by volunteers as part of [BetterGov.ph](https://bette
 | UI | [React 19](https://react.dev/) and [TypeScript 5.8](https://www.typescriptlang.org/), with plain CSS ([`src/index.css`](src/index.css)) and design tokens |
 | Build | [Vite 6](https://vite.dev/) with `@vitejs/plugin-react` |
 | Typography | [Inter](https://rsms.me/inter/) via Google Fonts (variable weight and optical size) |
-| Hosting | [Cloudflare Pages](https://pages.cloudflare.com/), with static assets from `dist/` |
-| API | [Cloudflare Pages Functions](https://developers.cloudflare.com/pages/functions/) in [`functions/`](functions/) |
+| Hosting | One [Cloudflare Worker](https://developers.cloudflare.com/workers/static-assets/) with static assets from `dist/` |
+| API | [`worker/index.ts`](worker/index.ts) routes the existing handlers in [`functions/`](functions/) |
 | Database | [Cloudflare D1](https://developers.cloudflare.com/d1/) (SQLite), schema in [`db/schema.sql`](db/schema.sql) |
 | Authentication | [Clerk](https://clerk.com/) (`@clerk/react`) |
 | Email | [Resend](https://resend.com/) HTTP API |
-| Image CDN | GitHub repository `civictech-ph/assets`, served through [jsDelivr](https://www.jsdelivr.com/) |
+| Image storage | Private [Cloudflare R2](https://developers.cloudflare.com/r2/) bucket, public images served at `/media/images/*` |
 | Automation | GitHub Actions (directory submission to pull request) |
 
 The app is a single-page application with a small custom router in [`src/App.tsx`](src/App.tsx). It does not use a client-side routing library.
@@ -101,16 +103,13 @@ The app is a single-page application with a small custom router in [`src/App.tsx
 
 ```mermaid
 flowchart LR
-  Reader([Reader / Staff]) -->|HTTPS| Pages[Cloudflare Pages<br/>static SPA + pre-rendered SEO HTML]
-  Pages --> Fn[Pages Functions<br/>/api/*  ·  /article/:slug]
-  Fn --> D1[(Cloudflare D1<br/>articles · subscribers · contact messages<br/>site settings · api keys)]
-  Fn --> Clerk[Clerk<br/>session + role verification]
-  Fn --> Resend[Resend<br/>newsletter + contact email]
-  Fn --> GH[GitHub Contents API<br/>image uploads → assets repo]
-  GH --> CDN[jsDelivr CDN]
-  Reader -.->|images| CDN
-  Content[content/*.md<br/>directory entries] -->|npm run build<br/>sync:directory| Pages
-  Issues[GitHub issue forms] -->|issue-to-pr workflow| PR[Pull request] --> Content
+  Reader([Reader / Staff]) -->|HTTPS| Worker[Cloudflare Worker<br/>static SPA + APIs + article SEO]
+  Worker --> D1[(D1: civictech-db)]
+  Worker --> R2[(R2: civictech-uploads)]
+  Worker --> Clerk[Clerk session verification + current roles]
+  Worker --> Resend[Resend email API]
+  Content[content/*.md] -->|npm run build| Worker
+  Issues[GitHub issue forms] --> PR[Pull request] --> Content
 ```
 
 - **Articles, banners, newsletter subscribers, contact messages, and API keys** live in D1 and are read and written through `functions/api/*`. The browser caches the article list (`src/data/articlesCache.ts`) so pages paint immediately and then revalidate.
@@ -126,9 +125,11 @@ civictech-ph/
 │   ├── projects/<slug>/      Civic tech project entries (Markdown + front matter)
 │   ├── csos/<slug>/          Civil society organization entries
 │   └── pages/                Directory copy (about, mission, submit, …)
-├── db/schema.sql             Cloudflare D1 schema
+├── db/                       D1 schema snapshot and numbered migrations
 ├── docs/API_AND_MCP.md       Private REST API and MCP server reference
-├── functions/                Cloudflare Pages Functions
+├── worker/                   Single Worker router and public R2 image serving
+├── wrangler.jsonc            Worker, D1, R2, static assets, and local port bindings
+├── functions/                API handlers reused by the Worker
 │   ├── _lib/                 Clerk session verification, API-key helpers
 │   ├── api/                  articles, banners, contact, keys, mcp, newsletter, upload-image, users
 │   └── article/[slug].ts     Server-side Open Graph tags for article URLs
@@ -144,132 +145,105 @@ civictech-ph/
 │   └── index.css             Design tokens, global styles, responsive rules
 ├── .github/                  Issue forms, issue-to-PR workflow, README assets
 ├── index.html                App shell, fonts, base metadata
-└── vite.config.ts            Vite config (dev proxy for /api)
+└── vite.config.ts            Fixed dev port; local proxies for /api and /media
 ```
 
 ## Getting started
 
-### Prerequisites
-
-- **Node.js 20.9 or newer** (required by `@clerk/react`). Node 22 LTS is recommended.
-- **npm 10+**, which comes with Node.
-- Optional: a [Clerk](https://clerk.com/) development instance, if you're working on sign-in, the Newsroom Studio, or profile pages.
-
-### Install and run
-
-```bash
-git clone https://github.com/bettergovph/civictech-ph.git
-```
-
-```bash
-cd civictech-ph
-```
+Use Node.js 22.16+ (Node 22 LTS recommended), npm 10+, and Python 3 for the dump conversion tool.
 
 ```bash
 npm ci
-```
-
-```bash
-npm run dev
-```
-
-The app runs at <http://localhost:5173>.
-
-During `npm run dev`, Vite proxies every `/api/*` request to the staging deployment (`https://civictech-ph.pages.dev`, configured in [`vite.config.ts`](vite.config.ts)). That way the local homepage, articles, banners, and search show real content without a local database. Anything you submit through those forms while running locally (newsletter, contact) goes to staging.
-
-### Running Pages Functions locally (optional)
-
-To work on the API itself, build the site and serve `dist/` together with `functions/` using Cloudflare's [Wrangler](https://developers.cloudflare.com/workers/wrangler/). Wrangler isn't a project dependency, so `npx` downloads it on first use.
-
-```bash
+npm run auth:configure -- /path/to/Clerk.env
+npm run db:migrate:local
+npm run db:prepare-import -- /path/to/civictech-db-dump.sql
+npm run db:import:local
+npm run assets:migrate:local
 npm run build
+npm run dev:worker
 ```
+
+Keep the Worker running. In a second terminal:
 
 ```bash
-npx wrangler pages dev dist
+npm run dev -- --host 100.79.209.24
 ```
 
-The functions expect a D1 database bound as `DB` with [`db/schema.sql`](db/schema.sql) applied. Run `npx wrangler pages dev --help` for the binding options, and see Cloudflare's [Pages Functions local development guide](https://developers.cloudflare.com/pages/functions/local-development/). Put the runtime secrets listed under [Configuration](#configuration) in a `.dev.vars` file in the project root. It's git-ignored.
+On Jason's VM, open the private Tailscale preview at <http://100.79.209.24:5164/>. Vite uses fixed port **5164** and proxies `/api` and `/media` to the local Worker on fixed loopback port **5563**. Both reservations are recorded in `~/projects/ports.md`. Default Vite binding is loopback; the explicit `--host` above limits preview access to Tailscale. Local development uses local D1/R2 and does not submit forms to the old Pages deployment.
+
+For a fresh empty development database, skip the dump preparation/import and image migration steps. An existing database import is refused if any application table already contains data. See [the migration runbook](docs/CLOUDFLARE_MIGRATION.md) for remote setup and verification.
 
 ## Configuration
 
-### Front end (build-time)
+Copy [`.env.example`](.env.example) to an ignored local file and add the matching Clerk keys, then run `npm run auth:configure -- /path/to/Clerk.env`. The helper derives the issuer from the publishable key and writes only ignored, owner-readable `.env.local` and `.dev.vars` files. It preserves existing configuration. Do not copy the full BetterGov environment into this project.
 
-Create `.env.local` in the project root. `*.local` files are git-ignored.
-
-```bash
-VITE_CLERK_PUBLISHABLE_KEY=pk_test_xxxxxxxxxxxxxxxxxxxx
-```
-
-| Variable | Required | Purpose |
+| Setting | Location | Purpose |
 | --- | --- | --- |
-| `VITE_CLERK_PUBLISHABLE_KEY` | For auth features | Enables Clerk sign-in, `/profile`, and `/write`. Without it, those routes say authentication isn't configured, and the rest of the site works normally. |
+| `VITE_CLERK_PUBLISHABLE_KEY` | Build `.env.local` | Clerk browser SDK. |
+| `VITE_TURNSTILE_SITE_KEY` | Build `.env.local` | Public Turnstile widget key for the deployed hostname. |
+| `TURNSTILE_SECRET_KEY` | Runtime secret | Server-side public-form verification; never prefix the secret with `VITE_`. |
+| `VITE_SITE_URL` | Build `.env.local` | Final public origin for canonical URLs, sitemap, robots, and social metadata. Defaults to `https://civictech.ph`. |
+| `DB` | D1 binding in `wrangler.jsonc` | `civictech-db`; real resource ID is committed, with no credentials. |
+| `UPLOADS` | R2 binding in `wrangler.jsonc` | Private `civictech-uploads` bucket. |
+| `CLERK_SECRET_KEY` | Runtime secret | Resolve current user roles/email and manage team roles. Never prefix this with `VITE_`. |
+| `CLERK_ISSUER` | Runtime setting | Issuer derived from the same publishable key; no hardcoded instance fallback. |
+| `CLERK_AUTHORIZED_PARTIES` | Runtime setting | Comma-separated allowed browser origins. Local helper uses the reserved local preview origins; set the actual site origin for deployment. |
+| `RESEND_API_KEY` | Runtime secret | Required for anonymous double opt-in confirmation and email delivery. Verified signed-in owners can manage their subscription without email delivery. |
+| `RESEND_FROM_EMAIL` | Runtime setting | Verified sender address. |
+| `RESEND_AUDIENCE_ID` | Runtime setting | Optional Resend audience sync. |
+| `NEWSLETTER_SIGNING_SECRET` | Runtime secret | At least 32 random characters; required for newsletter broadcasts and signed unsubscribe links. Preserve it across migration so old links keep working. |
+| `CONTACT_TO_EMAIL` | Runtime setting | Contact-form recipient. |
+| `SITE_URL` | Runtime setting | Final origin used in email links. |
 
-### Pages Functions (runtime)
+Runtime settings are loaded from `.dev.vars` locally. For deployment, configure them as Worker variables/secrets; `.dev.vars` is not uploaded. The upload route uses the R2 binding and needs no GitHub token, R2 access key, or public bucket domain.
 
-Set these in **Cloudflare Pages → Settings → Variables and secrets**. Use a D1 **binding** for the database.
+Use matching `pk_live_` / `sk_live_` keys for production; the current deployment uses the verified production instance. Clerk session signatures, issuer, expiration, and authorized party are verified before fetching current `public_metadata.role` and primary email from the Backend API. No custom JWT template is required with the secret configured. For a new Clerk instance, sign up, then set the first administrator's public metadata to `{ "role": "admin" }` in the Clerk dashboard. That administrator can manage subsequent roles in `/profile/roles`.
 
-| Name | Type | Purpose |
-| --- | --- | --- |
-| `DB` | D1 binding | The `civictech-db` database. Required by every API route. |
-| `CLERK_SECRET_KEY` | Secret | Server-side Clerk calls (role management). |
-| `CLERK_ISSUER` | Variable | Clerk issuer URL used to verify session tokens. Falls back to the default in `functions/_lib/clerkAuth.ts`. |
-| `RESEND_API_KEY` | Secret | Newsletter, welcome, and contact emails. |
-| `RESEND_FROM_EMAIL` | Variable | Verified sender address. |
-| `RESEND_AUDIENCE_ID` | Variable | Optional Resend audience to sync subscribers to. |
-| `NEWSLETTER_SIGNING_SECRET` | Secret | Signs the per-subscriber unsubscribe link and `List-Unsubscribe` header in every newsletter email. Use at least 32 random characters, for example from `openssl rand -base64 32`. The newsletter studio refuses to send while it's missing. Changing it breaks the unsubscribe links in emails already sent. |
-| `CONTACT_TO_EMAIL` | Variable | Inbox that receives contact-form messages. |
-| `SITE_URL` | Variable | Canonical site URL used in emails, including newsletter unsubscribe links. Defaults to the request origin. |
-| `GITHUB_ASSETS_TOKEN` | Secret | Token with contents write access to the image assets repository. |
-| `GITHUB_ASSETS_REPO` | Variable | Image repository. Defaults to `civictech-ph/assets`. |
-| `GITHUB_ASSETS_BRANCH` | Variable | Image branch. Defaults to `main`. |
-
-> [!IMPORTANT]
-> Don't commit a `wrangler.toml` with placeholder D1 IDs. It overrides the bindings set in the Cloudflare dashboard.
+See [security remediation and remaining configuration](docs/SECURITY_REMEDIATION.md) for deployment checks, rate limits, and key reissuance.
 
 ## Scripts
 
 | Command | What it does |
 | --- | --- |
-| `npm run dev` | Starts the Vite dev server at `localhost:5173`, with `/api` proxied to staging. |
-| `npm run typecheck` | Type-checks `src/` (`tsc -b`) and the Pages Functions in `functions/` (`tsconfig.functions.json`). |
-| `npm run sync:directory` | Rebuilds `src/data/directory.generated.json` from `content/`. Runs automatically before `build`. |
-| `npm run build` | Runs `sync:directory`, then type-checks, runs a production `vite build` into `dist/`, and pre-renders SEO HTML and `sitemap.xml`. |
-| `npm run preview` | Serves the production build locally. It doesn't run Pages Functions. |
+| `npm run dev` | Vite on fixed loopback port 5164, with local API/media proxies. |
+| `npm run dev:worker` | Full Worker on loopback port 5563 with local D1 and R2. Requires a built `dist/`. |
+| `npm run auth:check-production` | Reject development/mismatched Clerk keys and verify the civictech.ph production instance before deployment. |
+| `npm run auth:configure -- <file>` | Configure ignored Clerk build/runtime files from a matching key pair. |
+| `npm run db:migrate:local` / `db:migrate:remote` | Apply numbered D1 migrations. |
+| `npm run db:prepare-import -- <dump>` | Generate ignored, data-only `.local/d1-import.sql`, preserving IDs and sequence values. |
+| `npm run db:import:local` / `db:import:remote` | Import into an empty, migrated database. |
+| `npm run assets:migrate:local` / `assets:migrate:remote` | Copy CivicTech GitHub images to R2, verify bytes, then update D1 references. |
+| `npm run test:auth` | Build and replay device verification, MFA, password reset, and Filipino/mobile auth UI in Chromium. Run `npx playwright install chromium` once first. |
+| `npm test` | Signed Clerk-token checks and integration tests using isolated real local D1/R2 bindings. |
+| `npm run typecheck` | Type-check the frontend, API handlers, and Worker. |
+| `npm run sync:directory` | Build the directory index from Markdown. |
+| `npm run build` | Build the frontend and pre-render SEO HTML, sitemap, and robots. |
+| `npm run deploy:check` | Bundle the Worker and validate bindings without publishing. |
+| `npm run deploy` | Build and publish the single Worker with static assets. |
+| `npm run preview` | Static frontend preview on fixed loopback port 5164; does not execute APIs. |
 
 ## Quality checks and testing
 
-The project doesn't have an automated test suite or linter yet. Before you open a pull request:
+```bash
+npm run typecheck
+npm test
+npm run build
+npm run deploy:check
+```
 
-1. Run `npm run typecheck`, which must pass with no errors.
-2. Run `npm run build`, which must finish and print `Pre-rendered SEO HTML for 25 routes + sitemap.xml`.
-3. Check your change by hand in `npm run dev` at mobile (about 390 px), tablet (about 820 px and 1024 px), and desktop (1280 px or wider) widths. Look for horizontal overflow, keyboard focus order, and console errors.
-4. If you changed text, check it in **both** English and Filipino.
+Tests use disposable D1/R2 stores and generated signatures to exercise draft access, current API-key authority, newsletter consent and confirmation, public-form verification, request limits, CSV/HTML safety, remote-image restrictions, and JSON/multipart/MCP uploads. Signed-token tests cover issuer/origin checks, expiry, signature verification, current Clerk roles, and blocked users. They do not send real email or create Clerk accounts.
 
-`npm run typecheck` also type-checks the Pages Functions in `functions/`, but it can't exercise them against D1, Clerk, or Resend. Test API changes with Wrangler (see above) or on a preview deployment.
+`npm run test:auth` loads the real Clerk UI with its public production configuration and intercepts all sign-in writes. It checks code entry, incorrect-code handling, resumed verification, authenticator MFA, password-reset code/new-password fields, and Filipino/mobile layout without sending email, changing an account, or activating a session. It requires network access to Clerk’s public scripts/configuration.
 
-Adding automated tests (for example Vitest for `src/data/*` helpers and the directory build script) is a welcome contribution.
+For UI changes, also check English/Filipino, keyboard navigation, and phone/tablet/desktop layouts. The browser sign-in flow still needs a real Clerk user.
 
 ## Deployment
 
-The site deploys to **Cloudflare Pages**:
+The target is **Cloudflare Workers with static assets**, configured in [`wrangler.jsonc`](wrangler.jsonc). The custom domain is `civictech.ph`; the previous Pages URL remains independent. The Cloudflare account needs `civictech-db` and `civictech-uploads`; both were created and populated for this migration. Do not replace the configured D1 ID with a placeholder or apply the private dump to an occupied database.
 
-| Setting | Value |
-| --- | --- |
-| Build command | `npm run build` |
-| Build output directory | `dist` |
-| Functions directory | `functions` (detected automatically) |
-| Bindings | D1 database bound as `DB` |
+Before publishing, configure Worker runtime settings, set `VITE_SITE_URL` to the final public origin, set the runtime `SITE_URL` and `CLERK_AUTHORIZED_PARTIES`, and run the quality checks. Apply any pending migrations with `npm run db:migrate:remote`, then publish with `npm run deploy`. See [the runbook](docs/CLOUDFLARE_MIGRATION.md) for the exact sequence and rollback boundaries.
 
-When the Pages project is connected to this repository, pushes to `main` deploy to production and other branches get preview deployments. `public/_redirects` sends unknown paths to the SPA so client-side routes resolve. `public/_headers` adds security headers (`nosniff`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`, HSTS) to static responses and long-lived caching for fingerprinted files in `/assets/`.
-
-To apply schema changes to the remote database (after `npx wrangler login`):
-
-```bash
-npx wrangler d1 execute civictech-db --remote --file=db/schema.sql
-```
-
-The schema uses `CREATE TABLE IF NOT EXISTS`, so it's safe to re-run. Write a migration for any change to an existing table.
+`assets.not_found_handling` handles SPA routes, while `/api/*`, `/article/*`, and `/media/*` invoke the Worker first. `public/_headers` sets static security/cache headers; the Worker sets corresponding headers for dynamic responses. Existing API paths and JSON image uploads remain available to REST/MCP clients.
 
 ## Brand assets
 
@@ -306,7 +280,7 @@ How the assets reach the site:
 
 Contributions are welcome, including code, design, translations, reporting, and directory entries. Start with [CONTRIBUTING.md](CONTRIBUTING.md), and follow the [Code of Conduct](CODE_OF_CONDUCT.md) in all project spaces.
 
-- **Add or update a directory entry:** use the [submission form](https://civictech-ph.pages.dev/civictools/submit), which opens a pre-filled GitHub issue.
+- **Add or update a directory entry:** use the [submission form](https://civictech.ph/civictools/submit), which opens a pre-filled GitHub issue.
 - **Report a bug or suggest an improvement:** [open an issue](https://github.com/bettergovph/civictech-ph/issues).
 - **Talk with the community:** the BetterGov.ph [Discord](https://discord.gg/bettergovph) and [Facebook group](https://web.facebook.com/groups/bettergovph).
 

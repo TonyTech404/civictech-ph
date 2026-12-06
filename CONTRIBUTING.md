@@ -22,11 +22,11 @@ By taking part, you agree to follow our [Code of Conduct](CODE_OF_CONDUCT.md).
 
 | You want to… | Do this |
 | --- | --- |
-| Add or update a civic tech project or CSO | Use the [submission form](https://civictech-ph.pages.dev/civictools/submit). See [Directory entries](#directory-entries). |
+| Add or update a civic tech project or CSO | Use the [submission form](https://civictech.ph/civictools/submit). See [Directory entries](#directory-entries). |
 | Report a bug or a broken link | [Open an issue](https://github.com/bettergovph/civictech-ph/issues/new). |
 | Improve the code, design, or accessibility | Read [Development workflow](#development-workflow), then open a pull request. |
 | Improve a Filipino translation | Edit the strings in `src/data/i18n.ts` (interface) or `src/data/directoryI18n.ts` (directory summaries). |
-| Send a news tip, story pitch, or correction | Use the [contact form](https://civictech-ph.pages.dev/contact). |
+| Send a news tip, story pitch, or correction | Use the [contact form](https://civictech.ph/contact). |
 | Report a security vulnerability | **Don't open an issue.** Follow [SECURITY.md](SECURITY.md). |
 
 ## Reporting issues
@@ -67,7 +67,7 @@ Keep your branch up to date with `main` by rebasing or merging, whichever you pr
 - Use **function components and hooks**. Prefer small, readable components over clever abstractions.
 - **Match the surrounding code.** Follow the patterns of the file you're editing rather than introducing a new style.
 - **Don't add dependencies** without discussing them in an issue first. The project deliberately keeps its dependency list short.
-- **Never commit secrets,** `.env.local`, `.dev.vars`, or a `wrangler.toml` containing D1 IDs.
+- **Never commit secrets,** environment files, `.dev.vars`, or `.local/` data exports. `wrangler.jsonc` intentionally tracks the real D1/R2 binding identifiers; they are not credentials.
 
 ### Styling and design tokens
 
@@ -88,7 +88,7 @@ Keep your branch up to date with `main` by rebasing or merging, whichever you pr
 - Every user-facing string needs **both English (`en`) and Filipino (`fil`)** versions. Add them to `src/data/i18n.ts`, or use the `lang === 'en' ? … : …` pattern for one-off strings.
 - Don't machine-translate without a review. If you aren't confident in the Filipino, say so in your pull request so a fluent reviewer can check it.
 
-### Pages Functions (`functions/`)
+### Worker and API handlers (`worker/`, `functions/`)
 
 - Validate all input on the server, and return structured JSON errors.
 - Enforce authentication and roles on the server using `functions/_lib/clerkAuth.ts` and `functions/_lib/apiKeys.ts`. Client-side checks are only for convenience.
@@ -148,7 +148,7 @@ The Civic Tools & CSO directory is built from Markdown files:
 - Projects: `content/projects/<slug>/index.md`
 - Civil society organizations: `content/csos/<slug>/index.md`
 
-**The easiest way** to add or update an entry is the [submission form](https://civictech-ph.pages.dev/civictools/submit). It opens a pre-filled GitHub issue, and the `issue-to-pr` workflow turns it into a pull request for volunteer review.
+**The easiest way** to add or update an entry is the [submission form](https://civictech.ph/civictools/submit). It opens a pre-filled GitHub issue, and the `issue-to-pr` workflow turns it into a pull request for volunteer review.
 
 You can also add an entry directly in a pull request. Front matter looks like this:
 
@@ -173,7 +173,7 @@ Valid sectors are defined in `src/data/sectors.ts` and character limits in `src/
 
 ## Editorial contributions
 
-Articles, videos, and events are published through the Newsroom Studio (`/write`) by team members with `writer`, `editor`, or `admin` roles. They aren't submitted as pull requests. To pitch a story, share a tip, or request a correction, use the [contact form](https://civictech-ph.pages.dev/contact). All published work follows the [Editorial Standards](https://civictech-ph.pages.dev/editorial-standards) and [Corrections](https://civictech-ph.pages.dev/corrections) policies.
+Articles, videos, and events are published through the Newsroom Studio (`/write`) by team members with `writer`, `editor`, or `admin` roles. They aren't submitted as pull requests. To pitch a story, share a tip, or request a correction, use the [contact form](https://civictech.ph/contact). All published work follows the [Editorial Standards](https://civictech.ph/editorial-standards) and [Corrections](https://civictech.ph/corrections) policies.
 
 ## Security issues
 

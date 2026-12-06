@@ -4,11 +4,15 @@ import react from '@vitejs/plugin-react';
 export default defineConfig({
   plugins: [react()],
   server: {
+    host: '127.0.0.1',
+    port: 5164,
+    strictPort: true,
     proxy: {
       '/api': {
-        target: 'https://civictech-ph.pages.dev',
-        changeOrigin: true,
+        target: 'http://127.0.0.1:5563',
       },
+      '/media': { target: 'http://127.0.0.1:5563' },
     },
   },
+  preview: { host: '127.0.0.1', port: 5164, strictPort: true },
 });

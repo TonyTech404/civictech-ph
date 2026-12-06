@@ -1,8 +1,11 @@
 import { verifyClerkRequest } from '../_lib/clerkAuth';
+import type { D1Database } from '../_lib/apiKeys';
 
 interface Env {
+  DB?: D1Database;
   CLERK_SECRET_KEY?: string;
   CLERK_ISSUER?: string;
+  CLERK_AUTHORIZED_PARTIES?: string;
 }
 
 interface PagesContext {
@@ -37,7 +40,7 @@ export async function onRequestGet({ request, env }: PagesContext) {
     return json({ ok: false, error: 'CLERK_SECRET_KEY is not configured.' }, 503);
   }
 
-  const caller = await verifyClerkRequest(request, env.CLERK_ISSUER);
+  const caller = await verifyClerkRequest(request, env);
   if (!caller) {
     return json({ ok: false, error: 'Authentication required.' }, 401);
   }
@@ -83,11 +86,12 @@ export async function onRequestGet({ request, env }: PagesContext) {
 }
 
 export async function onRequestPatch({ request, env }: PagesContext) {
+  if (!env.DB) return json({ ok: false, error: 'Database is not configured.' }, 503);
   if (!env.CLERK_SECRET_KEY) {
     return json({ ok: false, error: 'CLERK_SECRET_KEY is not configured.' }, 503);
   }
 
-  const caller = await verifyClerkRequest(request, env.CLERK_ISSUER);
+  const caller = await verifyClerkRequest(request, env);
   if (!caller) {
     return json({ ok: false, error: 'Authentication required.' }, 401);
   }
@@ -133,6 +137,9 @@ export async function onRequestPatch({ request, env }: PagesContext) {
   if (!res.ok) {
     return json({ ok: false, error: 'Failed to update user role in Clerk.' }, 502);
   }
+
+  await env.DB.prepare("UPDATE api_keys SET revoked_at = datetime('now') WHERE user_id = ? AND revoked_at IS NULL")
+    .bind(userId).run();
 
   return json({ ok: true, userId, role: nextRole });
 }

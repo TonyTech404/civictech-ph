@@ -288,11 +288,11 @@ export const INFO_PAGES: Record<InfoPageSlug, InfoPageContent> = {
         paragraphs: {
           en: [
             'civictech.ph runs zero third-party advertising networks, behavioral tracking pixels, or data-broker scripts. We never sell, rent, or trade reader data.',
-            'To operate the platform reliably, we rely on essential infrastructure providers: Cloudflare Pages and D1 (hosting and database storage), Clerk (user authentication), Resend (transactional and newsletter email delivery), and GitHub (open-source code and public directory review). Each provider processes data solely as needed to deliver the service.',
+            'To operate the platform reliably, we rely on essential infrastructure providers: Cloudflare Workers, D1, R2, and Turnstile (hosting, database storage, images, and spam prevention), Clerk (user authentication), Resend (transactional and newsletter email delivery), and GitHub (open-source code and public directory review). Each provider processes data solely as needed to deliver the service.',
           ],
           fil: [
             'Walang third-party advertising network, behavioral tracking pixel, o data-broker script sa civictech.ph. Hindi kami kailanman nagbebenta o nagpapahiram ng datos ng mambabasa.',
-            'Upang mapatakbo nang maayos ang plataporma, gumagamit kami ng mga pangunahing tagapagbigay ng imprastraktura: Cloudflare Pages at D1 (hosting at database), Clerk (authentication), Resend (pagpapadala ng newsletter), at GitHub (open-source code at pagsusuri ng direktoryo).',
+            'Upang mapatakbo nang maayos ang plataporma, gumagamit kami ng mga pangunahing tagapagbigay ng imprastraktura: Cloudflare Workers, D1, R2, at Turnstile (hosting, database, imbakan ng larawan, at pag-iwas sa spam), Clerk (authentication), Resend (pagpapadala ng newsletter), at GitHub (open-source code at pagsusuri ng direktoryo).',
           ],
         },
       },

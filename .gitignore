@@ -4,3 +4,9 @@ dist
 *.local
 tsconfig.tsbuildinfo
 .dev.vars
+.dev.vars.*
+.env
+.env.*
+!.env.example
+.wrangler
+.local

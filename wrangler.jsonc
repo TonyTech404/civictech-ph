@@ -1,0 +1,72 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "civictech-ph",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": [
+      "/api",
+      "/api/*",
+      "/article/*",
+      "/media/*"
+    ]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "civictech-db",
+      "database_id": "705ab35f-4077-466f-b235-2ee81e059d0c",
+      "migrations_dir": "db/migrations"
+    }
+  ],
+  "dev": {
+    "ip": "127.0.0.1",
+    "port": 5563
+  },
+  "r2_buckets": [
+    {
+      "binding": "UPLOADS",
+      "bucket_name": "civictech-uploads"
+    }
+  ],
+  "routes": [
+    {
+      "pattern": "civictech.ph",
+      "custom_domain": true
+    }
+  ],
+  "workers_dev": false,
+  "vars": {
+    "SITE_URL": "https://civictech.ph",
+    "CLERK_AUTHORIZED_PARTIES": "https://civictech.ph"
+  },
+  "ratelimits": [
+    {
+      "name": "API_RATE_LIMITER",
+      "namespace_id": "20977101",
+      "simple": {
+        "limit": 180,
+        "period": 60
+      }
+    },
+    {
+      "name": "FORM_RATE_LIMITER",
+      "namespace_id": "20977102",
+      "simple": {
+        "limit": 5,
+        "period": 60
+      }
+    },
+    {
+      "name": "USER_RATE_LIMITER",
+      "namespace_id": "20977103",
+      "simple": {
+        "limit": 60,
+        "period": 60
+      }
+    }
+  ]
+}

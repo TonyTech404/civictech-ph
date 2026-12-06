@@ -30,6 +30,8 @@ interface D1Database {
 interface Env {
   DB?: D1Database;
   CLERK_ISSUER?: string;
+  CLERK_SECRET_KEY?: string;
+  CLERK_AUTHORIZED_PARTIES?: string;
 }
 
 interface PagesContext {
@@ -87,48 +89,10 @@ function canEditAny(role: string): boolean {
   return role === 'admin' || role === 'editor';
 }
 
-let ensuredPlacementColumns = false;
-
-async function ensurePlacementColumns(db: D1Database) {
-  if (ensuredPlacementColumns) return;
-  try {
-    await db.prepare('ALTER TABLE articles ADD COLUMN is_featured INTEGER NOT NULL DEFAULT 0').run();
-  } catch {
-    // Column already exists
-  }
-  try {
-    await db.prepare('ALTER TABLE articles ADD COLUMN is_long_read INTEGER NOT NULL DEFAULT 0').run();
-  } catch {
-    // Column already exists
-  }
-  try {
-    await db.prepare("ALTER TABLE articles ADD COLUMN author_bio TEXT NOT NULL DEFAULT ''").run();
-  } catch {
-    // Column already exists
-  }
-  try {
-    await db.prepare("ALTER TABLE articles ADD COLUMN event_date TEXT NOT NULL DEFAULT ''").run();
-  } catch {
-    // Column already exists
-  }
-  try {
-    await db.prepare("ALTER TABLE articles ADD COLUMN event_location TEXT NOT NULL DEFAULT ''").run();
-  } catch {
-    // Column already exists
-  }
-  try {
-    await db.prepare("ALTER TABLE articles ADD COLUMN event_url TEXT NOT NULL DEFAULT ''").run();
-  } catch {
-    // Column already exists
-  }
-  ensuredPlacementColumns = true;
-}
-
 export async function onRequestGet({ request, env }: PagesContext) {
   if (!env.DB) {
-    return json({ ok: true, articles: [] });
+    return json({ ok: false, error: 'D1 database binding (DB) is not configured.' }, 503);
   }
-  await ensurePlacementColumns(env.DB);
 
   const url = new URL(request.url);
   const category = (url.searchParams.get('category') || '').trim();
@@ -137,15 +101,25 @@ export async function onRequestGet({ request, env }: PagesContext) {
 
   if (slug) {
     const row = await env.DB.prepare(
-      `SELECT slug, category, kicker_en, kicker_fil, title_en, title_fil, deck_en, deck_fil,
+      `SELECT author_email, slug, category, kicker_en, kicker_fil, title_en, title_fil, deck_en, deck_fil,
               body_en, body_fil, author_name, author_bio, photo_url, status, is_featured, is_long_read,
               event_date, event_location, event_url, created_at, updated_at
        FROM articles
        WHERE slug = ?`
     )
       .bind(slug)
-      .first();
-    return json({ ok: true, article: row ?? null });
+      .first<Record<string, unknown>>();
+    if (!row) return json({ ok: false, error: 'Article not found.' }, 404);
+    if (row.status !== 'published') {
+      const user = await verifyApiOrClerkRequest(request, env);
+      const owner = String(row.author_email || '').trim().toLowerCase();
+      const own = user && owner && owner === (user.email || user.userId).trim().toLowerCase();
+      if (!user || !canWrite(user.role) || (!canEditAny(user.role) && !own)) {
+        return json({ ok: false, error: 'Article not found.' }, 404);
+      }
+    }
+    const { author_email: _privateEmail, ...article } = row;
+    return json({ ok: true, article });
   }
 
   if (includeDrafts) {
@@ -289,7 +263,6 @@ export async function onRequestPost({ request, env }: PagesContext) {
   }
 
   try {
-    await ensurePlacementColumns(env.DB);
     if (isFeatured) {
       await env.DB.prepare('UPDATE articles SET is_featured = 0 WHERE is_featured = 1').run();
     }
@@ -381,7 +354,6 @@ export async function onRequestPatch({ request, env }: PagesContext) {
     return json({ ok: false, error: 'Invalid JSON body.' }, 400);
   }
 
-  await ensurePlacementColumns(env.DB);
 
   if (typeof body.syncAuthorBio === 'string') {
     const authorIdentifier = user.email || user.userId;

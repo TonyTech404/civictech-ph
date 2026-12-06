@@ -46,7 +46,7 @@ We'll keep you updated, tell you when the issue is fixed, and credit you in the 
 **In scope**
 
 - The production site and its preview deployments built from this repository.
-- Cloudflare Pages Functions in `functions/`, including the REST API, the MCP server (`/api/mcp`), API-key handling, Clerk session and role checks, image uploads, the newsletter, and the contact form.
+- The Cloudflare Worker in `worker/` and API handlers in `functions/`, including the REST API, the MCP server (`/api/mcp`), API-key handling, Clerk session and role checks, image uploads, the newsletter, and the contact form.
 - Client-side code in `src/`, for example XSS through article content, search, or directory data.
 - Exposed secrets, tokens, or personal data in this repository or its build output.
 - The GitHub Actions workflow in `.github/workflows/`, for example injection through issue-form input.
@@ -72,8 +72,8 @@ If you're unsure whether something is allowed, ask us first through one of the r
 
 ## For contributors
 
-- Never commit secrets. `.env.local`, `.dev.vars`, and other `*.local` files are git-ignored. Put production secrets only in Cloudflare Pages settings.
-- Don't commit a `wrangler.toml` with real or placeholder IDs.
+- Never commit secrets. `.env.local`, `.dev.vars`, and other `*.local` files are git-ignored. Put production secrets in Cloudflare Worker settings or Wrangler secrets.
+- Track real resource binding IDs in `wrangler.jsonc`; never commit tokens, secret keys, private SQL dumps, or placeholder resource IDs.
 - Treat every article body, directory entry, and issue-form value as untrusted input. Escape it on output and validate it on the server.
 - Enforce role checks on the server in `functions/`. Client-side role gating is only a convenience.
 - If you think you've exposed a secret, tell the maintainers privately right away so it can be rotated.

@@ -1,3 +1,5 @@
+import { validEmail } from '../_lib/email';
+import { verifyTurnstile, type TurnstileConfig } from '../_lib/turnstile';
 interface D1PreparedStatement {
   bind(...values: unknown[]): D1PreparedStatement;
   run(): Promise<{ success: boolean }>;
@@ -7,7 +9,7 @@ interface D1Database {
   prepare(query: string): D1PreparedStatement;
 }
 
-interface Env {
+interface Env extends TurnstileConfig {
   DB?: D1Database;
   RESEND_API_KEY?: string;
   RESEND_FROM_EMAIL?: string;
@@ -51,7 +53,7 @@ export async function onRequestPost({ request, env }: PagesContext) {
     return json({ ok: false, error: 'D1 database binding (DB) is not configured.' }, 503);
   }
 
-  let body: { name?: string; email?: string; topic?: string; message?: string };
+  let body: { name?: string; email?: string; topic?: string; message?: string; turnstileToken?: string };
   try {
     body = (await request.json()) as typeof body;
   } catch {
@@ -59,15 +61,20 @@ export async function onRequestPost({ request, env }: PagesContext) {
   }
 
   // Single-line fields feed the email subject, so collapse any line breaks.
+  if (!body || typeof body !== 'object') return json({ ok: false, error: 'Invalid body.' }, 400);
   const name = (body.name || '').replace(/[\r\n]+/g, ' ').trim().slice(0, 120);
-  const email = (body.email || '').trim().toLowerCase().slice(0, 160);
+  const email = (body.email || '').trim().toLowerCase();
   const topic = (body.topic || 'General Inquiry').replace(/[\r\n]+/g, ' ').trim().slice(0, 80);
-  const message = (body.message || '').trim().slice(0, 4000);
+  const message = (body.message || '').trim();
+  if (message.length > 4000) return json({ ok: false, error: 'Message must be 4,000 characters or fewer.' }, 400);
 
-  if (!name || !email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !message) {
+  if (!name || !email || !validEmail(email) || !message) {
     return json({ ok: false, error: 'Name, valid email, and message are required.' }, 400);
   }
 
+  if (!await verifyTurnstile(request, body.turnstileToken, env, 'contact')) {
+    return json({ ok: false, error: 'Please complete the verification and try again.' }, 403);
+  }
   await ensureContactTable(env.DB);
   await env.DB.prepare(
     'INSERT INTO contact_messages (name, email, topic, message) VALUES (?, ?, ?, ?)'

@@ -104,7 +104,7 @@ function getRouteFromPath(): RouteState {
   return { kind: 'not-found' };
 }
 
-function getInitialLang(): Lang {
+export function getInitialLang(): Lang {
   try {
     const saved = window.localStorage.getItem('civictech-lang');
     if (saved === 'fil' || saved === 'en') return saved;
@@ -114,7 +114,7 @@ function getInitialLang(): Lang {
   return 'en';
 }
 
-export function App() {
+export function App({ onLanguageChange }: { onLanguageChange?: (lang: Lang) => void } = {}) {
   const [route, setRoute] = useState<RouteState>(getRouteFromPath);
   const [lang, setLang] = useState<Lang>(getInitialLang);
 
@@ -348,6 +348,7 @@ export function App() {
 
   const handleLangChange = (nextLang: Lang) => {
     setLang(nextLang);
+    onLanguageChange?.(nextLang);
     try {
       window.localStorage.setItem('civictech-lang', nextLang);
     } catch {
@@ -400,7 +401,7 @@ export function App() {
           color: '#555',
         }}
       >
-        <AuthenticateWithRedirectCallback signInForceRedirectUrl="/" signUpForceRedirectUrl="/" />
+        <AuthenticateWithRedirectCallback signInUrl="/login" signUpUrl="/signup" secondFactorUrl="/login" resetPasswordUrl="/login" signInForceRedirectUrl="/" signUpForceRedirectUrl="/" />
       </div>
     );
   }
@@ -454,7 +455,6 @@ export function App() {
         onOpenSubmit={(hash) => navigate({ kind: 'submit' }, hash)}
         onOpenCategory={(slug) => navigate({ kind: 'category', slug })}
         onOpenInfo={(slug) => navigate({ kind: 'info', slug })}
-        onSwitchMode={(mode) => navigate({ kind: 'auth', mode })}
       />
     );
   }

@@ -1,3 +1,4 @@
+import { renderNewsletterIssue } from '../lib/newsletterIssue';
 import { useAuth, useClerk, useUser } from '@clerk/react';
 import { useEffect, useState, type FormEvent, type MouseEvent } from 'react';
 import { Footer } from '../components/Footer';
@@ -234,9 +235,10 @@ function ClerkProfileContent({
     setNlBusy(true);
     const nextAction = nlActive ? 'unsubscribe' : 'subscribe';
     try {
+      const token = await getToken();
       const res = await fetch('/api/newsletter', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify({
           email: primaryEmail,
           lang,
@@ -1531,37 +1533,7 @@ function NewsletterStudioCard({
   const buildIssuePayload = () => {
     const origin = window.location.origin;
     const picked = stories.filter((s) => selectedSlugs.includes(s.slug));
-    const itemsHtml = picked
-      .map(
-        (s) =>
-          `<tr><td style="padding:16px 0;border-bottom:1px solid #E5E5E5;">
-            <p style="margin:0 0 4px;font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#0A44BD;">${s.kicker.en}</p>
-            <h3 style="margin:0 0 6px;font-family:Inter,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:20px;line-height:1.25;color:#111;"><a href="${origin}/article/${s.slug}" style="color:#111;text-decoration:none;">${s.title.en}</a></h3>
-            <p style="margin:0;font-size:14px;line-height:1.5;color:#444;">${s.deck.en}</p>
-          </td></tr>`
-      )
-      .join('');
-    const html = `<div style="background:#F7F8FA;padding:32px 16px;font-family:Inter,system-ui,sans-serif;color:#111;">
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:0 auto;background:#fff;border:1px solid #E5E5E5;border-top:4px solid #0A44BD;">
-        <tr><td style="padding:24px 32px;border-bottom:1px solid #E5E5E5;">
-          <p style="margin:0 0 6px;font-size:11px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#0A44BD;">Civic Tech PH Briefing</p>
-          <h1 style="margin:0;font-family:Inter,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:26px;font-weight:600;color:#111;">${subject}</h1>
-        </td></tr>
-        <tr><td style="padding:20px 32px 8px;font-size:15px;line-height:1.6;color:#222;">
-          <p style="margin:0;">${intro}</p>
-        </td></tr>
-        <tr><td style="padding:0 32px 24px;">
-          <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${itemsHtml}</table>
-        </td></tr>
-        <tr><td style="padding:16px 32px;background:#F7F8FA;border-top:1px solid #E5E5E5;font-size:12px;color:#666;">
-          Civic Tech by BetterGov.ph · <a href="${origin}/profile" style="color:#0A44BD;">Manage subscription</a>
-        </td></tr>
-      </table>
-    </div>`;
-    const text = `${subject}\n\n${intro}\n\n${picked
-      .map((s) => `- ${s.title.en}: ${origin}/article/${s.slug}`)
-      .join('\n')}`;
-    return { subject, html, text };
+    return renderNewsletterIssue(origin, subject, intro, picked);
   };
 
   const handleSend = async (isTest: boolean) => {
@@ -2481,7 +2453,7 @@ function ApiKeysCard({
                 </strong>
                 <p style={{ margin: '4px 0 0', color: '#444' }}>
                   {isEn
-                    ? 'Send Authorization: Bearer ctph_... on every MCP or REST request. Keys inherit your Clerk role (writer: read/draft/publish/update own articles/upload_image; editor: also update any article; admin: also delete_article). Keys do not auto-expire (max 10 active keys), revoking a key blocks access immediately, and there is no custom rate limit beyond Cloudflare Pages / GitHub API limits.'
+                    ? 'Send Authorization: Bearer ctph_... on every MCP or REST request. Keys inherit your Clerk role (writer: read/draft/publish/update own articles/upload_image; editor: also update any article; admin: also delete_article). Keys do not auto-expire (max 10 active keys), revoking a key blocks access immediately, and there is no custom rate limit beyond Cloudflare Workers storage and request limits.'
                     : 'Ilagay ang Authorization: Bearer ctph_... sa bawat MCP o REST request. Sumusunod ang key sa iyong Clerk role (writer: magbasa/mag-draft/mag-publish/mag-update ng sariling artikulo/upload_image; editor: mag-update ng kahit anong artikulo; admin: may delete_article din). Hindi nag-e-expire nang kusa ang mga key (max 10 aktibo), at agad napuputol ang access kapag ni-revoke.'}
                 </p>
               </div>
@@ -2532,7 +2504,7 @@ function ApiKeysCard({
                   <li><code>POST /api/articles</code> (<code>{'{ title, deck, content, ... }'}</code>) → <code>201 {'{ ok: true, slug, status }'}</code></li>
                   <li><code>PATCH /api/articles</code> (<code>{'{ slug, title, deck, content, updateAuthor?, ... }'}</code>) → <code>200 {'{ ok: true, slug, status }'}</code></li>
                   <li><code>DELETE /api/articles?slug=...</code> (admin) → <code>200 {'{ ok: true, deleted }'}</code></li>
-                  <li><code>POST /api/upload-image</code> (<code>{'{ base64, mimeType, filename }'}</code>, raw base64) → <code>200 {'{ ok: true, url, path }'}</code></li>
+                  <li><code>POST /api/upload-image</code> (<code>{'{ base64, mimeType, filename }'}</code>, raw base64) → <code>201 {'{ ok: true, url, path }'}</code></li>
                 </ul>
                 <p style={{ margin: '6px 0 0', color: '#444' }}>
                   <strong>{isEn ? 'Categories:' : 'Mga Kategorya:'}</strong>{' '}

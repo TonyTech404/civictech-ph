@@ -1,13 +1,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { loadEnv } from 'vite';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
 const distDir = path.join(rootDir, 'dist');
 const baseHtmlPath = path.join(distDir, 'index.html');
 
-const SITE_URL = 'https://civictech-ph.pages.dev';
+const SITE_URL = (process.env.VITE_SITE_URL || loadEnv('production', rootDir, 'VITE_').VITE_SITE_URL || 'https://civictech.ph').replace(/\/+$/, '');
 const OG_IMAGE = `${SITE_URL}/og-image.jpg`;
 
 const ROUTES = [
@@ -169,6 +170,7 @@ ${ROUTES.filter((r) => !r.noindex).map(
 </urlset>
 `;
 fs.writeFileSync(path.join(distDir, 'sitemap.xml'), sitemap, 'utf8');
+fs.writeFileSync(path.join(distDir, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`, 'utf8');
 
 console.log(
   `Pre-rendered SEO HTML for ${ROUTES.length} routes + sitemap.xml (${ROUTES.filter((r) => !r.noindex).length} URLs)`

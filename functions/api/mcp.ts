@@ -1,3 +1,4 @@
+import { fetchRemoteImage } from '../_lib/remoteImages';
 import type { D1Database } from '../_lib/apiKeys';
 import { verifyApiOrClerkRequest } from '../_lib/clerkAuth';
 import {
@@ -11,9 +12,9 @@ import { onRequestPost as uploadImage } from './upload-image';
 interface Env {
   DB?: D1Database;
   CLERK_ISSUER?: string;
-  GITHUB_ASSETS_TOKEN?: string;
-  GITHUB_ASSETS_REPO?: string;
-  GITHUB_ASSETS_BRANCH?: string;
+  CLERK_SECRET_KEY?: string;
+  CLERK_AUTHORIZED_PARTIES?: string;
+  UPLOADS?: R2Bucket;
 }
 
 interface PagesContext {
@@ -161,12 +162,12 @@ const TOOLS = [
   {
     name: 'upload_image',
     description:
-      'Upload an image (via base64 or an existing imageUrl) to the civictech.ph CDN and return the public jsDelivr URL for use in create_article/update_article.',
+      'Upload an image (via base64 or an existing imageUrl) to Cloudflare R2 and return its public /media URL for use in create_article/update_article.',
     inputSchema: {
       type: 'object',
       properties: {
         base64: { type: 'string', description: 'Base64-encoded image bytes (without data: prefix)' },
-        imageUrl: { type: 'string', description: 'Public http(s) image URL to mirror onto the civictech.ph CDN' },
+        imageUrl: { type: 'string', description: 'HTTPS image URL from images.unsplash.com, cdn.jsdelivr.net, raw.githubusercontent.com, upload.wikimedia.org, or civictech.ph. Other images must use base64 upload.' },
         mimeType: {
           type: 'string',
           enum: ['image/webp', 'image/jpeg', 'image/png'],
@@ -210,6 +211,10 @@ export async function onRequestPost({ request, env }: PagesContext) {
     return jsonRpcError(null, -32700, 'Parse error: Invalid JSON.', 400);
   }
 
+  if (!rpc || typeof rpc !== 'object' || Array.isArray(rpc) || typeof rpc.method !== 'string' ||
+    (rpc.params !== undefined && (!rpc.params || typeof rpc.params !== 'object' || Array.isArray(rpc.params)))) {
+    return jsonRpcError(null, -32600, 'Invalid request.', 400);
+  }
   const { id, method, params } = rpc;
 
   if (method === 'initialize') {
@@ -389,18 +394,9 @@ export async function onRequestPost({ request, env }: PagesContext) {
         const filename = typeof args.filename === 'string' ? args.filename.trim() : 'article-cover';
 
         if (!base64 && typeof args.imageUrl === 'string' && args.imageUrl.trim()) {
-          const imgRes = await fetch(args.imageUrl.trim());
-          if (!imgRes.ok) {
-            return jsonRpcResult(
-              id,
-              toolText({ error: `Failed to fetch imageUrl (${imgRes.status}).` }, true)
-            );
-          }
-          const contentType = (imgRes.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
-          if (!mimeType) {
-            mimeType = contentType || 'image/jpeg';
-          }
-          const buf = new Uint8Array(await imgRes.arrayBuffer());
+          const image = await fetchRemoteImage(args.imageUrl.trim());
+          if (!mimeType) mimeType = image.mimeType;
+          const buf = image.bytes;
           let binary = '';
           const CHUNK = 0x8000;
           for (let i = 0; i < buf.length; i += CHUNK) {

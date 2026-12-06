@@ -1,3 +1,4 @@
+import { Turnstile } from '../components/Turnstile';
 import { useUser } from '@clerk/react';
 import { useState, type FormEvent } from 'react';
 import { Footer } from '../components/Footer';
@@ -22,6 +23,8 @@ interface NewsletterPageProps {
 function NewsletterSignupCard({ lang, firstName }: { lang: Lang; firstName?: string }) {
   const t = TRANSLATIONS[lang];
   const isEn = lang === 'en';
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const [verificationReset, setVerificationReset] = useState(0);
   const [email, setEmail] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [subscribedEmail, setSubscribedEmail] = useState<string | null>(null);
@@ -37,18 +40,19 @@ function NewsletterSignupCard({ lang, firstName }: { lang: Lang; firstName?: str
       const res = await fetch('/api/newsletter', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: clean, lang, firstName: firstName || undefined }),
+        body: JSON.stringify({ email: clean, lang, turnstileToken, firstName: firstName || undefined }),
       });
       const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
-      if (!res.ok && data.error) {
-        setError(data.error);
+      if (!res.ok || !data.ok) {
+        setError(data.error || (isEn ? 'Could not submit. Please try again.' : 'Hindi naisumite. Pakisubukang muli.'));
         return;
       }
       setSubscribedEmail(clean);
     } catch {
-      setSubscribedEmail(clean);
+      setError(isEn ? 'Network error. Please try again.' : 'May error sa koneksyon. Pakisubukang muli.');
     } finally {
       setSubmitting(false);
+      setVerificationReset(value => value + 1);
     }
   };
 
@@ -110,13 +114,13 @@ function NewsletterSignupCard({ lang, firstName }: { lang: Lang; firstName?: str
         >
           <p style={{ margin: 0, fontWeight: 600 }}>
             {isEn
-              ? `You're subscribed (${subscribedEmail}).`
-              : `Naka-subscribe ka na (${subscribedEmail}).`}
+              ? `Check your inbox (${subscribedEmail}).`
+              : `Tingnan ang iyong inbox (${subscribedEmail}).`}
           </p>
           <p style={{ margin: '4px 0 0', fontSize: 13, color: '#555' }}>
             {isEn
-              ? 'Check your inbox for a welcome note from Civic Tech PH.'
-              : 'Tingnan ang iyong inbox para sa mensaheng pagbati mula sa Civic Tech PH.'}
+              ? 'If confirmation is needed, follow the link in your email to finish subscribing.'
+              : 'Kung kailangan ng kumpirmasyon, sundan ang link sa iyong email upang makumpleto ang subscription.'}
           </p>
           <button
             type="button"
@@ -164,9 +168,10 @@ function NewsletterSignupCard({ lang, firstName }: { lang: Lang; firstName?: str
               boxSizing: 'border-box',
             }}
           />
+          <Turnstile action="newsletter" onToken={setTurnstileToken} resetKey={verificationReset} />
           <button
             type="submit"
-            disabled={submitting}
+            disabled={submitting || !turnstileToken}
             style={{
               width: '100%',
               minHeight: 46,
