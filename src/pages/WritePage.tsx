@@ -667,13 +667,16 @@ function WriteStudio({
               <div style={{ display: 'flex', gap: 8, alignItems: 'stretch' }}>
                 <input
                   id="write-photo"
-                  type="url"
+                  type={category === 'videos' ? 'url' : 'text'}
+                  inputMode="url"
+                  pattern={category === 'videos' ? undefined : String.raw`(?:https?:\/\/[^\s\\]+|\/(?!\/)[^\s\\]*)`}
+                  title={isEn ? 'Use an http:// or https:// URL, or a site path starting with /.' : 'Gumamit ng http:// o https:// URL, o path na nagsisimula sa /.'}
                   value={photoUrl}
                   onChange={(e) => setPhotoUrl(e.target.value)}
                   placeholder={
                     category === 'videos'
                       ? 'https://youtube.com/watch?v=... or https://example.com/video.mp4'
-                      : 'https://example.com/photo.jpg'
+                      : '/media/images/photo.webp or https://example.com/photo.jpg'
                   }
                   style={{ ...inputStyle, flex: 1, minWidth: 0 }}
                 />
