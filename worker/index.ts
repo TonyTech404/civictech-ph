@@ -11,6 +11,7 @@ import * as unsubscribe from '../functions/api/newsletter/unsubscribe';
 import * as uploadImage from '../functions/api/upload-image';
 import * as users from '../functions/api/users';
 import { onRequestGet as articlePage } from '../functions/article/[slug]';
+import { articlesSitemap, rssFeed } from '../functions/feeds';
 import { serveMedia } from './media';
 
 export interface Env {
@@ -82,6 +83,10 @@ export default {
         }
       } else if (path.startsWith('/media/')) {
         response = await serveMedia(request, env.UPLOADS);
+      } else if (path === '/feed.xml' || path === '/sitemap-articles.xml') {
+        response = method === 'GET'
+          ? await (path === '/feed.xml' ? rssFeed : articlesSitemap)({ request, env })
+          : new Response('Method not allowed', { status: 405, headers: { Allow: 'GET, HEAD' } });
       } else {
         const article = path.match(/^\/article\/([^/]+)$/);
         response = article && method === 'GET'

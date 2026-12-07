@@ -25,8 +25,8 @@ def prepare(source, destination):
     expected.executescript((ROOT / 'db/schema.sql').read_text())
     tables = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
     if not {'articles', 'newsletter_subscribers', 'site_settings', 'api_keys'}.issubset(tables):
-        raise ValueError('Dump is missing required CivicTech tables.')
-    lines = ['-- Private CivicTech data export. Do not commit this file.']
+        raise ValueError('Dump is missing required CivicTech Journal tables.')
+    lines = ['-- Private CivicTech Journal data export. Do not commit this file.']
     counts = {}
     for table in TABLES:
         if table not in tables:

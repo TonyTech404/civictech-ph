@@ -157,7 +157,7 @@ export function ArticlePage({
 
   useEffect(() => {
     if (d1Article) {
-      document.title = `${d1Article.title[lang]} — Civic Tech`;
+      document.title = `${d1Article.title[lang]} — CivicTech Journal`;
     }
   }, [d1Article, lang]);
 

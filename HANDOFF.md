@@ -6,9 +6,11 @@
 
 **Author/editor update (2026-12-07):** Deployment `86ff4309-51ab-4b28-a82f-00f7b4ec1fc4` adds admin-only author transfers and accepts relative R2 cover-image paths in the editor. Follow-up changes are reviewed separately on `codex/article-author-transfer` and `codex/legacy-cover-url`; see the current runbook for verification. The sections below retain historical implementation notes.
 
+**CivicTech Journal rebrand (2026-12-07):** The publication is now **CivicTech Journal** ("CivicTech" is one word) at `https://civictech.ph/`. `branding/` holds only the `civictech-journal_civictech-journal-*` assets; `npm run brand:assets` regenerates every derived file in `public/` (favicons, app icons, and the PNG logo for Worker-rendered pages). The social card is the supplied `public/civictech-opengraph.png` (1200 × 630). The header shows the CivicTech Journal lockup alone, 40px tall (34px on mobile); BetterGov.ph is credited in the footer's legal bar, after Terms of Use, as "A Project of" plus the white `branding/bettergovph-logo.svg` (36px, 32px on mobile) linking to https://bettergov.ph/ in a new tab. The footer logo is 48px (44px on mobile). SEO/GEO/AEO: site-wide `NewsMediaOrganization` + `WebSite` JSON-LD in `index.html`, per-page `WebPage`/`BreadcrumbList` JSON-LD from `scripts/prerender-seo.mjs`, `NewsArticle` JSON-LD and article meta from the Worker, a sitemap index (`/sitemap.xml` → `/sitemap-pages.xml` + live `/sitemap-articles.xml`), an RSS feed at `/feed.xml`, and `public/llms.txt`. The newsletter is **The CivicTech Journal Weekly**, and its confirmation page now uses the same branded shell as the unsubscribe page.
+
 **Last updated:** 2026-11-29
 **Repository:** `https://github.com/bettergovph/civictech-ph` (branch `main`)
-**Staging URL:** `https://civictech-ph.pages.dev/`
+**Production URL:** `https://civictech.ph/` (the legacy Pages staging URL `https://civictech-ph.pages.dev/` is no longer canonical)
 **Local project path:** `/Users/brucedlc/.gemini/antigravity/scratch/civictech-ph`
 
 ---
@@ -16,7 +18,7 @@
 ## 1. Tech Stack & Architecture
 - **Frontend:** Vite + React 19 + TypeScript (`npm run build` runs `sync:directory` → `tsc -b && vite build` → `scripts/prerender-seo.mjs` for 25 SEO routes + `sitemap.xml`).
   - **Local Dev Proxy (`vite.config.ts`):** Proxies `/api/*` to `https://civictech-ph.pages.dev` during `npm run dev` so `localhost:5173` loads live D1 articles, videos, events, and banners.
-- **Styling & Typography:** `src/index.css` design tokens (`:root`) + inline styles; **Inter** only (Google Fonts variable `opsz`/`wght`, exposed as `--font-sans`); official CivicTech brand blue `#0A44BD` (`--brand`); brand-blue footer with the dark-background wordmark; official logos imported from `branding/` via `src/brand.ts`; sharp `0px` corners; universal `1380px` desktop container width, including article pages (`720px` reading column between a share/contents rail and an author/latest/directory rail; `760px` submit form, `440px` auth card); uniform `40px` desktop / `28px` mobile `h1` page titles; bilingual **English | Filipino** (`en` | `fil`).
+- **Styling & Typography:** `src/index.css` design tokens (`:root`) + inline styles; **Inter** only (Google Fonts variable `opsz`/`wght`, exposed as `--font-sans`); official CivicTech Journal brand blue `#0A44BD` (`--brand`); brand-blue footer with the dark-background wordmark; official logos imported from `branding/` via `src/brand.ts`; sharp `0px` corners; universal `1380px` desktop container width, including article pages (`720px` reading column between a share/contents rail and an author/latest/directory rail; `760px` submit form, `440px` auth card); uniform `40px` desktop / `28px` mobile `h1` page titles; bilingual **English | Filipino** (`en` | `fil`).
   - *Article reader:* header text and body share a centered `720px` measure (`.article-measure`); hero media stays at the full `1020px` column.
   - *Constraints:* Keep desktop layout untouched unless asked; no global `box-sizing: border-box` in `src/index.css`; tablet rules under `@media (min-width: 769px) and (max-width: 1160px)` (with portrait tablet `769px–1100px` switching automatically to the hamburger menu); mobile rules under `@media (max-width: 768px)` (`overflow-x: clip` on `html, body` so sticky header works).
   - *Touch Feedback:* Universal `:active` press feedback (`scale: 0.975`, `opacity: 0.85`, `touch-action: manipulation`, respecting `prefers-reduced-motion`) applied to all `<button>` elements and button-styled links (`.info-cta`, `.site-auth-btn`, `.profile-cta`, `.btn-press`).
@@ -33,9 +35,9 @@
 - **Desktop Top Nav:** `Home` (`/`) | `Articles` (`/category`) | `Videos` | `Events` | `Civic Tools & CSO` (`/civictools`) | `Newsletter` (`/newsletter`) | `Contact` (`/contact`).
   - **Concise Filipino Header Labels:** `Tahanan` | `Artikulo` | `Bidyo` | `Kaganapan` | `Civic Tool at CSO` | `Newsletter` | `Ugnayan` (category pages & section headings retain `Mga Bidyo` and `Mga Kaganapan`).
 - **Mobile Drawer (`MobileMenu.tsx`):** `Opinion` moved into `Articles` subcategories; `Newsletter` removed from the drawer list and `Subscribe` button wired directly to `/newsletter`; language dropdown renders as an absolute overlay (`position: 'absolute'`) so toggling it does not shift menu items below.
-- **Brand Lockup (`SiteHeader.tsx`):** CivicTech logo with `by BetterGov.ph` (sentence case, `t.byPrefix` → `ng` in Filipino) set beneath it at every breakpoint, left-aligned to the wordmark's "C". Logo height comes from `--brand-logo-h` (30px desktop/tablet, 26px mobile); the BetterGov.ph link keeps a 24px target.
+- **Brand Lockup (`SiteHeader.tsx`):** The CivicTech Journal logo on its own (no endorsement line). Logo height comes from `--brand-logo-h` (40px desktop/tablet, 34px mobile).
 - **Footer Brand Column (`Footer.tsx`):** Logo, description (`t.footer.desc`), and BetterGov.ph social icons (LinkedIn, Facebook, Instagram from `SOCIAL_LINKS` in `src/brand.ts`) as 40px square links (44px on mobile) that open in a new tab with descriptive `aria-label`s.
-- **Footer Legal Bar (`Footer.tsx`):** `© 2026 CivicTech by BetterGov.ph. Code: MIT · Content: CC BY 4.0.` (license URLs in `LICENSES`, `src/brand.ts`) and `Privacy Policy` (`/privacy`) + `Terms of Use` (`/terms`), stacked and center-aligned on mobile.
+- **Footer Legal Bar (`Footer.tsx`):** `© 2026 CivicTech Journal. Code: MIT · Content: CC BY 4.0.` (license URLs in `LICENSES`, `src/brand.ts`) on the left; on the right, `Privacy Policy` (`/privacy`) + `Terms of Use` (`/terms`), then a hairline and the BetterGov.ph credit: `A Project of` (`t.footer.projectOf`, `Isang Proyekto ng` in Filipino) and `BRAND.parentLogo` linking to `https://bettergov.ph/` (`target="_blank" rel="noopener noreferrer"`, with an sr-only new-tab note). Negative margins on `.footer-parent-link` cancel the artwork's built-in clear space. Stacked and center-aligned on mobile and tablet portrait, with the credit on its own line.
 - **Accessibility:** Keyboard-focusable **Skip to content** link (`.skip-link` → `#main-content`), homepage visually hidden `<h1>`, CSS `.article-lead-p::first-letter` drop cap, and dedicated **404 / Page not found** view in `App.tsx`.
 - **Clerk Avatar Menu (`AdminUserButton`):** Role-gated shortcuts for `Newsroom` (`/write`), `Newsletter` (`/profile?panel=newsletter`), `Team Roles` (`/profile?panel=team`), and `Manage Banner` (`/profile?panel=banners`).
 
@@ -49,7 +51,7 @@
 - **Legal & Info Pages (`src/data/infoPages.ts`, `InfoPage.tsx`):**
   - Bilingual **Privacy Policy** (`/privacy`, aligned with Philippine RA 10173), **Terms of Use** (`/terms`), expanded **Corrections** (`/corrections`, covering articles, Opinion, Videos, Events, `/civictools`, newsletter dispatches, and translations), **Our Mission** (`/mission`), **Editorial Standards** (`/editorial-standards`), and **Volunteer** (`/volunteer`), all sharing the `1380px` desktop width and `16px` body / `40px` (`28px` mobile) title typography.
 - **Newsletter & About (`/newsletter`, `NewsletterPage.tsx`) & Contact (`/contact`, `ContactPage.tsx`):**
-  - Both aligned to `1380px` desktop width and uniform `16px` body copy (`About Civic Tech PH`, `Our Mission`, `Our Vision`).
+  - Both aligned to `1380px` desktop width and uniform `16px` body copy (`About CivicTech Journal`, `Our Mission`, `Our Vision`).
 - **Article Reader (`ArticlePage.tsx`, `RichBody.tsx`):**
   - Semantic HTML5 `<article>` structure (`<header>`, `<section>`, `<footer>` author block).
   - Admin-only `Edit article` button in the article meta bar routing directly to `/write?edit=<slug>`.
@@ -83,7 +85,7 @@
 
 ## 4. Pending / Next Steps
 1. **Production Custom Domain (`civictech.ph`), Clerk Live Keys & Resend Domain:**
-   - Point `civictech.ph` in Cloudflare Pages and update `SITE_URL` (`index.html`, `public/robots.txt`, `src/data/seo.ts`, `scripts/prerender-seo.mjs`) from `civictech-ph.pages.dev` to `https://civictech.ph`.
+   - ~~Point `civictech.ph` and update `SITE_URL`~~ Done: the Worker serves `https://civictech.ph`, which is the canonical origin in all metadata.
    - Swap Clerk `pk_test_` / `sk_test_` for `pk_live_` / `sk_live_` (requires custom domain; update `DEFAULT_CLERK_ISSUER` / `CLERK_ISSUER` in `functions/_lib/clerkAuth.ts`).
    - Verify `civictech.ph` (or `mail.bettergov.ph`) in Resend DNS and set `RESEND_FROM_EMAIL` + `CONTACT_TO_EMAIL` so Newsletter & Contact emails deliver live.
 2. **Analytics:** Enable Cloudflare Web Analytics in the Cloudflare Dashboard.

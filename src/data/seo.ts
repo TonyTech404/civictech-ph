@@ -10,26 +10,29 @@ export interface PageSeo {
 }
 
 export const SITE_URL = (import.meta.env.VITE_SITE_URL || 'https://civictech.ph').replace(/\/+$/, '');
-export const DEFAULT_OG_IMAGE = `${SITE_URL}/og-image.jpg`;
+export const DEFAULT_OG_IMAGE = `${SITE_URL}/civictech-opengraph.png`;
+
+/** Robots directive for indexable pages; must match the default in `index.html`. */
+export const DEFAULT_ROBOTS = 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
 
 export const ROUTE_SEO: Record<'home' | 'civictools' | 'submit' | 'article', PageSeo> = {
   home: {
     path: '/',
     title: {
-      en: 'Civic Tech - An Independent Newsroom by BetterGov.ph',
-      fil: 'Civic Tech - Malayang Newsroom ng BetterGov.ph',
+      en: 'CivicTech Journal — An Independent Newsroom by BetterGov.ph',
+      fil: 'CivicTech Journal — Malayang Newsroom ng BetterGov.ph',
     },
     description: {
-      en: 'A directory of Philippine civic tech projects and Civil Society Organizations (CSOs) across 15 sectors, plus independent reporting on open data and digital government.',
-      fil: 'Direktoryo ng mga proyektong civic tech at Civil Society Organization (CSO) sa 15 sektor sa Pilipinas, kasama ang malayang pag-uulat sa bukas na datos at digital na gobyerno.',
+      en: 'Independent reporting on Philippine civic tech, open data, and digital government, plus a directory of 200+ civic tech projects and CSOs. By BetterGov.ph.',
+      fil: 'Malayang pag-uulat tungkol sa civic tech, bukas na datos, at digital na pamahalaan sa Pilipinas, kasama ang direktoryo ng 200+ proyektong civic tech at CSO. Ng BetterGov.ph.',
     },
     type: 'website',
   },
   civictools: {
     path: '/civictools',
     title: {
-      en: 'Civic Tech & CSO Directory — Civic Tech by BetterGov.ph',
-      fil: 'Direktoryo ng Civic Tech at CSO — Civic Tech ng BetterGov.ph',
+      en: 'Civic Tech & CSO Directory — CivicTech Journal',
+      fil: 'Direktoryo ng Civic Tech at CSO — CivicTech Journal',
     },
     description: {
       en: 'Explore 200+ Philippine civic tech projects and Civil Society Organizations (CSOs) across 15 public-interest sectors.',
@@ -40,20 +43,20 @@ export const ROUTE_SEO: Record<'home' | 'civictools' | 'submit' | 'article', Pag
   submit: {
     path: '/civictools/submit',
     title: {
-      en: 'Submit a Project or CSO — Civic Tech by BetterGov.ph',
-      fil: 'Magsumite ng Proyekto o CSO — Civic Tech ng BetterGov.ph',
+      en: 'Submit a Project or CSO — CivicTech Journal',
+      fil: 'Magsumite ng Proyekto o CSO — CivicTech Journal',
     },
     description: {
-      en: 'Share a Philippine civic tech project or Civil Society Organization (CSO) for the civictech.ph directory.',
-      fil: 'Magbahagi ng proyektong civic tech o Civil Society Organization (CSO) para sa direktoryo ng civictech.ph.',
+      en: 'Share a Philippine civic tech project or Civil Society Organization (CSO) for the CivicTech Journal directory.',
+      fil: 'Magbahagi ng proyektong civic tech o Civil Society Organization (CSO) para sa direktoryo ng CivicTech Journal.',
     },
     type: 'website',
   },
   article: {
     path: '/article',
     title: {
-      en: 'The volunteers rebuilding how Filipinos read the national budget — Civic Tech',
-      fil: 'Ang mga boluntaryong nagbabago kung paano binabasa ng Pilipino ang pambansang badyet — Civic Tech',
+      en: 'The volunteers rebuilding how Filipinos read the national budget — CivicTech Journal',
+      fil: 'Ang mga boluntaryong nagbabago kung paano binabasa ng Pilipino ang pambansang badyet — CivicTech Journal',
     },
     description: {
       en: 'A loose network of engineers, researchers and students is turning thousands of pages of appropriations into something anyone can search, compare and question.',
@@ -95,10 +98,10 @@ export function applyDocumentSeo(seo: PageSeo, lang: Lang = 'en') {
   }
   canonical.setAttribute('href', `${SITE_URL}${seo.path}`);
 
-  const robots = document.head.querySelector<HTMLMetaElement>('meta[name="robots"]');
-  if (seo.noindex) {
-    setMeta('meta[name="robots"]', 'name', 'robots', 'noindex');
-  } else if (robots) {
-    robots.remove();
-  }
+  setMeta('meta[name="robots"]', 'name', 'robots', seo.noindex ? 'noindex' : DEFAULT_ROBOTS);
+
+  // Per-page JSON-LD from the build step or the Worker describes the URL that was first
+  // loaded. Drop it once the app shows a different path so it never mislabels a page.
+  const pageLd = document.getElementById('ld-page');
+  if (pageLd && pageLd.dataset.path !== seo.path) pageLd.remove();
 }

@@ -1,6 +1,6 @@
 # Code of Conduct
 
-CivicTech is a public-interest project. Volunteers, reporters, maintainers, civil society organizations, and readers come here to make government information more usable for every Filipino. That only works when everyone feels safe to take part, disagree, and learn. This Code of Conduct is adapted from the [Contributor Covenant](https://www.contributor-covenant.org/), version 2.1, with additions for our civic and editorial work.
+CivicTech Journal is a public-interest project. Volunteers, reporters, maintainers, civil society organizations, and readers come here to make government information more usable for every Filipino. That only works when everyone feels safe to take part, disagree, and learn. This Code of Conduct is adapted from the [Contributor Covenant](https://www.contributor-covenant.org/), version 2.1, with additions for our civic and editorial work.
 
 ## Our pledge
 
@@ -34,12 +34,12 @@ Because our work touches public institutions, public officials, and public data,
 - **Debate ideas, not people.** You can criticize policies, systems, and public decisions firmly and on the record. Don't target individuals, including public servants, with harassment, threats, or abuse.
 - **No doxxing.** Don't use project spaces to compile or spread personal information about anyone, even if it appears in a public dataset, beyond what's needed for legitimate, published public-interest reporting.
 - **Disclose conflicts of interest.** If you contribute directory entries, articles, or reviews about an organization or project you work for, fund, or are affiliated with, say so.
-- **Stay accurate.** Don't knowingly add false or misleading information to the directory, documentation, or editorial content. If you find an error, use the [corrections process](https://civictech-ph.pages.dev/corrections).
+- **Stay accurate.** Don't knowingly add false or misleading information to the directory, documentation, or editorial content. If you find an error, use the [corrections process](https://civictech.ph/corrections).
 - **Protect sources and users.** Don't try to identify confidential sources, subscribers, or contact-form senders.
 
 ## Scope
 
-This Code of Conduct applies in all community spaces, including this repository's issues, pull requests, and discussions, the BetterGov.ph Discord and Facebook group when you're discussing CivicTech, and community events. It also applies when someone is officially representing the community in public spaces, for example by using an official account or acting as an appointed representative at an online or offline event.
+This Code of Conduct applies in all community spaces, including this repository's issues, pull requests, and discussions, the BetterGov.ph Discord and Facebook group when you're discussing CivicTech Journal, and community events. It also applies when someone is officially representing the community in public spaces, for example by using an official account or acting as an appointed representative at an online or offline event.
 
 ## Enforcement responsibilities
 
@@ -51,8 +51,8 @@ Community leaders have the right and responsibility to remove, edit, or reject c
 
 If you experience or witness unacceptable behavior, report it privately to the community leaders:
 
-- through the site's [contact form](https://civictech-ph.pages.dev/contact) (topic **General Inquiry**, starting your message with "Code of Conduct"), or
-- by direct message to a CivicTech maintainer or BetterGov.ph organizer on the BetterGov.ph [Discord](https://discord.gg/bettergovph).
+- through the site's [contact form](https://civictech.ph/contact) (topic **General Inquiry**, starting your message with "Code of Conduct"), or
+- by direct message to a CivicTech Journal maintainer or BetterGov.ph organizer on the BetterGov.ph [Discord](https://discord.gg/bettergovph).
 
 All complaints will be reviewed and investigated promptly and fairly. Community leaders are obligated to respect the privacy and security of the reporter of any incident. Leaders with a conflict of interest in a report will step aside from handling it.
 
@@ -86,7 +86,7 @@ Community leaders will follow these Community Impact Guidelines in determining t
 
 ## Attribution
 
-This Code of Conduct is adapted from the [Contributor Covenant](https://www.contributor-covenant.org), version 2.1, available at <https://www.contributor-covenant.org/version/2/1/code_of_conduct.html>. The "Civic and editorial conduct" section is specific to CivicTech.
+This Code of Conduct is adapted from the [Contributor Covenant](https://www.contributor-covenant.org), version 2.1, available at <https://www.contributor-covenant.org/version/2/1/code_of_conduct.html>. The "Civic and editorial conduct" section is specific to CivicTech Journal.
 
 Community Impact Guidelines were inspired by [Mozilla's code of conduct enforcement ladder](https://github.com/mozilla/diversity).
 

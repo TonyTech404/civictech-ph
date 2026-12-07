@@ -1,4 +1,9 @@
+# CivicTech Journal — https://civictech.ph/
+# Replaced at build time by scripts/prerender-seo.mjs (keep the two in sync).
 User-agent: *
 Allow: /
+Disallow: /write
+Disallow: /profile
+Disallow: /sso-callback
 
 Sitemap: https://civictech.ph/sitemap.xml

@@ -238,7 +238,7 @@ export async function onRequestPost({ request, env }: PagesContext) {
     return jsonRpcError(
       id,
       -32001,
-      'Unauthorized. Provide a valid Civic Tech PH API key via Authorization: Bearer ctph_...',
+      'Unauthorized. Provide a valid CivicTech Journal API key via Authorization: Bearer ctph_...',
       401
     );
   }

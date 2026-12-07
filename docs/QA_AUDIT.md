@@ -58,19 +58,17 @@ None. H1 (newsletter unsubscribe link) is fixed as F13.
 - **Impact:** There's no defense in depth against script injection.
 - **Fix:** Deploy a `Content-Security-Policy-Report-Only` header in `_headers` first. It should allow `'self'`, the Clerk frontend API domains, `fonts.googleapis.com`, `fonts.gstatic.com`, `cdn.jsdelivr.net`, `img.youtube.com`, and YouTube embed frames. Watch the reports, then enforce. Use Report-Only first because Clerk needs several domains that can only be confirmed in production.
 
-**M4. Articles aren't in the sitemap, and article pages lack `NewsArticle` structured data.**
+**M4. Articles aren't in the sitemap, and article pages lack `NewsArticle` structured data.** *Resolved in the CivicTech Journal rebrand (see below).*
 - **Impact:** Article discovery depends on crawlers rendering JavaScript, and article pages aren't eligible for rich results.
-- **Fix:**
-  - Add a `functions/sitemap.xml.ts` that lists published articles from D1 with `lastmod`, alongside the static routes.
-  - In `functions/article/[slug].ts`, append `NewsArticle` JSON-LD (headline, description, image, datePublished, author, publisher) with `HTMLRewriter`, escaping `<` in the JSON.
+- **Resolution:** `/sitemap.xml` is now an index of `/sitemap-pages.xml` (static routes) and `/sitemap-articles.xml` (published articles and author archives from D1, with `lastmod` and images). `functions/article/[slug].ts` writes `NewsArticle` (or `OpinionNewsArticle`) and `BreadcrumbList` JSON-LD with `HTMLRewriter`, escaping `<`, `>`, and `&`.
 
 **M5. Unknown URLs return HTTP 200 (soft 404).**
 - **Impact:** `_redirects` sends every path to `index.html`. The app shows a 404 view, and it's now marked `noindex` (F3), but the HTTP status is still 200.
 - **Fix:** Add a Pages Functions middleware that returns status 404 for paths the router doesn't recognize.
 
-**M6. The social share image is out of date.**
-- **Impact:** `public/og-image.jpg` still shows the old serif "Civic Tech" wordmark, and at 1024 × 537 it's below the recommended 1200 × 630.
-- **Fix:** Re-export it at 1200 × 630 from `branding/`.
+**M6. The social share image is out of date.** *Resolved in the CivicTech Journal rebrand (see below).*
+- **Impact:** `public/og-image.jpg` still showed the old serif "Civic Tech" wordmark, and at 1024 × 537 it was below the recommended 1200 × 630.
+- **Resolution:** Replaced by the supplied `public/civictech-opengraph.png` (1200 × 630).
 
 **M7. No automated tests or linter.**
 - **Impact:** Regressions can only be caught by hand.
@@ -87,12 +85,27 @@ None. H1 (newsletter unsubscribe link) is fixed as F13.
 | L2 | `DEFAULT_CLERK_ISSUER` falls back to a Clerk **development** instance when `CLERK_ISSUER` isn't set. | Require `CLERK_ISSUER` in production and fail closed when it's missing. |
 | L3 | Image upload trusts the declared MIME type (authenticated writers only). | Check the file's magic bytes (JPEG, PNG, WebP) before committing it to the assets repository. |
 | L4 | Duplication: 13 copies of the `pushState` and `popstate` navigation snippet, 17 local `ACCENT` constants, about 780 inline `style` objects, and `ProfilePage.tsx` at about 2,600 lines. | Add a shared `navigate()` helper, use the CSS tokens instead of `ACCENT`, and split the largest pages into section components. |
-| L5 | The brand name appears as "Civic Tech" in page titles, meta tags, and copy, but as "CivicTech" in the logo. The homepage meta description mentions only the directory. | Content decision: pick one spelling and update `index.html`, `src/data/seo.ts`, `scripts/prerender-seo.mjs`, and the copy. |
+| L5 | ~~The brand name appears as "Civic Tech" in page titles, meta tags, and copy, but as "CivicTech" in the logo. The homepage meta description mentions only the directory.~~ | **Resolved:** the brand is "CivicTech Journal" everywhere, and the homepage description covers both the newsroom and the directory. |
 | L6 | The `contact_messages` table is created at runtime in `functions/api/contact.ts` and isn't in `db/schema.sql`. | Add it to the schema file. |
 | L7 | Terms of Use §3 still says visitors may not "use automated tools to scrape" the site. That's a rule about server load, not a license restriction. | Optionally reword it to "overload our servers or APIs with automated traffic." |
 | L8 | The footer's MIT link (`/blob/main/LICENSE`) returns 404 until `LICENSE` is pushed to `main`. | Resolves on merge. |
 | L9 | GitHub private vulnerability reporting is disabled on the repository. | A maintainer should enable it under Settings → Code security (see `SECURITY.md`). |
 | L10 | The new CC BY 4.0 terms (§2) and their Filipino translation haven't had legal or native-speaker review. | Have BetterGov.ph's legal contact and a fluent Filipino reviewer check §2. |
+
+## CivicTech Journal rebrand — 2026-12-07
+
+The site was renamed from CivicTech to **CivicTech Journal**, with `https://civictech.ph/` as the canonical URL. This pass resolved M4, M6, and L5.
+
+- **Brand assets:** the header, mobile menu, and footer use the new lockups from `branding/`. The header shows the lockup alone; BetterGov.ph is credited after Terms of Use in the footer's legal bar ("A Project of" plus the outlined white `bettergovph-logo.svg`, linking to https://bettergov.ph/ in a new tab). The old `branding/civictech_civictech-*` files, `public/og-image.jpg`, and the old email logo are removed. Favicons, app icons, the maskable icon, and the email logo are regenerated by `npm run brand:assets`; the social card is the supplied `public/civictech-opengraph.png`.
+- **Metadata:** titles, descriptions, canonical URLs, Open Graph, X cards, the robots directive, and the web manifest name the new brand. `index.html` carries `NewsMediaOrganization` and `WebSite` JSON-LD with the editorial policy links; each prerendered route adds a `WebPage`-type node and a `BreadcrumbList`.
+- **Discovery:** new RSS feed at `/feed.xml`, sitemap index with an article sitemap from D1, `robots.txt` pointing to the index, and `llms.txt` for AI answer engines.
+- **Checks run:**
+  - `npm run typecheck`, `npm test` (14 passing, including a new feed and sitemap test), and `npm run build` (25 routes prerendered, 22 URLs in `sitemap-pages.xml`) pass.
+  - Every prerendered title is at most 60 characters and every description at most 155; each page has exactly one robots tag.
+  - Under `wrangler dev`: article pages return the right meta, canonical URL, and `NewsArticle`/`OpinionNewsArticle` JSON-LD; drafts and unknown slugs fall back to the app shell; the feed and both sitemaps are well-formed XML; the newsletter confirm and unsubscribe pages render with the new logo.
+  - Visual checks of the header at 1440, 1024, 820, and 390 px, the footer at 1440 and 390 px, the mobile menu, an article page at desktop and mobile, and the newsletter pages at desktop and mobile.
+- **Note for the brand team:** in the official dark-background lockup, the red "JOURNAL" line has about 2:1 contrast on the brand-blue footer. Logos are exempt from WCAG contrast rules, but a lighter red or white variant would read better.
+- **After deploying:** social platforms cache share cards. Re-scrape key URLs (Facebook Sharing Debugger, LinkedIn Post Inspector) so they pick up `civictech-opengraph.png`, and submit `https://civictech.ph/sitemap.xml` in Google Search Console and Bing Webmaster Tools.
 
 ## Not verified in this environment
 

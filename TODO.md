@@ -11,8 +11,9 @@
 - [x] GitHub submission form (`submit-entry.yml`) + automated `Issue -> PR` workflow (`issue-to-pr.yml`)
 - [ ] **Push latest commits** (`1240155` & `9c5cbd8` + `TODO.md`) to `origin main` and stop local dev server
 - [ ] **Smoke-test `Submit via GitHub ->`** by creating 1 test issue and verifying the automated PR
-- [ ] **Wire placeholder links & Newsletter** (`The Civic Tech Weekly`, `Sign in`, footer links) when copy/endpoints are ready
-- [ ] **Point custom domain (`civictech.ph`)** in Cloudflare Pages and switch `SITE_URL` from `civictech-ph.pages.dev` to `https://civictech.ph`
+- [ ] **Wire placeholder links & Newsletter** (`The CivicTech Journal Weekly`, `Sign in`, footer links) when copy/endpoints are ready
+- [x] **Point custom domain (`civictech.ph`)** to the Cloudflare Worker and switch `SITE_URL` to `https://civictech.ph`
+- [x] Rebrand to **CivicTech Journal**: new logos, favicons, social card, and SEO/GEO/AEO metadata (JSON-LD, RSS feed, sitemap index, `llms.txt`)
 
 ## Phase 2: Newsroom / Blog Platform (Later)
 - [ ] Add Markdown article publishing pipeline (`content/articles/<slug>/index.md`)

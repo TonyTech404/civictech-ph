@@ -270,7 +270,7 @@ function WriteStudio({
   const currentAuthorName =
     [user?.firstName, user?.lastName].filter(Boolean).join(' ') ||
     user?.primaryEmailAddress?.emailAddress ||
-    'Civic Tech Newsroom';
+    'CivicTech Journal Newsroom';
 
   const handleSave = (e: FormEvent) => {
     e.preventDefault();

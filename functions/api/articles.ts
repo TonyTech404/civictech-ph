@@ -245,7 +245,7 @@ export async function onRequestPost({ request, env }: PagesContext) {
   const deck = (body.deck || '').trim();
   const category = (body.category || 'open-data').trim();
   const content = (body.content || '').trim();
-  const authorName = (body.authorName || user.name || 'Civic Tech Newsroom').trim();
+  const authorName = (body.authorName || user.name || 'CivicTech Journal Newsroom').trim();
   const authorBio = String((body as { authorBio?: string }).authorBio || '').trim();
   const photoUrl = (body.photoUrl || '/images/congress-session.jpg').trim();
   const status = body.status === 'draft' ? 'draft' : 'published';
@@ -369,7 +369,7 @@ export async function onRequestPatch({ request, env }: PagesContext) {
     }
     // Only identity fields change: drafts stay private and unsaved content is untouched.
     // Resolve attribution from Clerk rather than trusting client-supplied names/emails.
-    const authorName = target.name || 'Civic Tech Newsroom';
+    const authorName = target.name || 'CivicTech Journal Newsroom';
     const updated = await env.DB.prepare(
       `UPDATE articles SET author_name = ?, author_email = ?, author_bio = ?, updated_at = datetime('now')
        WHERE slug = ? RETURNING slug`

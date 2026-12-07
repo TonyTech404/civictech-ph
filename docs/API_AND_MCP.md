@@ -1,4 +1,4 @@
-# Civic Tech PH — Private API & MCP Documentation
+# CivicTech Journal — Private API & MCP Documentation
 
 Internal reference for `writer`, `editor`, and `admin` team members connecting AI clients (Claude Desktop, Cursor, ChatGPT, Antigravity) or scripts to `civictech.ph`.
 
@@ -26,7 +26,7 @@ Paste the remote MCP configuration into your AI client:
 }
 ```
 
-*(For staging, use `https://civictech-ph.pages.dev/api/mcp`.)*
+*(For local development, run `npm run dev:worker` and use `http://127.0.0.1:5563/api/mcp`.)*
 
 ---
 
@@ -123,7 +123,7 @@ Fetches a single article by slug (retrieves both `published` and `draft` article
 Creates a new article and automatically generates a unique URL slug (with `-2`, `-3` suffix on collisions).
 
 - **Required:** `title`, `deck`, `content` (Markdown; `##` for subheadings, `**bold**`, `[link](url)`, `> quote`, `- list`, bare URLs auto-linked, single `\n` preserved)
-- **Optional:** `slug` (custom clean URL slug, e.g. `"2027-budget-cuts"`; auto-generated from `title` if omitted), `category` (default `"open-data"`), `kicker` (default derived from `category`), `authorName` (default API key profile name or `"Civic Tech Newsroom"`), `authorBio`, `photoUrl`, `status` (`"published"` | `"draft"`), `isFeatured` (boolean), `isLongRead` (boolean), `eventDate`, `eventLocation`, `eventUrl`
+- **Optional:** `slug` (custom clean URL slug, e.g. `"2027-budget-cuts"`; auto-generated from `title` if omitted), `category` (default `"open-data"`), `kicker` (default derived from `category`), `authorName` (default API key profile name or `"CivicTech Journal Newsroom"`), `authorBio`, `photoUrl`, `status` (`"published"` | `"draft"`), `isFeatured` (boolean), `isLongRead` (boolean), `eventDate`, `eventLocation`, `eventUrl`
 - **Status behavior:**
   - **API default:** `"published"`
   - **AI recommendation:** Always explicitly set `"status": "draft"` unless the user explicitly asks to publish live.

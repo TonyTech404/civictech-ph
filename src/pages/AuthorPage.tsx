@@ -98,7 +98,7 @@ export function AuthorPage({
     .join('');
 
   useEffect(() => {
-    document.title = `${authorName} — Civic Tech by BetterGov.ph`;
+    document.title = `${authorName} — CivicTech Journal`;
   }, [authorName]);
 
   const handleArticleClick = (slug: string) => (e: MouseEvent<HTMLAnchorElement>) => {
