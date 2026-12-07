@@ -68,17 +68,17 @@ function escapeHtml(value: string): string {
 }
 
 /**
- * Official CivicTech logo for light backgrounds: a byte-identical copy of
- * `branding/civictech_civictech-logo-light-bacground.png`, served from `public/brand/`.
- * The width and height attributes are its intrinsic size, so the browser reserves the
- * correct aspect ratio before the image loads.
+ * Official CivicTech Journal logo for light backgrounds: a byte-identical copy of
+ * `branding/civictech-journal_civictech-journal-logo-light-bacground.png`, served from
+ * `public/brand/`. The width and height attributes are its intrinsic size, so the
+ * browser reserves the correct aspect ratio before the image loads.
  */
-const LOGO_SRC = '/brand/civictech-logo-light-background.png';
-const LOGO_WIDTH = 3105;
-const LOGO_HEIGHT = 599;
+const LOGO_SRC = '/brand/civictech-journal-logo-light-background.png';
+const LOGO_WIDTH = 2899;
+const LOGO_HEIGHT = 729;
 const LOGO_RATIO = (LOGO_WIDTH / LOGO_HEIGHT).toFixed(4);
 /** Where the wordmark's "C" starts, as a multiple of logo height (same lockup as the site header). */
-const LOGO_C_OFFSET = 1.1423;
+const LOGO_C_OFFSET = 0.995;
 
 const PAGE_CSS = `
 :root{--accent:#0A44BD;--accent-dark:#08369A;--ink:#111111;--muted:#555555;--line:#E5E5E5;--bg:#F7F8FA;color-scheme:light}
@@ -86,7 +86,7 @@ const PAGE_CSS = `
 body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6;padding:48px 16px;-webkit-font-smoothing:antialiased}
 main{max-width:560px;margin:0 auto;background:#FFFFFF;border:1px solid var(--line);border-top:4px solid var(--accent)}
 .head{padding:22px 32px 16px;border-bottom:1px solid var(--line)}
-.brand{--logo-h:32px;display:flex;flex-direction:column;align-items:flex-start}
+.brand{--logo-h:42px;display:flex;flex-direction:column;align-items:flex-start}
 .brand-home{display:block;line-height:0}
 .brand-logo{display:block;width:calc(var(--logo-h) * ${LOGO_RATIO});max-width:100%;height:auto}
 .brand-by{margin:2px 0 0;padding-left:calc(var(--logo-h) * ${LOGO_C_OFFSET});font-size:13px;line-height:16px;letter-spacing:0.005em;color:var(--muted);white-space:nowrap}
@@ -108,10 +108,10 @@ a{color:var(--accent)}
 a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .links{margin:28px 0 0;padding-top:18px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
 .links p{margin:0 0 6px}
-@media (max-width:480px){body{padding:24px 12px}.head,.content{padding-left:20px;padding-right:20px}.head{padding-top:18px;padding-bottom:12px}.brand{--logo-h:28px}.brand-by{font-size:12px;line-height:15px}h1{font-size:22px}.subhead{font-size:16px}button{width:100%}}
+@media (max-width:480px){body{padding:24px 12px}.head,.content{padding-left:20px;padding-right:20px}.head{padding-top:18px;padding-bottom:12px}.brand{--logo-h:36px}.brand-by{font-size:12px;line-height:15px}h1{font-size:22px}.subhead{font-size:16px}button{width:100%}}
 `;
 
-interface PageOptions {
+export interface PageOptions {
   status: number;
   title: string;
   kicker: string;
@@ -121,7 +121,8 @@ interface PageOptions {
   body: string;
 }
 
-function page({ status, title, kicker, heading, headingFil, body }: PageOptions): Response {
+/** Branded, bilingual page shell shared by the newsletter's signed-link pages (unsubscribe and confirm). */
+export function page({ status, title, kicker, heading, headingFil, body }: PageOptions): Response {
   const html = `<!doctype html>
 <html lang="en">
 <head>
@@ -129,7 +130,7 @@ function page({ status, title, kicker, heading, headingFil, body }: PageOptions)
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<title>${title} · CivicTech</title>
+<title>${title} · CivicTech Journal</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
@@ -139,7 +140,7 @@ function page({ status, title, kicker, heading, headingFil, body }: PageOptions)
 <main>
   <header class="head">
     <div class="brand">
-      <a class="brand-home" href="/"><img class="brand-logo" src="${LOGO_SRC}" alt="CivicTech" width="${LOGO_WIDTH}" height="${LOGO_HEIGHT}" decoding="async"></a>
+      <a class="brand-home" href="/"><img class="brand-logo" src="${LOGO_SRC}" alt="CivicTech Journal" width="${LOGO_WIDTH}" height="${LOGO_HEIGHT}" decoding="async"></a>
       <p class="brand-by">by <a href="https://bettergov.ph">BetterGov.ph</a></p>
     </div>
   </header>
@@ -161,8 +162,8 @@ function confirmPage(email: string, actionUrl: string): Response {
     status: 200,
     title: 'Unsubscribe',
     kicker: 'Newsletter',
-    heading: 'Unsubscribe from the CivicTech newsletter?',
-    headingFil: 'Mag-unsubscribe sa newsletter ng CivicTech?',
+    heading: 'Unsubscribe from the CivicTech Journal newsletter?',
+    headingFil: 'Mag-unsubscribe sa newsletter ng CivicTech Journal?',
     body: `<div class="copy">
       <p>We'll stop sending the newsletter to <span class="email">${safeEmail}</span>. You can subscribe again at any time.</p>
       <p lang="fil">Hihinto na ang pagpapadala ng newsletter sa <span class="email">${safeEmail}</span>. Maaari kang mag-subscribe muli anumang oras.</p>
@@ -171,8 +172,8 @@ function confirmPage(email: string, actionUrl: string): Response {
       <button type="submit">Unsubscribe<span class="alt" lang="fil">Mag-unsubscribe</span></button>
     </form>
     <div class="links">
-      <p><a href="/">Keep my subscription and go to CivicTech</a></p>
-      <p lang="fil"><a href="/">Manatiling naka-subscribe at bumalik sa CivicTech</a></p>
+      <p><a href="/">Keep my subscription and go to CivicTech Journal</a></p>
+      <p lang="fil"><a href="/">Manatiling naka-subscribe at bumalik sa CivicTech Journal</a></p>
     </div>`,
   });
 }
@@ -186,12 +187,12 @@ function donePage(email: string): Response {
     heading: 'You’re unsubscribed.',
     headingFil: 'Na-unsubscribe ka na.',
     body: `<div class="copy">
-      <p><span class="email">${safeEmail}</span> won't receive the CivicTech newsletter anymore.</p>
-      <p lang="fil">Hindi na makakatanggap ng newsletter ng CivicTech ang <span class="email">${safeEmail}</span>.</p>
+      <p><span class="email">${safeEmail}</span> won't receive the CivicTech Journal newsletter anymore.</p>
+      <p lang="fil">Hindi na makakatanggap ng newsletter ng CivicTech Journal ang <span class="email">${safeEmail}</span>.</p>
     </div>
     <div class="links">
-      <p>Changed your mind? Subscribe again from your <a href="/profile">Account Profile</a> or on <a href="/">CivicTech</a>.</p>
-      <p lang="fil">Nagbago ang isip? Mag-subscribe muli sa iyong <a href="/profile">Account Profile</a> o sa <a href="/">CivicTech</a>.</p>
+      <p>Changed your mind? Subscribe again from your <a href="/profile">Account Profile</a> or on <a href="/">CivicTech Journal</a>.</p>
+      <p lang="fil">Nagbago ang isip? Mag-subscribe muli sa iyong <a href="/profile">Account Profile</a> o sa <a href="/">CivicTech Journal</a>.</p>
     </div>`,
   });
 }
@@ -208,8 +209,8 @@ function invalidLinkPage(): Response {
       <p lang="fil">Maaaring kulang ang link. Buksan itong muli mula mismo sa newsletter email, o mag-unsubscribe sa iyong <a href="/profile">Account Profile</a>.</p>
     </div>
     <div class="links">
-      <p>Still need help? <a href="/contact">Contact the CivicTech team</a> and we'll remove you.</p>
-      <p lang="fil">Kailangan pa ng tulong? <a href="/contact">Makipag-ugnayan sa CivicTech</a> at aalisin ka namin.</p>
+      <p>Still need help? <a href="/contact">Contact the CivicTech Journal team</a> and we'll remove you.</p>
+      <p lang="fil">Kailangan pa ng tulong? <a href="/contact">Makipag-ugnayan sa CivicTech Journal</a> at aalisin ka namin.</p>
     </div>`,
   });
 }
@@ -226,8 +227,8 @@ function unavailablePage(): Response {
       <p lang="fil">Pansamantalang hindi available ang pag-unsubscribe. Pakisubukang muli ang link mamaya.</p>
     </div>
     <div class="links">
-      <p>In a hurry? <a href="/contact">Contact the CivicTech team</a> and we'll remove you.</p>
-      <p lang="fil">Nagmamadali? <a href="/contact">Makipag-ugnayan sa CivicTech</a> at aalisin ka namin.</p>
+      <p>In a hurry? <a href="/contact">Contact the CivicTech Journal team</a> and we'll remove you.</p>
+      <p lang="fil">Nagmamadali? <a href="/contact">Makipag-ugnayan sa CivicTech Journal</a> at aalisin ka namin.</p>
     </div>`,
   });
 }

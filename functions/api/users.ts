@@ -79,7 +79,7 @@ export async function onRequestGet({ request, env }: PagesContext) {
       u.email_addresses.find((e) => e.id === u.primary_email_address_id)?.email_address ??
       u.email_addresses[0]?.email_address ??
       '';
-    const name = [u.first_name, u.last_name].filter(Boolean).join(' ') || (authorsOnly ? 'Civic Tech Newsroom' : primary || 'Reader');
+    const name = [u.first_name, u.last_name].filter(Boolean).join(' ') || (authorsOnly ? 'CivicTech Journal Newsroom' : primary || 'Reader');
     return {
       id: u.id,
       name,

@@ -913,7 +913,7 @@ function ClerkProfileContent({
               fontWeight: 600,
             }}
           >
-            {isEn ? 'The Civic Tech Weekly' : 'Ang Civic Tech Weekly'}
+            {isEn ? 'The CivicTech Journal Weekly' : 'Ang CivicTech Journal Weekly'}
           </h2>
           <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5, color: '#555' }}>
             {nlActive
@@ -1476,7 +1476,7 @@ function NewsletterStudioCard({
   const [selectedSlugs, setSelectedSlugs] = useState<string[]>(() =>
     (readCachedD1Articles() ?? []).slice(0, 3).map((a) => a.slug)
   );
-  const [subject, setSubject] = useState('Civic Tech PH Weekly Briefing');
+  const [subject, setSubject] = useState('CivicTech Journal Weekly Briefing');
   const [intro, setIntro] = useState(
     'Here are the latest stories on Philippine open data, public budgets, and digital government.'
   );

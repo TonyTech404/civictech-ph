@@ -364,7 +364,7 @@ export function CategoryPage({
             )}
           </div>
 
-          {/* Right rail: Latest across Civic Tech + Other sections */}
+          {/* Right rail: Latest across CivicTech Journal + Other sections */}
           <aside style={{ flex: '1 1 300px', minWidth: 0 }}>
             {!isAll && moreStories.length > 0 && (
               <>
@@ -379,7 +379,7 @@ export function CategoryPage({
                     paddingBottom: 10,
                   }}
                 >
-                  {lang === 'en' ? 'More from Civic Tech' : 'Iba pang balita'}
+                  {lang === 'en' ? 'More from CivicTech Journal' : 'Iba pang balita'}
                 </p>
                 <div>
                   {moreStories.map((story, idx) => (

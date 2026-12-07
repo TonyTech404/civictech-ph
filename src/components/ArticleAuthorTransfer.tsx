@@ -75,7 +75,7 @@ export function ArticleAuthorTransfer({ slug, title, currentAuthor, lang, disabl
     <fieldset disabled={blocked} style={{ margin: '0 0 24px', padding: 20, border: '1px solid #ddd', minWidth: 0 }}>
       <legend style={{ padding: '0 8px', fontSize: 14, fontWeight: 700 }}>{isEn ? 'Transfer author' : 'Ilipat sa ibang may-akda'}</legend>
       <p style={{ margin: '0 0 12px', fontSize: 13, lineHeight: 1.6 }}>
-        {isEn ? 'Current author:' : 'Kasalukuyang may-akda:'} <strong>{currentAuthor || 'Civic Tech Newsroom'}</strong><br />
+        {isEn ? 'Current author:' : 'Kasalukuyang may-akda:'} <strong>{currentAuthor || 'CivicTech Journal Newsroom'}</strong><br />
         {isEn ? 'Choose a team member to change the byline and article ownership. The new author will be able to edit this article.' : 'Pumili ng miyembro ng team upang palitan ang may-akda at pagmamay-ari. Mae-edit ng bagong may-akda ang artikulong ito.'}
       </p>
       <label htmlFor="article-author-search" style={{ display: 'block', fontSize: 13, marginBottom: 6 }}>{isEn ? 'Search authors by name or email' : 'Hanapin ang may-akda gamit ang pangalan o email'}</label>
@@ -90,7 +90,7 @@ export function ArticleAuthorTransfer({ slug, title, currentAuthor, lang, disabl
       {confirming && selected ? (
         <div role="group" aria-label={isEn ? 'Confirm author transfer' : 'Kumpirmahin ang paglipat'}>
           <p style={{ fontSize: 14, lineHeight: 1.6, overflowWrap: 'anywhere' }}>
-            {isEn ? `Transfer “${title}” from ${currentAuthor || 'Civic Tech Newsroom'} to ${selected.name}?` : `Ilipat ang “${title}” mula kay ${currentAuthor || 'Civic Tech Newsroom'} kay ${selected.name}?`}<br />
+            {isEn ? `Transfer “${title}” from ${currentAuthor || 'CivicTech Journal Newsroom'} to ${selected.name}?` : `Ilipat ang “${title}” mula kay ${currentAuthor || 'CivicTech Journal Newsroom'} kay ${selected.name}?`}<br />
             {isEn ? 'This changes the author name, biography and editing ownership immediately. Other unsaved edits stay in this form.' : 'Agad na mapapalitan ang pangalan, talambuhay at pagmamay-ari ng artikulo. Mananatili sa form ang ibang hindi pa nai-save na pagbabago.'}
           </p>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>

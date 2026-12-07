@@ -11,7 +11,10 @@ interface FooterProps {
   onOpenInfo: (slug: InfoPageSlug) => void;
 }
 
-const FOOTER_LOGO_HEIGHT = 36;
+const FOOTER_LOGO_HEIGHT = 48;
+/** BetterGov.ph artwork is 1200 × 300; CSS sets the rendered height (36px, 32px on mobile). */
+const PARENT_LOGO_HEIGHT = 36;
+const PARENT_LOGO_WIDTH = PARENT_LOGO_HEIGHT * 4;
 
 function ExternalLink({
   href,
@@ -261,7 +264,7 @@ export function Footer({
         <div className="footer-legal-inner">
           <p className="site-footer-copyright">
             <span className="site-footer-copyright-part">
-              © 2026 {BRAND.name} {t.byPrefix} {BRAND.parent}.
+              © 2026 {BRAND.name}.
             </span>{' '}
             <span className="site-footer-copyright-part">
               {t.footer.codeLicense}: <LicenseLink {...LICENSES.code} lang={lang} />{' '}
@@ -271,17 +274,41 @@ export function Footer({
               {t.footer.contentLicense}: <LicenseLink {...LICENSES.content} lang={lang} />.
             </span>
           </p>
-          <nav
-            className="footer-legal-links"
-            aria-label={lang === 'en' ? 'Legal links' : 'Mga legal na link'}
-          >
-            <a href="/privacy" onClick={handleOpenInfo('privacy')}>
-              {t.footer.privacyPolicy}
-            </a>
-            <a href="/terms" onClick={handleOpenInfo('terms')}>
-              {t.footer.termsOfUse}
-            </a>
-          </nav>
+          <div className="footer-legal-end">
+            <nav
+              className="footer-legal-links"
+              aria-label={lang === 'en' ? 'Legal links' : 'Mga legal na link'}
+            >
+              <a href="/privacy" onClick={handleOpenInfo('privacy')}>
+                {t.footer.privacyPolicy}
+              </a>
+              <a href="/terms" onClick={handleOpenInfo('terms')}>
+                {t.footer.termsOfUse}
+              </a>
+            </nav>
+            <p className="footer-parent">
+              <span className="footer-parent-label">{t.footer.projectOf}</span>
+              <a
+                href={BRAND.parentUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="footer-parent-link"
+              >
+                <img
+                  src={BRAND.parentLogo}
+                  alt={BRAND.parent}
+                  width={PARENT_LOGO_WIDTH}
+                  height={PARENT_LOGO_HEIGHT}
+                  loading="lazy"
+                  decoding="async"
+                  className="footer-parent-logo"
+                />
+                <span className="sr-only">
+                  {lang === 'en' ? ' (opens in a new tab)' : ' (magbubukas sa bagong tab)'}
+                </span>
+              </a>
+            </p>
+          </div>
         </div>
       </div>
     </footer>

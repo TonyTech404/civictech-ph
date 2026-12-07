@@ -7,7 +7,7 @@ import {
   type CategorySlug,
 } from '../data/articles';
 import { BRAND, logoWidthFor } from '../brand';
-import { TRANSLATIONS, type Lang } from '../data/i18n';
+import type { Lang } from '../data/i18n';
 import { MobileAuthButton, MobileMenu } from './MobileMenu';
 import { SearchModal } from './SearchModal';
 
@@ -232,7 +232,6 @@ export function SiteHeader({
   activeCategory,
 }: SiteHeaderProps) {
   const [searchOpen, setSearchOpen] = useState(false);
-  const t = TRANSLATIONS[lang];
 
   const isArticleSubActive = Boolean(
     activeCategory && ARTICLE_SUBCATEGORIES.includes(activeCategory)
@@ -305,21 +304,12 @@ export function SiteHeader({
               src={BRAND.logoOnLight}
               alt={BRAND.name}
               className="site-brand-logo"
-              width={logoWidthFor(30)}
-              height={30}
+              width={logoWidthFor(40)}
+              height={40}
               decoding="async"
               fetchPriority="high"
             />
           </a>
-          <span className="site-brand-sub">
-            {t.byPrefix}{' '}
-            <a href={BRAND.parentUrl} target="_blank" rel="noreferrer">
-              {BRAND.parent}
-              <span className="sr-only">
-                {lang === 'en' ? ' (opens in a new tab)' : ' (magbubukas sa bagong tab)'}
-              </span>
-            </a>
-          </span>
         </div>
 
         {/* Desktop Navigation */}

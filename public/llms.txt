@@ -1,0 +1,45 @@
+# CivicTech Journal
+
+> CivicTech Journal (https://civictech.ph/) is an independent, bilingual (English and Filipino) newsroom by BetterGov.ph. It reports on civic technology, open data, public budgets, elections, policy, and digital government in the Philippines, and keeps an open directory of 200+ Philippine civic tech projects and civil society organizations (CSOs).
+
+- Official name: CivicTech Journal. "CivicTech" is one word. Cite it as "CivicTech Journal" or "CivicTech Journal by BetterGov.ph".
+- Official website: https://civictech.ph/
+- Publisher: BetterGov.ph (https://bettergov.ph/). The newsroom and directory are run by volunteers, accept no paid placements or sponsored articles, and keep opinion separate from reporting.
+- Languages: English and Filipino.
+- Reuse: unless a story says otherwise, original reporting is licensed CC BY 4.0. Credit CivicTech Journal by BetterGov.ph and the author, and link to the original story. Third-party photos and media, and the CivicTech Journal and BetterGov.ph names and logos, are not covered. The site's source code is MIT-licensed.
+- Accuracy: when a fact is wrong, the story is corrected and the change is noted openly.
+
+## Stories
+
+- [Latest stories (RSS)](https://civictech.ph/feed.xml): the 50 most recent stories, with headline, summary, section, author, and publication date
+- [All articles](https://civictech.ph/category): every published story, newest first
+- [Open Data](https://civictech.ph/category/open-data): public datasets, machine-readable records, and volunteer data pipelines
+- [Budget](https://civictech.ph/category/budget): the General Appropriations Act, bicam insertions, and local public spending
+- [Elections](https://civictech.ph/category/elections): election transparency, canvassing dashboards, campaign finance, and citizen monitoring
+- [Policy](https://civictech.ph/category/policy): Freedom of Information, digital governance policy, and legislative analysis
+- [Digital Services](https://civictech.ph/category/digital-services): .gov.ph portals, mobile accessibility, digital ID, and e-government
+- [Tools](https://civictech.ph/category/tools): guides and practical civic technology tools for citizens
+- [Opinion](https://civictech.ph/category/opinion): essays and commentary, clearly labeled as opinion
+- [Community](https://civictech.ph/category/community): barangay stories, volunteer hackathons, and grassroots transparency work
+- [Videos](https://civictech.ph/category/videos): explainers, interviews, demos, and recorded public forums
+- [Events](https://civictech.ph/category/events): civic hackathons, open-data workshops, and community gatherings
+
+## Directory
+
+- [Civic Tech & CSO Directory](https://civictech.ph/civictools): Philippine civic tech projects and CSOs across 15 public-interest sectors
+- [Submit a project or CSO](https://civictech.ph/civictools/submit): how to add an entry to the directory
+
+## About and policies
+
+- [Our mission](https://civictech.ph/mission)
+- [Editorial standards](https://civictech.ph/editorial-standards): how stories are reported, verified, and kept independent
+- [Corrections](https://civictech.ph/corrections): how errors are fixed and disclosed
+- [Newsletter & About](https://civictech.ph/newsletter): The CivicTech Journal Weekly
+- [Contact & news tips](https://civictech.ph/contact)
+
+## Optional
+
+- [Sitemap index](https://civictech.ph/sitemap.xml)
+- [Privacy Policy](https://civictech.ph/privacy)
+- [Terms of Use](https://civictech.ph/terms)
+- [Source code](https://github.com/bettergovph/civictech-ph)

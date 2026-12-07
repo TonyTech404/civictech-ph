@@ -23,8 +23,8 @@ export const AUTH_APPEARANCE: ComponentProps<typeof SignIn>['appearance'] = {
 
 const english: Localization = {
   locale: 'en-US',
-  signIn: { start: { title: 'Login to your account', subtitle: 'Welcome back to CivicTech' } },
-  signUp: { start: { title: 'Create your account', subtitle: 'Join CivicTech' } },
+  signIn: { start: { title: 'Login to your account', subtitle: 'Welcome back to CivicTech Journal' } },
+  signUp: { start: { title: 'Create your account', subtitle: 'Join CivicTech Journal' } },
 };
 const filipino: Localization = {
   locale: 'fil-PH',
@@ -40,7 +40,7 @@ const filipino: Localization = {
   socialButtonsBlockButton: 'Magpatuloy gamit ang {{provider|titleize}}',
   dividerText: 'O',
   signIn: {
-    start: { title: 'Mag-login sa iyong account', subtitle: 'Maligayang pagbabalik sa CivicTech', actionText: 'Wala ka pang account?', actionLink: 'Mag-sign up' },
+    start: { title: 'Mag-login sa iyong account', subtitle: 'Maligayang pagbabalik sa CivicTech Journal', actionText: 'Wala ka pang account?', actionLink: 'Mag-sign up' },
     password: { title: 'Ilagay ang iyong password', actionLink: 'Gumamit ng ibang paraan' },
     emailCode: { title: 'Tingnan ang iyong email', subtitle: 'Ilagay ang verification code upang magpatuloy', formTitle: 'Verification code', resendButton: 'Ipadala muli ang code' },
     forgotPassword: { title: 'I-reset ang iyong password', formTitle: 'Password reset code', resendButton: 'Ipadala muli ang code' },
@@ -53,7 +53,7 @@ const filipino: Localization = {
     backupCodeMfa: { title: 'Gumamit ng backup code', subtitle: 'Ilagay ang isa sa iyong mga backup code' },
   },
   signUp: {
-    start: { title: 'Gumawa ng iyong account', subtitle: 'Sumali sa CivicTech', actionText: 'May account ka na?', actionLink: 'Mag-login' },
+    start: { title: 'Gumawa ng iyong account', subtitle: 'Sumali sa CivicTech Journal', actionText: 'May account ka na?', actionLink: 'Mag-login' },
     emailCode: { title: 'I-verify ang iyong email', subtitle: 'Ilagay ang code na ipinadala sa iyong email', formTitle: 'Verification code', resendButton: 'Ipadala muli ang code' },
   },
 };

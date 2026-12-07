@@ -3,58 +3,115 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Civic Tech - An Independent Newsroom by BetterGov.ph</title>
-    <meta
-      name="description"
-      content="A directory of Philippine civic tech projects and Civil Society Organizations (CSOs) across 15 sectors, plus independent reporting on open data and digital government."
-    />
+    <title>CivicTech Journal — An Independent Newsroom by BetterGov.ph</title>
+    <meta name="description" content="Independent reporting on Philippine civic tech, open data, and digital government, plus a directory of 200+ civic tech projects and CSOs. By BetterGov.ph." />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <meta name="theme-color" content="#0A44BD" />
+    <meta name="application-name" content="CivicTech Journal" />
+    <meta name="apple-mobile-web-app-title" content="CivicTech" />
 
-    <!-- Favicon & App Icons -->
-    <link rel="icon" type="image/png" sizes="599x599" href="/favicon.png" />
+    <!-- Favicon & App Icons (generated from branding/ by `npm run brand:assets`) -->
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
 
-    <!-- Open Graph / Social SEO -->
+    <!-- Canonical & feed -->
     <link rel="canonical" href="https://civictech.ph/" />
+    <link rel="alternate" type="application/rss+xml" title="CivicTech Journal — Latest stories" href="https://civictech.ph/feed.xml" />
+
+    <!-- Open Graph -->
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="CivicTech Journal" />
+    <meta property="og:locale" content="en_PH" />
     <meta property="og:url" content="https://civictech.ph/" />
-    <meta property="og:site_name" content="Civic Tech by BetterGov.ph" />
-    <meta property="og:title" content="Civic Tech - An Independent Newsroom by BetterGov.ph" />
-    <meta
-      property="og:description"
-      content="Directory of Philippine civic tech projects and CSOs across 15 sectors, and independent reporting on open government."
-    />
-    <meta property="og:image" content="https://civictech.ph/og-image.jpg" />
-    <meta property="og:image:alt" content="Civic Tech by BetterGov.ph — Tech. Governance. A Better Philippines." />
+    <meta property="og:title" content="CivicTech Journal — An Independent Newsroom by BetterGov.ph" />
+    <meta property="og:description" content="Independent reporting on Philippine civic tech, open data, and digital government, plus a directory of 200+ civic tech projects and CSOs. By BetterGov.ph." />
+    <meta property="og:image" content="https://civictech.ph/civictech-opengraph.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="CivicTech Journal: Technology for the People. Transparency in Governance. Accountability for a Better Philippines. A project of BetterGov.PH." />
 
-    <!-- Twitter Card -->
+    <!-- X / Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Civic Tech - An Independent Newsroom by BetterGov.ph" />
-    <meta
-      name="twitter:description"
-      content="Directory of Philippine civic tech projects and CSOs across 15 sectors, and independent reporting on open government."
-    />
-    <meta name="twitter:image" content="https://civictech.ph/og-image.jpg" />
+    <meta name="twitter:title" content="CivicTech Journal — An Independent Newsroom by BetterGov.ph" />
+    <meta name="twitter:description" content="Independent reporting on Philippine civic tech, open data, and digital government, plus a directory of 200+ civic tech projects and CSOs. By BetterGov.ph." />
+    <meta name="twitter:image" content="https://civictech.ph/civictech-opengraph.png" />
+    <meta name="twitter:image:alt" content="CivicTech Journal: Technology for the People. Transparency in Governance. Accountability for a Better Philippines. A project of BetterGov.PH." />
 
-    <!-- Structured Data -->
-    <script type="application/ld+json">
+    <!-- Structured data: publisher and site identity (per-page data is added at build time and by the Worker) -->
+    <script type="application/ld+json" id="ld-site">
       {
         "@context": "https://schema.org",
-        "@type": "Organization",
-        "name": "Civic Tech by BetterGov.ph",
-        "url": "https://civictech.ph",
-        "logo": "https://civictech.ph/icon-512.png",
-        "parentOrganization": {
-          "@type": "Organization",
-          "name": "BetterGov.ph",
-          "url": "https://bettergov.ph",
-          "sameAs": [
-            "https://www.linkedin.com/company/bettergovph/",
-            "https://www.facebook.com/bettergovph",
-            "https://www.instagram.com/bettergovph"
-          ]
-        }
+        "@graph": [
+          {
+            "@type": "NewsMediaOrganization",
+            "@id": "https://civictech.ph/#organization",
+            "name": "CivicTech Journal",
+            "alternateName": ["CivicTech", "CivicTech Journal by BetterGov.ph"],
+            "url": "https://civictech.ph/",
+            "logo": {
+              "@type": "ImageObject",
+              "@id": "https://civictech.ph/#logo",
+              "url": "https://civictech.ph/icon-512.png",
+              "contentUrl": "https://civictech.ph/icon-512.png",
+              "width": 512,
+              "height": 512,
+              "caption": "CivicTech Journal"
+            },
+            "image": "https://civictech.ph/civictech-opengraph.png",
+            "description": "An independent, bilingual (English and Filipino) newsroom of BetterGov.ph reporting on civic technology, open data, public budgets, elections, and digital government in the Philippines, with an open directory of civic tech projects and civil society organizations.",
+            "areaServed": { "@type": "Country", "name": "Philippines" },
+            "knowsLanguage": ["en", "fil"],
+            "knowsAbout": [
+              "Civic technology",
+              "Open data",
+              "Digital government",
+              "Public budget transparency",
+              "Philippine elections",
+              "Public policy",
+              "Civil society organizations"
+            ],
+            "publishingPrinciples": "https://civictech.ph/editorial-standards",
+            "ethicsPolicy": "https://civictech.ph/editorial-standards",
+            "verificationFactCheckingPolicy": "https://civictech.ph/editorial-standards",
+            "correctionsPolicy": "https://civictech.ph/corrections",
+            "missionCoveragePrioritiesPolicy": "https://civictech.ph/mission",
+            "actionableFeedbackPolicy": "https://civictech.ph/contact",
+            "contactPoint": {
+              "@type": "ContactPoint",
+              "contactType": "editorial",
+              "url": "https://civictech.ph/contact",
+              "availableLanguage": ["English", "Filipino"]
+            },
+            "parentOrganization": {
+              "@type": "Organization",
+              "@id": "https://bettergov.ph/#organization",
+              "name": "BetterGov.ph",
+              "url": "https://bettergov.ph/",
+              "sameAs": [
+                "https://www.linkedin.com/company/bettergovph/",
+                "https://www.facebook.com/bettergovph",
+                "https://www.instagram.com/bettergovph",
+                "https://github.com/bettergovph"
+              ]
+            }
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://civictech.ph/#website",
+            "url": "https://civictech.ph/",
+            "name": "CivicTech Journal",
+            "alternateName": ["CivicTech", "civictech.ph"],
+            "description": "Independent reporting on Philippine civic tech, open data, and digital government, plus a directory of 200+ civic tech projects and CSOs. By BetterGov.ph.",
+            "inLanguage": ["en", "fil"],
+            "publisher": { "@id": "https://civictech.ph/#organization" },
+            "copyrightHolder": { "@id": "https://civictech.ph/#organization" },
+            "license": "https://creativecommons.org/licenses/by/4.0/"
+          }
+        ]
       }
     </script>
 

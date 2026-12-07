@@ -1,15 +1,20 @@
-interface D1PreparedStatement {
-  bind(...values: unknown[]): D1PreparedStatement;
-  first<T = unknown>(): Promise<T | null>;
-}
-
-interface D1Database {
-  prepare(query: string): D1PreparedStatement;
-}
+import {
+  CATEGORY_LABELS,
+  CONTENT_LICENSE,
+  SITE_NAME,
+  authorSlug,
+  countWords,
+  isoDate,
+  jsonLd,
+  publisherRef,
+  resolveArticleImage,
+  siteOrigin,
+} from '../_lib/site';
 
 interface Env {
   DB?: D1Database;
   ASSETS: { fetch: (req: Request) => Promise<Response> };
+  SITE_URL?: string;
 }
 
 interface PagesContext {
@@ -19,160 +24,146 @@ interface PagesContext {
   next: () => Promise<Response>;
 }
 
-interface HtmlElement {
-  setAttribute(name: string, value: string): void;
-  setInnerContent(content: string): void;
+interface ArticleRow {
+  slug: string;
+  category: string;
+  kicker_en: string;
+  title_en: string;
+  deck_en: string;
+  body_en: string;
+  author_name: string;
+  photo_url: string;
+  created_at: string;
+  updated_at: string | null;
 }
 
-declare class HTMLRewriter {
-  on(selector: string, handler: { element(el: HtmlElement): void }): HTMLRewriter;
-  transform(response: Response): Response;
-}
+const escapeAttr = (value: string) =>
+  value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-const DIRECT_VIDEO_RE = /\.(mp4|webm|ogg|mov)(\?.*)?$/i;
-
-function resolveOgImage(rawPhoto: string, origin: string): string {
-  const trimmed = (rawPhoto || '/images/congress-session.jpg').trim();
-  try {
-    const parsed = new URL(trimmed);
-    const host = parsed.hostname.replace(/^www\./i, '').toLowerCase();
-
-    if (host === 'youtu.be') {
-      const id = parsed.pathname.split('/').filter(Boolean)[0];
-      if (id && /^[a-zA-Z0-9_-]{6,20}$/.test(id)) {
-        return `https://img.youtube.com/vi/${id}/hqdefault.jpg`;
-      }
-    }
-
-    if (host === 'youtube.com' || host === 'm.youtube.com' || host === 'youtube-nocookie.com') {
-      const vParam = parsed.searchParams.get('v');
-      const parts = parsed.pathname.split('/').filter(Boolean);
-      const pathId =
-        parts[0] === 'embed' || parts[0] === 'shorts' || parts[0] === 'live'
-          ? parts[1]
-          : undefined;
-      const id = vParam || pathId;
-      if (id && /^[a-zA-Z0-9_-]{6,20}$/.test(id)) {
-        return `https://img.youtube.com/vi/${id}/hqdefault.jpg`;
-      }
-    }
-
-    if (host === 'vimeo.com' || host === 'player.vimeo.com' || DIRECT_VIDEO_RE.test(parsed.pathname)) {
-      return `${origin}/images/congress-session.jpg`;
-    }
-
-    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
-      return trimmed;
-    }
-  } catch {
-    // Relative path
-  }
-
-  return `${origin}${trimmed.startsWith('/') ? trimmed : `/${trimmed}`}`;
-}
-
+/**
+ * Serves `/article/:slug` with the article's own title, description, canonical
+ * URL, Open Graph/X tags, and `NewsArticle` + `BreadcrumbList` JSON-LD, so
+ * crawlers, social previews, and answer engines see the story without running
+ * JavaScript. Falls through to the SPA shell for drafts and unknown slugs.
+ */
 export async function onRequestGet(context: PagesContext) {
   const { request, env, params, next } = context;
   const rawSlug = Array.isArray(params.slug) ? params.slug[0] : params.slug;
   const slug = (rawSlug || '').trim();
 
-  if (!slug || !env.DB) {
-    return next();
-  }
+  if (!slug || !env.DB) return next();
 
-  let article: {
-    title_en: string;
-    deck_en: string;
-    photo_url: string;
-  } | null = null;
-
+  let article: ArticleRow | null = null;
   try {
     article = await env.DB.prepare(
-      `SELECT title_en, deck_en, photo_url
+      `SELECT slug, category, kicker_en, title_en, deck_en, body_en, author_name, photo_url, created_at, updated_at
        FROM articles
        WHERE slug = ? AND status = 'published'`
     )
       .bind(slug)
-      .first();
+      .first<ArticleRow>();
   } catch {
     return next();
   }
+  if (!article) return next();
 
-  if (!article) {
-    return next();
-  }
+  const origin = siteOrigin(env);
+  const canonicalUrl = `${origin}/article/${encodeURIComponent(article.slug)}`;
+  const image = resolveArticleImage(article.photo_url, origin);
+  const pageTitle = `${article.title_en} — ${SITE_NAME}`;
+  const section = CATEGORY_LABELS[article.category];
+  const published = isoDate(article.created_at);
+  const modified = isoDate(article.updated_at) || published;
+  const author = article.author_name.trim();
+  const authorUrl = author ? `${origin}/author/${authorSlug(author)}` : undefined;
+  const words = countWords(article.body_en);
 
-  const reqUrl = new URL(request.url);
-  const absoluteImage = resolveOgImage(article.photo_url, reqUrl.origin);
-  const pageTitle = `${article.title_en} — Civic Tech`;
-  const canonicalUrl = `${reqUrl.origin}/article/${slug}`;
+  const structuredData = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': article.category === 'opinion' ? 'OpinionNewsArticle' : 'NewsArticle',
+        '@id': `${canonicalUrl}#article`,
+        mainEntityOfPage: { '@type': 'WebPage', '@id': canonicalUrl },
+        url: canonicalUrl,
+        headline: article.title_en.slice(0, 110),
+        description: article.deck_en,
+        image: [image],
+        ...(published ? { datePublished: published } : {}),
+        ...(modified ? { dateModified: modified } : {}),
+        ...(author
+          ? { author: [{ '@type': 'Person', name: author, ...(authorUrl ? { url: authorUrl } : {}) }] }
+          : { author: [{ '@id': `${origin}/#organization` }] }),
+        publisher: publisherRef(origin),
+        ...(section ? { articleSection: section } : {}),
+        ...(article.kicker_en ? { keywords: article.kicker_en } : {}),
+        ...(words ? { wordCount: words } : {}),
+        inLanguage: 'en',
+        isAccessibleForFree: true,
+        license: CONTENT_LICENSE,
+        copyrightHolder: { '@id': `${origin}/#organization` },
+        isPartOf: { '@id': `${origin}/#website` },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${origin}/` },
+          ...(section
+            ? [{ '@type': 'ListItem', position: 2, name: section, item: `${origin}/category/${article.category}` }]
+            : []),
+          { '@type': 'ListItem', position: section ? 3 : 2, name: article.title_en, item: canonicalUrl },
+        ],
+      },
+    ],
+  };
 
-  const assetRes = await env.ASSETS.fetch(new Request(new URL('/', reqUrl.origin)));
+  const articleMeta = [
+    published && `<meta property="article:published_time" content="${published}" />`,
+    modified && `<meta property="article:modified_time" content="${modified}" />`,
+    section && `<meta property="article:section" content="${escapeAttr(section)}" />`,
+    authorUrl && `<meta property="article:author" content="${escapeAttr(authorUrl)}" />`,
+    author && `<meta name="author" content="${escapeAttr(author)}" />`,
+  ]
+    .filter(Boolean)
+    .join('\n    ');
+
+  const setContent = (content: string) => ({
+    element(el: Element) {
+      el.setAttribute('content', content);
+    },
+  });
+  const remove = { element: (el: Element) => void el.remove() };
+
+  const assetRes = await env.ASSETS.fetch(new Request(new URL('/', new URL(request.url).origin)));
 
   return new HTMLRewriter()
-    .on('title', {
+    .on('title', { element: (el) => void el.setInnerContent(pageTitle) })
+    .on('link[rel="canonical"]', { element: (el) => void el.setAttribute('href', canonicalUrl) })
+    .on('meta[name="description"]', setContent(article.deck_en))
+    .on('meta[property="og:type"]', setContent('article'))
+    .on('meta[property="og:url"]', setContent(canonicalUrl))
+    .on('meta[property="og:title"]', setContent(article.title_en))
+    .on('meta[property="og:description"]', setContent(article.deck_en))
+    .on('meta[property="og:image"]', setContent(image))
+    .on('meta[property="og:image:alt"]', setContent(article.title_en))
+    // The default card's type and size don't describe the article's cover image.
+    .on('meta[property="og:image:type"]', remove)
+    .on('meta[property="og:image:width"]', remove)
+    .on('meta[property="og:image:height"]', remove)
+    .on('meta[name="twitter:card"]', setContent('summary_large_image'))
+    .on('meta[name="twitter:title"]', setContent(article.title_en))
+    .on('meta[name="twitter:description"]', setContent(article.deck_en))
+    .on('meta[name="twitter:image"]', setContent(image))
+    .on('meta[name="twitter:image:alt"]', setContent(article.title_en))
+    .on('script#ld-page', {
       element(el) {
-        el.setInnerContent(pageTitle);
+        el.setAttribute('data-path', `/article/${article.slug}`);
+        el.setInnerContent(jsonLd(structuredData), { html: true });
       },
     })
-    .on('link[rel="canonical"]', {
+    .on('head', {
       element(el) {
-        el.setAttribute('href', canonicalUrl);
-      },
-    })
-    .on('meta[name="description"]', {
-      element(el) {
-        el.setAttribute('content', article!.deck_en);
-      },
-    })
-    .on('meta[property="og:type"]', {
-      element(el) {
-        el.setAttribute('content', 'article');
-      },
-    })
-    .on('meta[property="og:url"]', {
-      element(el) {
-        el.setAttribute('content', canonicalUrl);
-      },
-    })
-    .on('meta[property="og:title"]', {
-      element(el) {
-        el.setAttribute('content', article!.title_en);
-      },
-    })
-    .on('meta[property="og:description"]', {
-      element(el) {
-        el.setAttribute('content', article!.deck_en);
-      },
-    })
-    .on('meta[property="og:image"]', {
-      element(el) {
-        el.setAttribute('content', absoluteImage);
-      },
-    })
-    .on('meta[property="og:image:alt"]', {
-      element(el) {
-        el.setAttribute('content', article!.title_en);
-      },
-    })
-    .on('meta[name="twitter:card"]', {
-      element(el) {
-        el.setAttribute('content', 'summary_large_image');
-      },
-    })
-    .on('meta[name="twitter:title"]', {
-      element(el) {
-        el.setAttribute('content', article!.title_en);
-      },
-    })
-    .on('meta[name="twitter:description"]', {
-      element(el) {
-        el.setAttribute('content', article!.deck_en);
-      },
-    })
-    .on('meta[name="twitter:image"]', {
-      element(el) {
-        el.setAttribute('content', absoluteImage);
+        if (articleMeta) el.append(`  ${articleMeta}\n  `, { html: true });
       },
     })
     .transform(assetRes);

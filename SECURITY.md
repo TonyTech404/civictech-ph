@@ -1,10 +1,10 @@
 # Security Policy
 
-CivicTech is run by volunteers, and readers, sources, newsletter subscribers, and newsroom staff trust it with their information. We take that responsibility seriously and appreciate researchers who help us protect it.
+CivicTech Journal is run by volunteers, and readers, sources, newsletter subscribers, and newsroom staff trust it with their information. We take that responsibility seriously and appreciate researchers who help us protect it.
 
 ## Supported versions
 
-CivicTech is a continuously deployed website, not a versioned package. Security fixes are made only to the current `main` branch and its live deployment.
+CivicTech Journal is a continuously deployed website, not a versioned package. Security fixes are made only to the current `main` branch and its live deployment.
 
 | Version | Supported |
 | --- | --- |
@@ -18,7 +18,7 @@ If you run your own copy, keep it in sync with `main` to receive fixes.
 **Please don't open public GitHub issues, pull requests, or discussions about security vulnerabilities, and don't post them on Discord or social media.**
 
 1. **Preferred:** report privately through GitHub at **[Security → Report a vulnerability](https://github.com/bettergovph/civictech-ph/security/advisories/new)**. Only you and the maintainers can see the report.
-2. **If that form isn't available:** send a message through the [contact form](https://civictech-ph.pages.dev/contact) with the topic **General Inquiry**. Ask for a private channel and include your contact details, but **don't include any vulnerability details**. A maintainer will reply with a private way to share them.
+2. **If that form isn't available:** send a message through the [contact form](https://civictech.ph/contact) with the topic **General Inquiry**. Ask for a private channel and include your contact details, but **don't include any vulnerability details**. A maintainer will reply with a private way to share them.
 
 Include as much of the following as you can:
 

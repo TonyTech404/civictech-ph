@@ -193,8 +193,8 @@ export function HomePage({
           }}
         >
           {lang === 'en'
-            ? 'Civic Tech by BetterGov.ph — Philippine Civic Tech & Digital Government'
-            : 'Civic Tech ng BetterGov.ph — Civic Tech at Digital na Pamahalaan ng Pilipinas'}
+            ? 'CivicTech Journal by BetterGov.ph — Philippine Civic Tech & Digital Government'
+            : 'CivicTech Journal ng BetterGov.ph — Civic Tech at Digital na Pamahalaan ng Pilipinas'}
         </h1>
         {/* Optional scrolling banner carousel */}
         {banners.length > 0 && (

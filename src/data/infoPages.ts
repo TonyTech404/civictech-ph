@@ -78,8 +78,8 @@ export const INFO_PAGES: Record<InfoPageSlug, InfoPageContent> = {
     kicker: { en: 'Newsroom · Policy', fil: 'Newsroom · Patakaran' },
     title: { en: 'Editorial standards', fil: 'Pamantayang editoryal' },
     deck: {
-      en: 'How we report, verify data, separate opinion from reporting, and maintain independence across Civic Tech.',
-      fil: 'Paano kami nag-uulat, nagbeberipika ng datos, naghihiwalay ng opinyon sa balita, at nagpapanatili ng kalayaan sa Civic Tech.',
+      en: 'How we report, verify data, separate opinion from reporting, and maintain independence across CivicTech Journal.',
+      fil: 'Paano kami nag-uulat, nagbeberipika ng datos, naghihiwalay ng opinyon sa balita, at nagpapanatili ng kalayaan sa CivicTech Journal.',
     },
     sections: [
       {
@@ -89,11 +89,11 @@ export const INFO_PAGES: Record<InfoPageSlug, InfoPageContent> = {
         },
         paragraphs: {
           en: [
-            'Civic Tech is an independent, volunteer-driven newsroom of BetterGov.ph. We do not accept paid placements, sponsored articles, or funding conditioned on editorial coverage.',
+            'CivicTech Journal is an independent, volunteer-driven newsroom of BetterGov.ph. We do not accept paid placements, sponsored articles, or funding conditioned on editorial coverage.',
             'Whenever contributors write about tools they helped build or organizations they belong to, that relationship is disclosed clearly in the article or byline.',
           ],
           fil: [
-            'Ang Civic Tech ay isang malayang newsroom na pinatatakbo ng mga boluntaryo ng BetterGov.ph. Hindi kami tumatanggap ng bayad na artikulo o pondong may kondisyon sa aming pag-uulat.',
+            'Ang CivicTech Journal ay isang malayang newsroom na pinatatakbo ng mga boluntaryo ng BetterGov.ph. Hindi kami tumatanggap ng bayad na artikulo o pondong may kondisyon sa aming pag-uulat.',
             'Sa tuwing nagsusulat ang isang kontribyutor tungkol sa kasangkapan o organisasyong bahagi siya, malinaw itong inihahayag sa artikulo o byline.',
           ],
         },
@@ -171,11 +171,11 @@ export const INFO_PAGES: Record<InfoPageSlug, InfoPageContent> = {
         },
         paragraphs: {
           en: [
-            'If a material factual error appears in The Civic Tech Weekly email dispatch, we correct the corresponding story on civictech.ph immediately and note the correction in the following issue when warranted.',
+            'If a material factual error appears in The CivicTech Journal Weekly email dispatch, we correct the corresponding story on civictech.ph immediately and note the correction in the following issue when warranted.',
             'Because civictech.ph publishes in both English and Filipino, translation errors that alter the meaning of a report or policy summary are corrected promptly across both language editions.',
           ],
           fil: [
-            'Kung may mahalagang pagkakamali sa ipinadalang isyu ng The Civic Tech Weekly, agad naming itinatama ang kaugnay na artikulo sa civictech.ph at itinatala ang pagwawasto sa susunod na isyu kung kinakailangan.',
+            'Kung may mahalagang pagkakamali sa ipinadalang isyu ng The CivicTech Journal Weekly, agad naming itinatama ang kaugnay na artikulo sa civictech.ph at itinatala ang pagwawasto sa susunod na isyu kung kinakailangan.',
             'Dahil naglalathala ang civictech.ph sa Ingles at Filipino, agad na itinatama ang mga pagkakamali sa pagsasalin na nakakaapekto sa kahulugan ng ulat.',
           ],
         },
@@ -267,14 +267,14 @@ export const INFO_PAGES: Record<InfoPageSlug, InfoPageContent> = {
           en: [
             'You can read articles and browse the /civictools directory without creating an account. We collect personal information only when you voluntarily provide it through specific site features:',
             '• Reader & Contributor Accounts: When you sign in, authentication is handled by Clerk, which processes your email address, name, and session credentials to verify access.',
-            '• Newsletter Subscriptions: When you subscribe to The Civic Tech Weekly, we store your email address and subscription status so we can deliver dispatches and process one-click unsubscribes.',
+            '• Newsletter Subscriptions: When you subscribe to The CivicTech Journal Weekly, we store your email address and subscription status so we can deliver dispatches and process one-click unsubscribes.',
             '• Newsroom & Tip Line (/contact): Messages, story tips, and correction requests submitted through our contact form include the name, email address, and message details you choose to share.',
             '• Directory Submissions (/civictools/submit): Project and CSO submissions create public Pull Requests on GitHub and should not include private personal data.',
           ],
           fil: [
             'Maaari kang magbasa ng mga artikulo at mag-browse sa direktoryo ng /civictools nang hindi gumagawa ng account. Kinokolekta lamang namin ang personal na impormasyon kapag boluntaryo mo itong ibinigay:',
             '• Account ng Mambabasa at Kontribyutor: Kapag nag-sign in ka, pinangangasiwaan ng Clerk ang pagpapatunay gamit ang iyong email, pangalan, at session credentials.',
-            '• Subscription sa Newsletter: Kapag nag-subscribe ka sa The Civic Tech Weekly, iniimbak namin ang iyong email address upang maipadala ang newsletter at maproseso ang pag-unsubscribe.',
+            '• Subscription sa Newsletter: Kapag nag-subscribe ka sa The CivicTech Journal Weekly, iniimbak namin ang iyong email address upang maipadala ang newsletter at maproseso ang pag-unsubscribe.',
             '• Newsroom at Tip Line (/contact): Ang mga mensahe, tip sa balita, at kahilingan sa pagwawasto ay naglalaman ng pangalan, email, at detalyeng pinili mong ipadala.',
             '• Pagsusumite sa Direktoryo (/civictools/submit): Gumagawa ito ng pampublikong Pull Request sa GitHub kaya hindi dapat maglagay ng pribadong personal na datos.',
           ],
@@ -365,15 +365,15 @@ export const INFO_PAGES: Record<InfoPageSlug, InfoPageContent> = {
         },
         paragraphs: {
           en: [
-            'Unless otherwise indicated, original reporting, essays, photography, and editorial graphics published on civictech.ph are © 2026 CivicTech by BetterGov.ph and licensed under the Creative Commons Attribution 4.0 International License (CC BY 4.0): creativecommons.org/licenses/by/4.0.',
-            'You may share, republish, translate, and adapt that content for any purpose, including commercially, as long as you credit CivicTech by BetterGov.ph and the author, link to the original article and to the license, and indicate whether you made changes. You may not suggest that CivicTech or BetterGov.ph endorses you or your use.',
-            'The license does not cover photos, videos, or graphics credited to another source, content embedded from other platforms, or the CivicTech and BetterGov.ph names and logos. These remain under their owners\' terms, and reusing them requires their permission.',
+            'Unless otherwise indicated, original reporting, essays, photography, and editorial graphics published on civictech.ph are © 2026 CivicTech Journal by BetterGov.ph and licensed under the Creative Commons Attribution 4.0 International License (CC BY 4.0): creativecommons.org/licenses/by/4.0.',
+            'You may share, republish, translate, and adapt that content for any purpose, including commercially, as long as you credit CivicTech Journal by BetterGov.ph and the author, link to the original article and to the license, and indicate whether you made changes. You may not suggest that CivicTech Journal or BetterGov.ph endorses you or your use.',
+            'The license does not cover photos, videos, or graphics credited to another source, content embedded from other platforms, or the CivicTech Journal and BetterGov.ph names and logos. These remain under their owners\' terms, and reusing them requires their permission.',
             'The platform\'s source code is released under the MIT License and maintained openly on GitHub. Directory entries describe third-party projects and organizations, whose names, logos, and linked resources belong to their respective owners.',
           ],
           fil: [
-            'Maliban kung iba ang nakasaad, ang orihinal na mga ulat, sanaysay, larawan, at grapiko sa civictech.ph ay © 2026 CivicTech ng BetterGov.ph at may lisensyang Creative Commons Attribution 4.0 International (CC BY 4.0): creativecommons.org/licenses/by/4.0.',
-            'Malaya mong maibabahagi, mailalathalang muli, maisasalin, at maiaangkop ang nilalamang iyon para sa anumang layunin, kabilang ang komersyal, basta kilalanin mo ang CivicTech ng BetterGov.ph at ang may-akda, mag-link ka sa orihinal na artikulo at sa lisensya, at banggitin mo kung may binago ka. Hindi mo maaaring ipahiwatig na ini-endorso ng CivicTech o BetterGov.ph ikaw o ang iyong paggamit.',
-            'Hindi saklaw ng lisensya ang mga larawan, video, o grapikong kinilala sa ibang pinagmulan, ang nilalamang naka-embed mula sa ibang plataporma, at ang mga pangalan at logo ng CivicTech at BetterGov.ph. Nananatili ang mga ito sa ilalim ng tuntunin ng kani-kanilang may-ari, at kailangan ang kanilang pahintulot bago gamitin muli.',
+            'Maliban kung iba ang nakasaad, ang orihinal na mga ulat, sanaysay, larawan, at grapiko sa civictech.ph ay © 2026 CivicTech Journal ng BetterGov.ph at may lisensyang Creative Commons Attribution 4.0 International (CC BY 4.0): creativecommons.org/licenses/by/4.0.',
+            'Malaya mong maibabahagi, mailalathalang muli, maisasalin, at maiaangkop ang nilalamang iyon para sa anumang layunin, kabilang ang komersyal, basta kilalanin mo ang CivicTech Journal ng BetterGov.ph at ang may-akda, mag-link ka sa orihinal na artikulo at sa lisensya, at banggitin mo kung may binago ka. Hindi mo maaaring ipahiwatig na ini-endorso ng CivicTech Journal o BetterGov.ph ikaw o ang iyong paggamit.',
+            'Hindi saklaw ng lisensya ang mga larawan, video, o grapikong kinilala sa ibang pinagmulan, ang nilalamang naka-embed mula sa ibang plataporma, at ang mga pangalan at logo ng CivicTech Journal at BetterGov.ph. Nananatili ang mga ito sa ilalim ng tuntunin ng kani-kanilang may-ari, at kailangan ang kanilang pahintulot bago gamitin muli.',
             'Ang source code ng plataporma ay may lisensyang MIT at bukas na pinananatili sa GitHub. Inilalarawan ng mga entry sa direktoryo ang mga proyekto at organisasyon ng ibang partido; pag-aari ng kani-kanilang may-ari ang kanilang mga pangalan, logo, at naka-link na sanggunian.',
           ],
         },

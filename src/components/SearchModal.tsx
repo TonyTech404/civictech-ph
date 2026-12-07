@@ -104,7 +104,7 @@ export function SearchModal({
       ref={dialogRef}
       role="dialog"
       aria-modal="true"
-      aria-label={lang === 'en' ? 'Search Civic Tech' : 'Maghanap sa Civic Tech'}
+      aria-label={lang === 'en' ? 'Search CivicTech Journal' : 'Maghanap sa CivicTech Journal'}
       style={{
         position: 'fixed',
         inset: 0,

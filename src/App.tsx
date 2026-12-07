@@ -125,12 +125,12 @@ export function App({ onLanguageChange }: { onLanguageChange?: (lang: Lang) => v
         {
           path: '/newsletter',
           title: {
-            en: 'Newsletter & About — Civic Tech by BetterGov.ph',
-            fil: 'Newsletter at Tungkol — Civic Tech ng BetterGov.ph',
+            en: 'Newsletter & About — CivicTech Journal',
+            fil: 'Newsletter at Tungkol — CivicTech Journal',
           },
           description: {
-            en: 'Subscribe to The Civic Tech Weekly and learn about the mission and vision of Civic Tech PH by BetterGov.ph.',
-            fil: 'Mag-subscribe sa The Civic Tech Weekly at alamin ang misyon at bisyon ng Civic Tech PH ng BetterGov.ph.',
+            en: 'Subscribe to The CivicTech Journal Weekly and learn about the mission and vision of CivicTech Journal by BetterGov.ph.',
+            fil: 'Mag-subscribe sa The CivicTech Journal Weekly at alamin ang misyon at bisyon ng CivicTech Journal ng BetterGov.ph.',
           },
           type: 'website',
         },
@@ -143,8 +143,8 @@ export function App({ onLanguageChange }: { onLanguageChange?: (lang: Lang) => v
         {
           path: window.location.pathname,
           title: {
-            en: 'Page not found — Civic Tech',
-            fil: 'Hindi nahanap ang pahina — Civic Tech',
+            en: 'Page not found — CivicTech Journal',
+            fil: 'Hindi nahanap ang pahina — CivicTech Journal',
           },
           description: ROUTE_SEO.home.description,
           type: 'website',
@@ -160,8 +160,8 @@ export function App({ onLanguageChange }: { onLanguageChange?: (lang: Lang) => v
         {
           path: `/${info.slug}`,
           title: {
-            en: `${info.title.en} — Civic Tech by BetterGov.ph`,
-            fil: `${info.title.fil} — Civic Tech ng BetterGov.ph`,
+            en: `${info.title.en} — CivicTech Journal`,
+            fil: `${info.title.fil} — CivicTech Journal`,
           },
           description: info.deck,
           type: 'website',
@@ -176,12 +176,12 @@ export function App({ onLanguageChange }: { onLanguageChange?: (lang: Lang) => v
           {
             path: '/category',
             title: {
-              en: 'All Articles — Civic Tech by BetterGov.ph',
-              fil: 'Lahat ng Artikulo — Civic Tech ng BetterGov.ph',
+              en: 'All Articles — CivicTech Journal',
+              fil: 'Lahat ng Artikulo — CivicTech Journal',
             },
             description: {
-              en: 'All published reporting, explainers, and analysis across every Civic Tech PH section.',
-              fil: 'Lahat ng nailathalang ulat, paliwanag, at pagsusuri sa bawat seksyon ng Civic Tech PH.',
+              en: 'All published reporting, explainers, and analysis across every CivicTech Journal section.',
+              fil: 'Lahat ng nailathalang ulat, paliwanag, at pagsusuri sa bawat seksyon ng CivicTech Journal.',
             },
             type: 'website',
           },
@@ -194,8 +194,8 @@ export function App({ onLanguageChange }: { onLanguageChange?: (lang: Lang) => v
         {
           path: `/category/${cat.slug}`,
           title: {
-            en: `${cat.label.en} — Civic Tech by BetterGov.ph`,
-            fil: `${cat.label.fil} — Civic Tech ng BetterGov.ph`,
+            en: `${cat.label.en} — CivicTech Journal`,
+            fil: `${cat.label.fil} — CivicTech Journal`,
           },
           description: cat.description,
           type: 'website',
@@ -209,12 +209,12 @@ export function App({ onLanguageChange }: { onLanguageChange?: (lang: Lang) => v
         {
           path: '/contact',
           title: {
-            en: 'Contact & News Tips — Civic Tech by BetterGov.ph',
-            fil: 'Makipag-ugnayan — Civic Tech ng BetterGov.ph',
+            en: 'Contact & News Tips — CivicTech Journal',
+            fil: 'Makipag-ugnayan — CivicTech Journal',
           },
           description: {
-            en: 'Send a story tip, correction, or inquiry to the Civic Tech PH editorial team.',
-            fil: 'Magpadala ng tip sa balita, pagwawasto, o tanong sa patnugutan ng Civic Tech PH.',
+            en: 'Send a story tip, correction, or inquiry to the CivicTech Journal editorial team.',
+            fil: 'Magpadala ng tip sa balita, pagwawasto, o tanong sa patnugutan ng CivicTech Journal.',
           },
           type: 'website',
         },
@@ -227,12 +227,12 @@ export function App({ onLanguageChange }: { onLanguageChange?: (lang: Lang) => v
         {
           path: `/author/${route.slug}`,
           title: {
-            en: 'Author Archive — Civic Tech by BetterGov.ph',
-            fil: 'Arkibo ng May-akda — Civic Tech ng BetterGov.ph',
+            en: 'Author Archive — CivicTech Journal',
+            fil: 'Arkibo ng May-akda — CivicTech Journal',
           },
           description: {
-            en: 'Stories and reporting from Civic Tech PH contributors.',
-            fil: 'Mga artikulo at ulat mula sa mga tagapag-ambag ng Civic Tech PH.',
+            en: 'Stories and reporting from CivicTech Journal contributors.',
+            fil: 'Mga artikulo at ulat mula sa mga tagapag-ambag ng CivicTech Journal.',
           },
           type: 'website',
         },
@@ -248,8 +248,8 @@ export function App({ onLanguageChange }: { onLanguageChange?: (lang: Lang) => v
           ? {
               path: `/article/${art.slug}`,
               title: {
-                en: `${art.title.en} — Civic Tech`,
-                fil: `${art.title.fil} — Civic Tech`,
+                en: `${art.title.en} — CivicTech Journal`,
+                fil: `${art.title.fil} — CivicTech Journal`,
               },
               description: art.deck,
               type: 'article',
@@ -257,8 +257,8 @@ export function App({ onLanguageChange }: { onLanguageChange?: (lang: Lang) => v
           : {
               path: `/article/${route.slug}`,
               title: {
-                en: 'Civic Tech — By BetterGov.ph',
-                fil: 'Civic Tech — Ng BetterGov.ph',
+                en: 'CivicTech Journal — By BetterGov.ph',
+                fil: 'CivicTech Journal — Ng BetterGov.ph',
               },
               description: ROUTE_SEO.home.description,
               type: 'article',
@@ -272,12 +272,12 @@ export function App({ onLanguageChange }: { onLanguageChange?: (lang: Lang) => v
         {
           path: '/write',
           title: {
-            en: 'Newsroom Studio — Civic Tech by BetterGov.ph',
-            fil: 'Newsroom Studio — Civic Tech ng BetterGov.ph',
+            en: 'Newsroom Studio — CivicTech Journal',
+            fil: 'Newsroom Studio — CivicTech Journal',
           },
           description: {
-            en: 'Publish and manage Civic Tech by BetterGov.ph articles.',
-            fil: 'Mag-publish at pamahalaan ang mga artikulo sa Civic Tech.',
+            en: 'Publish and manage CivicTech Journal by BetterGov.ph articles.',
+            fil: 'Mag-publish at pamahalaan ang mga artikulo sa CivicTech Journal.',
           },
           type: 'website',
           noindex: true,
@@ -298,12 +298,12 @@ export function App({ onLanguageChange }: { onLanguageChange?: (lang: Lang) => v
         {
           path: route.section ? `/profile/${route.section}` : '/profile',
           title: {
-            en: sub ? `${sub.en} — Civic Tech by BetterGov.ph` : 'Account Profile — Civic Tech by BetterGov.ph',
-            fil: sub ? `${sub.fil} — Civic Tech ng BetterGov.ph` : 'Profile ng Account — Civic Tech ng BetterGov.ph',
+            en: sub ? `${sub.en} — CivicTech Journal` : 'Account Profile — CivicTech Journal',
+            fil: sub ? `${sub.fil} — CivicTech Journal` : 'Profile ng Account — CivicTech Journal',
           },
           description: {
-            en: 'Manage your Civic Tech by BetterGov.ph reader account and preferences.',
-            fil: 'Pamahalaan ang iyong Civic Tech ng BetterGov.ph account.',
+            en: 'Manage your CivicTech Journal by BetterGov.ph reader account and preferences.',
+            fil: 'Pamahalaan ang iyong CivicTech Journal ng BetterGov.ph account.',
           },
           type: 'website',
           noindex: true,
@@ -319,16 +319,16 @@ export function App({ onLanguageChange }: { onLanguageChange?: (lang: Lang) => v
           title: {
             en:
               route.mode === 'login'
-                ? 'Login — Civic Tech by BetterGov.ph'
-                : 'Sign up — Civic Tech by BetterGov.ph',
+                ? 'Login — CivicTech Journal'
+                : 'Sign up — CivicTech Journal',
             fil:
               route.mode === 'login'
-                ? 'Mag-login — Civic Tech ng BetterGov.ph'
-                : 'Mag-sign up — Civic Tech ng BetterGov.ph',
+                ? 'Mag-login — CivicTech Journal'
+                : 'Mag-sign up — CivicTech Journal',
           },
           description: {
-            en: 'Sign in or create a Civic Tech by BetterGov.ph reader account.',
-            fil: 'Mag-sign in o gumawa ng Civic Tech ng BetterGov.ph account.',
+            en: 'Sign in or create a CivicTech Journal by BetterGov.ph reader account.',
+            fil: 'Mag-sign in o gumawa ng CivicTech Journal ng BetterGov.ph account.',
           },
           type: 'website',
           noindex: true,

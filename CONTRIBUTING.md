@@ -1,6 +1,6 @@
-# Contributing to CivicTech
+# Contributing to CivicTech Journal
 
-Thank you for helping make Philippine civic information easier to find, read, and trust. CivicTech is built by volunteers, and every contribution counts, whether it's a typo fix, a translation, a new directory entry, or a feature.
+Thank you for helping make Philippine civic information easier to find, read, and trust. CivicTech Journal is built by volunteers, and every contribution counts, whether it's a typo fix, a translation, a new directory entry, or a feature.
 
 By taking part, you agree to follow our [Code of Conduct](CODE_OF_CONDUCT.md).
 
@@ -97,7 +97,7 @@ Keep your branch up to date with `main` by rebasing or merging, whichever you pr
 
 ## Accessibility and design requirements
 
-CivicTech targets **WCAG 2.2 Level AA**. Pull requests that change the interface must:
+CivicTech Journal targets **WCAG 2.2 Level AA**. Pull requests that change the interface must:
 
 - Keep text contrast at **4.5:1 or higher** (3:1 for large text and for meaningful non-text UI). `#666` on white is the lightest permitted text gray.
 - Make every interactive element reachable and operable **by keyboard**, with a **visible focus state**.

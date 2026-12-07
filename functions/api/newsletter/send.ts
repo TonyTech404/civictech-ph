@@ -52,11 +52,11 @@ type Lang = 'en' | 'fil';
 
 const FOOTER_COPY: Record<Lang, { reason: string; action: string }> = {
   en: {
-    reason: 'You’re receiving this because you subscribed to the CivicTech newsletter.',
+    reason: 'You’re receiving this because you subscribed to the CivicTech Journal newsletter.',
     action: 'Unsubscribe',
   },
   fil: {
-    reason: 'Natanggap mo ito dahil nag-subscribe ka sa newsletter ng CivicTech.',
+    reason: 'Natanggap mo ito dahil nag-subscribe ka sa newsletter ng CivicTech Journal.',
     action: 'Mag-unsubscribe',
   },
 };
@@ -146,7 +146,7 @@ export async function onRequestGet({ request, env }: PagesContext) {
     activeCount: results.length,
     configured: Boolean(env.RESEND_API_KEY),
     unsubscribeConfigured: isUsableSigningSecret(env.NEWSLETTER_SIGNING_SECRET),
-    fromEmail: env.RESEND_FROM_EMAIL || 'Civic Tech PH <onboarding@resend.dev>',
+    fromEmail: env.RESEND_FROM_EMAIL || 'CivicTech Journal <onboarding@resend.dev>',
   });
 }
 
@@ -195,7 +195,7 @@ export async function onRequestPost({ request, env }: PagesContext) {
     return json({ ok: false, error: 'Subject and message body (html or text) are required.' }, 400);
   }
 
-  const fromEmail = env.RESEND_FROM_EMAIL || 'Civic Tech PH <onboarding@resend.dev>';
+  const fromEmail = env.RESEND_FROM_EMAIL || 'CivicTech Journal <onboarding@resend.dev>';
   const testEmail = (body.testEmail || '').trim().toLowerCase();
   const siteUrl = (env.SITE_URL || new URL(request.url).origin).replace(/\/+$/, '');
   const message = { html, text };

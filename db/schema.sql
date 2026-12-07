@@ -1,4 +1,4 @@
--- Civic Tech PH (BetterGov.ph) — Cloudflare D1 Schema
+-- CivicTech Journal (BetterGov.ph) — Cloudflare D1 Schema
 
 CREATE TABLE IF NOT EXISTS newsletter_subscribers (
   id INTEGER PRIMARY KEY AUTOINCREMENT,

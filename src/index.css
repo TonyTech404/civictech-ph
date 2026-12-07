@@ -1,10 +1,10 @@
 /* ==========================================================================
-   CivicTech design tokens
+   CivicTech Journal design tokens
    Brand reference: /branding (official logos, favicon, and icon assets).
    ========================================================================== */
 :root {
   /* Brand */
-  --brand: #0A44BD; /* Official CivicTech blue — 8.2:1 on white */
+  --brand: #0A44BD; /* Official CivicTech Journal blue — 8.2:1 on white */
   --brand-strong: #08369A; /* Hover / pressed */
   --brand-tint: #EEF3FC; /* Subtle brand surface */
   --brand-red: #ED1C24; /* Quill accent — logo only, not for text */
@@ -871,43 +871,13 @@ a:hover .ph--photo img {
   gap: 24px;
 }
 
-/* Brand lockup: the CivicTech wordmark with "by BetterGov.ph" set beneath it.
-   The endorsement line starts at the left edge of the wordmark's "C", which sits
-   at 328.2 of the logo's 287.32-unit height, so it tracks any logo size. */
+/* Brand: the CivicTech Journal lockup on its own. The BetterGov.ph credit lives in
+   the footer ("A Project of"). 40px keeps the "CivicTech" cap height at ~21px. */
 .site-brand {
-  --brand-logo-h: 30px;
+  --brand-logo-h: 40px;
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
   flex: none;
-}
-
-.site-brand-sub {
-  display: block;
-  padding-left: calc(var(--brand-logo-h) * 1.1423);
-  font-size: 13px;
-  font-weight: 400;
-  line-height: 16px;
-  letter-spacing: 0.005em;
-  color: var(--ink-3);
-  white-space: nowrap;
-}
-
-/* Vertical padding brings the link to a 24px target (WCAG 2.5.8) without
-   overlapping the logo link above it. */
-.site-brand-sub a {
-  display: inline-block;
-  padding: 4px 0;
-  color: var(--brand);
-  font-weight: 600;
-  text-decoration: none;
-  text-underline-offset: 3px;
-}
-
-.site-brand-sub a:hover {
-  color: var(--brand-strong);
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
 }
 
 .site-nav {
@@ -1259,7 +1229,7 @@ a:hover .ph--photo img {
 
 .site-footer-logo {
   display: block;
-  height: 36px;
+  height: 48px;
   width: auto;
 }
 
@@ -1418,6 +1388,63 @@ a:hover .ph--photo img {
   display: inline-flex;
   align-items: center;
   min-height: 28px;
+}
+
+/* Legal links, then the "A Project of" BetterGov.ph credit, set apart by a hairline. */
+.footer-legal-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px 24px;
+  margin-left: auto;
+}
+
+.footer-parent {
+  --parent-logo-h: 36px;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-left: 24px;
+  border-left: 1px solid var(--footer-rule);
+}
+
+/* Sits on the wordmark's baseline (216.57 of the artwork's 300 units, so 0.278 × the
+   logo height from its bottom). 1.5px is the label's own descent at line-height 1. */
+.footer-parent-label {
+  align-self: flex-end;
+  margin-bottom: calc(var(--parent-logo-h) * 0.278 - 1.5px);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--footer-text-muted);
+  white-space: nowrap;
+}
+
+/* The artwork (1200 × 300) has built-in clear space: 56 units left, 51 right. The
+   negative margins put the visible mark on the layout box, so spacing is optical. */
+.site-footer .footer-parent-link {
+  display: inline-flex;
+  flex: none;
+  line-height: 0;
+  margin-left: calc(var(--parent-logo-h) * -0.188);
+  margin-right: calc(var(--parent-logo-h) * -0.168);
+  border-radius: 2px;
+  opacity: 1;
+  transition: opacity 150ms ease;
+}
+
+.site-footer .footer-parent-link:hover {
+  opacity: 0.82;
+}
+
+.footer-parent-logo {
+  display: block;
+  height: var(--parent-logo-h);
+  width: auto;
 }
 
 .filter-show-label {
@@ -1746,19 +1773,10 @@ a:hover .ph--photo img {
   }
 
   .site-brand {
-    --brand-logo-h: 26px;
+    --brand-logo-h: 34px;
     order: 1;
     flex: 1 1 0;
     min-width: 0;
-  }
-
-  .site-brand-sub {
-    font-size: 12px;
-    line-height: 15px;
-  }
-
-  .site-brand-sub a {
-    padding: 4.5px 0;
   }
 
   .site-nav {
@@ -1907,7 +1925,7 @@ a:hover .ph--photo img {
   }
 
   .site-footer-logo {
-    height: 32px;
+    height: 44px;
   }
 
   .footer-social {
@@ -1939,6 +1957,19 @@ a:hover .ph--photo img {
 
   .footer-legal-links {
     justify-content: center;
+  }
+
+  .footer-legal-end {
+    flex-direction: column;
+    justify-content: center;
+    margin-left: 0;
+    gap: 12px;
+  }
+
+  .footer-parent {
+    --parent-logo-h: 32px;
+    padding-left: 0;
+    border-left: 0;
   }
 
   .filter-show-label {
@@ -2112,7 +2143,7 @@ a:hover .ph--photo img {
 }
 
 .site-brand-logo {
-  height: var(--brand-logo-h, 30px);
+  height: var(--brand-logo-h, 40px);
   width: auto;
   display: block;
   /* If a very narrow header squeezes the width, scale the artwork instead of distorting it. */
@@ -2275,5 +2306,10 @@ a:hover .ph--photo img {
     justify-content: center;
     text-align: center;
     gap: 6px;
+  }
+
+  .footer-legal-end {
+    justify-content: center;
+    margin-left: 0;
   }
 }

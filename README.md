@@ -2,8 +2,8 @@
 
 <a href="https://civictech.ph/">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="branding/civictech_civictech-logo-dark-bacground.svg" />
-    <img src="branding/civictech_civictech-logo-light-bacground.svg" alt="CivicTech" width="340" />
+    <source media="(prefers-color-scheme: dark)" srcset="branding/civictech-journal_civictech-journal-logo-dark-bacground.svg" />
+    <img src="branding/civictech-journal_civictech-journal-logo-light-bacground.svg" alt="CivicTech Journal" width="320" />
   </picture>
 </a>
 
@@ -44,14 +44,14 @@ An initiative of [BetterGov.ph](https://bettergov.ph/), the volunteer-run moveme
 
 ## About
 
-**CivicTech** is an independent, bilingual (English and Filipino) newsroom and public directory covering civic technology, open data, and digital government in the Philippines.
+**CivicTech Journal** is an independent, bilingual (English and Filipino) newsroom and public directory covering civic technology, open data, and digital government in the Philippines.
 
 It has two jobs:
 
 1. **Report.** Explainers, analysis, videos, and event coverage on how public data and digital services affect Filipinos, published under clear [editorial standards](https://civictech.ph/editorial-standards) with a public [corrections](https://civictech.ph/corrections) policy.
 2. **Map the ecosystem.** An open, community-maintained directory of 200+ Philippine civic tech projects and civil society organizations (CSOs) across 15 public-interest sectors, so citizens, journalists, and builders can find and support each other's work.
 
-CivicTech is built and run by volunteers as part of [BetterGov.ph](https://bettergov.ph/). The code is open source so that anyone can audit how it works, reuse it, or help improve it.
+CivicTech Journal is built and run by volunteers as part of [BetterGov.ph](https://bettergov.ph/). The code is open source so that anyone can audit how it works, reuse it, or help improve it.
 
 ## Features
 
@@ -80,7 +80,7 @@ CivicTech is built and run by volunteers as part of [BetterGov.ph](https://bette
 **Platform**
 
 - Newsletter sign-up and broadcast, and a contact form, sent through [Resend](https://resend.com/). Live email delivery is waiting on sender-domain verification.
-- SEO: pre-rendered HTML and metadata for 25 static routes, `sitemap.xml`, and server-side Open Graph/Twitter tags for every article.
+- Search and answer-engine readiness (SEO, GEO, AEO): pre-rendered HTML for 25 static routes with titles, descriptions, canonical URLs, Open Graph/X tags, and `WebPage`/`BreadcrumbList` JSON-LD; site-wide `NewsMediaOrganization` and `WebSite` JSON-LD with editorial, corrections, and mission policies; server-rendered `NewsArticle` JSON-LD and article meta for every story; a sitemap index (static pages plus a live article and author sitemap); an RSS feed at `/feed.xml`; and an `llms.txt` guide for AI assistants.
 - Accessibility: skip link, semantic landmarks, visible focus states, keyboard-trapped dialogs that restore focus, reduced-motion support, and WCAG 2.2 AA color contrast.
 
 ## Technology stack
@@ -115,13 +115,13 @@ flowchart LR
 
 - **Articles, banners, newsletter subscribers, contact messages, and API keys** live in D1 and are read and written through `functions/api/*`. The browser caches the article list (`src/data/articlesCache.ts`) so pages paint immediately and then revalidate.
 - **Directory entries** are Markdown files in `content/`. At build time, `scripts/build-directory-index.mjs` compiles them into `src/data/directory.generated.json`.
-- **SEO**: after `vite build`, `scripts/prerender-seo.mjs` writes per-route HTML and `sitemap.xml`, and `functions/article/[slug].ts` injects article metadata at request time.
+- **SEO, GEO, and AEO**: after `vite build`, `scripts/prerender-seo.mjs` writes per-route HTML with page JSON-LD, the `sitemap.xml` index, `sitemap-pages.xml`, and `robots.txt`. At request time the Worker serves `/article/:slug` with article meta and `NewsArticle` JSON-LD (`functions/article/[slug].ts`), plus `/sitemap-articles.xml` and `/feed.xml` from D1 (`functions/feeds.ts`). `public/llms.txt` summarizes the publication for AI assistants. The canonical origin is `https://civictech.ph`.
 
 ## Repository structure
 
 ```text
 civictech-ph/
-├── branding/                 Official CivicTech and BetterGov.ph brand assets (source of truth)
+├── branding/                 Official CivicTech Journal and BetterGov.ph brand assets (source of truth)
 ├── content/
 │   ├── projects/<slug>/      Civic tech project entries (Markdown + front matter)
 │   ├── csos/<slug>/          Civil society organization entries
@@ -131,11 +131,12 @@ civictech-ph/
 ├── worker/                   Single Worker router and public R2 image serving
 ├── wrangler.jsonc            Worker, D1, R2, static assets, and local port bindings
 ├── functions/                API handlers reused by the Worker
-│   ├── _lib/                 Clerk session verification, API-key helpers
+│   ├── _lib/                 Clerk session verification, API-key and site/SEO helpers
 │   ├── api/                  articles, banners, contact, keys, mcp, newsletter, upload-image, users
-│   └── article/[slug].ts     Server-side Open Graph tags for article URLs
-├── public/                   Static files served as-is (favicon, app icons, manifest, images)
-├── scripts/                  Build-time scripts (directory index, SEO pre-rendering)
+│   ├── article/[slug].ts     Server-side meta and NewsArticle JSON-LD for article URLs
+│   └── feeds.ts              RSS feed and article sitemap from D1
+├── public/                   Static files served as-is (favicons, app icons, social card, manifest, llms.txt, images)
+├── scripts/                  Build-time scripts (directory index, SEO pre-rendering, brand assets)
 ├── src/
 │   ├── brand.ts              Brand constants; imports logos from branding/
 │   ├── components/           Site header, footer, mobile menu, search, newsletter band, rich text
@@ -213,12 +214,13 @@ See [security remediation and remaining configuration](docs/SECURITY_REMEDIATION
 | `npm run db:migrate:local` / `db:migrate:remote` | Apply numbered D1 migrations. |
 | `npm run db:prepare-import -- <dump>` | Generate ignored, data-only `.local/d1-import.sql`, preserving IDs and sequence values. |
 | `npm run db:import:local` / `db:import:remote` | Import into an empty, migrated database. |
-| `npm run assets:migrate:local` / `assets:migrate:remote` | Copy CivicTech GitHub images to R2, verify bytes, then update D1 references. |
+| `npm run assets:migrate:local` / `assets:migrate:remote` | Copy legacy GitHub-hosted images to R2, verify bytes, then update D1 references. |
 | `npm run test:auth` | Build and replay device verification, MFA, password reset, and Filipino/mobile auth UI in Chromium. Run `npx playwright install chromium` once first. |
 | `npm test` | Signed Clerk-token checks and integration tests using isolated real local D1/R2 bindings. |
 | `npm run typecheck` | Type-check the frontend, API handlers, and Worker. |
 | `npm run sync:directory` | Build the directory index from Markdown. |
-| `npm run build` | Build the frontend and pre-render SEO HTML, sitemap, and robots. |
+| `npm run brand:assets` | Regenerate favicons, app icons, the social card, and the server-page logo in `public/` from `branding/`. |
+| `npm run build` | Build the frontend and pre-render SEO HTML, the sitemap index, and robots.txt. |
 | `npm run deploy:check` | Bundle the Worker and validate bindings without publishing. |
 | `npm run deploy` | Build and publish the single Worker with static assets. |
 | `npm run preview` | Static frontend preview on fixed loopback port 5164; does not execute APIs. |
@@ -244,38 +246,37 @@ The target is **Cloudflare Workers with static assets**, configured in [`wrangle
 
 Before publishing, configure Worker runtime settings, set `VITE_SITE_URL` to the final public origin, set the runtime `SITE_URL` and `CLERK_AUTHORIZED_PARTIES`, and run the quality checks. Apply any pending migrations with `npm run db:migrate:remote`, then publish with `npm run deploy`. See [the runbook](docs/CLOUDFLARE_MIGRATION.md) for the exact sequence and rollback boundaries.
 
-`assets.not_found_handling` handles SPA routes, while `/api/*`, `/article/*`, and `/media/*` invoke the Worker first. `public/_headers` sets static security/cache headers; the Worker sets corresponding headers for dynamic responses. Existing API paths and JSON image uploads remain available to REST/MCP clients.
+`assets.not_found_handling` handles SPA routes, while `/api/*`, `/article/*`, `/media/*`, `/feed.xml`, and `/sitemap-articles.xml` invoke the Worker first. `public/_headers` sets static security/cache headers; the Worker sets corresponding headers for dynamic responses. Existing API paths and JSON image uploads remain available to REST/MCP clients.
 
 ## Brand assets
 
-The [`branding/`](branding/) folder is the official, version-controlled reference for the CivicTech identity. Don't edit these files in place. Replace them with new official exports.
+The [`branding/`](branding/) folder is the official, version-controlled reference for the CivicTech Journal identity. Don't edit these files in place. Replace them with new official exports. The name is always written **CivicTech Journal** ("CivicTech" is one word), and the official website is **https://civictech.ph/**.
 
 | Asset | Used for |
 | --- | --- |
-| `civictech_civictech-logo-light-bacground.svg` | Site header, mobile menu, and the README in light mode |
-| `civictech_civictech-logo-dark-bacground.svg` | Site footer (on brand blue) and the README in dark mode |
-| `civictech_civictech-favicon.png` | Source for `public/favicon.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png` |
-| `civictech_civictech-icon.*`, `civictech_civictech-favicon.svg`, `*.png` logos | Reserved for other channels (social, print, partners) |
-| `bettergovph-logo.svg` | BetterGov.ph parent-organization mark |
+| `civictech-journal_civictech-journal-logo-light-bacground.svg` | Site header, mobile menu, and the README in light mode |
+| `civictech-journal_civictech-journal-logo-dark-bacground.svg` | Site footer (on brand blue) and the README in dark mode |
+| `civictech-journal_civictech-journal-logo-light-bacground.png` | Newsletter unsubscribe and confirmation pages (copied to `public/brand/`) |
+| `civictech-journal_civictech-journal-favicon.svg` | Source for `public/favicon.svg`, `favicon.ico`, `favicon.png`, `icon-192.png`, and `icon-512.png` |
+| `civictech-journal_civictech-journal-icon.svg` | Source for `public/apple-touch-icon.png` and `icon-maskable-512.png` |
+| `civictech-journal_civictech-journal-*.png` (others) | Reserved for other channels (social, print, partners) |
+| `bettergovph-logo.svg` | BetterGov.ph parent-organization mark (white, wordmark outlined), shown in the footer's "A Project of" credit |
 
 How the assets reach the site:
 
-- **Logos** are imported from `branding/` in [`src/brand.ts`](src/brand.ts), and Vite fingerprints them at build time. Replace the SVG in `branding/` and rebuild.
-- **Icons with fixed URLs** (favicon, touch icon, manifest icons) live in `public/` because browsers and crawlers request them at well-known paths. To regenerate them on macOS:
+- **Logos** are imported from `branding/` in [`src/brand.ts`](src/brand.ts), and Vite fingerprints them at build time. Replace the SVG in `branding/` and rebuild. The lockup's proportions (`LOGO_RATIO`), the offset that aligns "by BetterGov.ph" with the wordmark's "C" on the newsletter pages (`0.995 ×` logo height), and the footer credit's clear-space margins (`.footer-parent-link` in `src/index.css`) come from the SVGs' geometry. Recheck them if the artwork changes.
+- **Social card:** `public/civictech-opengraph.png` (1200 × 630) is the Open Graph and X/Twitter image for every page without its own cover. It's supplied artwork, so replace the file to change it.
+- **Files with fixed URLs** (favicons, touch and app icons, and the PNG logo for Worker-rendered pages) live in `public/` because browsers, crawlers, and email clients request them at well-known paths. Regenerate them all from `branding/` with:
 
   ```bash
-  cp branding/civictech_civictech-favicon.png public/favicon.png && for s in 180 192 512; do sips -z $s $s branding/civictech_civictech-favicon.png --out public/icon-$s.png; done && mv public/icon-180.png public/apple-touch-icon.png
+  npm run brand:assets
   ```
 
-- **Logo for server-rendered pages:** pages that Pages Functions return directly, such as the newsletter unsubscribe page, can't use Vite's fingerprinted imports. They load `public/brand/civictech-logo-light-background.png`, an unmodified copy of the light-background PNG. When the logo changes, copy it again:
-
-  ```bash
-  cp branding/civictech_civictech-logo-light-bacground.png public/brand/civictech-logo-light-background.png
-  ```
+  The script renders with Playwright. Run `npx playwright install chromium` once first, or set `BRAND_BROWSER_CHANNEL=chrome` to use an installed Google Chrome.
 
 - **Brand color:** `#0A44BD` (`--brand` in `src/index.css`), which has an 8.2:1 contrast ratio with white. The red quill (`#ED1C24`) appears only in the logo and isn't used for text.
 - **Typeface:** Inter, loaded from Google Fonts in `index.html` and exposed as `--font-sans`.
-- `.github/assets/bettergovph-logo-readme.svg` is a README-only copy of the BetterGov.ph mark, with the wordmark converted to outlines on a brand-blue plate so it renders on GitHub without the Inter font.
+- `.github/assets/bettergovph-logo-readme.svg` is a README-only copy of the BetterGov.ph mark on a brand-blue plate, so it shows on GitHub's light theme.
 
 ## Contributing
 
@@ -296,13 +297,13 @@ Please **don't** report security vulnerabilities in public issues. See [SECURITY
 
 Neither license covers:
 
-- **Brand assets** in `branding/`, the CivicTech and BetterGov.ph names and logos, and `.github/assets/`. These identify the project and can't be used to imply endorsement.
+- **Brand assets** in `branding/`, the CivicTech Journal and BetterGov.ph names and logos, and `.github/assets/`. These identify the project and can't be used to imply endorsement.
 - **Third-party material** credited to someone else, such as photos or embeds from other sources. It stays under its owner's terms.
 - **Directory entries** in `content/`, which describe third-party projects and organizations. Their names, logos, and linked resources belong to their respective owners.
 
 ## Acknowledgments
 
-- The [BetterGov.ph](https://bettergov.ph/) volunteers, reporters, and maintainers who build and run CivicTech.
+- The [BetterGov.ph](https://bettergov.ph/) volunteers, reporters, and maintainers who build and run CivicTech Journal.
 - [OpenBayan](https://github.com/bettergovph/openbayan.org), the community catalog the directory's original entries were migrated from.
 - Every project maintainer and civil society organization listed in the directory.
 - [Inter](https://rsms.me/inter/) by Rasmus Andersson, licensed under the SIL Open Font License.
@@ -314,5 +315,5 @@ Neither license covers:
   <a href="https://bettergov.ph/">
     <img src=".github/assets/bettergovph-logo-readme.svg" alt="BetterGov.PH" width="220" />
   </a>
-  <p><strong><a href="https://bettergov.ph/">CivicTech by BetterGov.PH</a></strong></p>
+  <p><strong><a href="https://civictech.ph/">CivicTech Journal</a> by <a href="https://bettergov.ph/">BetterGov.ph</a></strong></p>
 </div>

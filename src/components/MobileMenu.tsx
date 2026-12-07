@@ -179,10 +179,10 @@ export function MobileMenu({
                 <img
                   src={BRAND.logoOnLight}
                   alt={BRAND.name}
-                  width={logoWidthFor(26)}
-                  height={26}
+                  width={logoWidthFor(34)}
+                  height={34}
                   decoding="async"
-                  style={{ height: 26, width: 'auto', display: 'block' }}
+                  style={{ height: 34, width: 'auto', display: 'block' }}
                 />
               </a>
               <button

@@ -119,7 +119,7 @@ export function ContactPage({
               lineHeight: 1.1,
             }}
           >
-            {isEn ? 'Contact Civic Tech PH' : 'Makipag-ugnayan sa Civic Tech PH'}
+            {isEn ? 'Contact CivicTech Journal' : 'Makipag-ugnayan sa CivicTech Journal'}
           </h1>
           <p style={{ margin: '12px auto 0', maxWidth: 720, fontSize: 16, lineHeight: 1.55, color: '#444' }}>
             {isEn

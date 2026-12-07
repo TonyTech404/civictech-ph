@@ -1,4 +1,4 @@
-# CivicTech Cloudflare migration
+# CivicTech Journal Cloudflare migration
 
 ## Current state (2026-12-07)
 

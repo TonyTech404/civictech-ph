@@ -64,9 +64,9 @@ export async function onRequestPost({ request, env }: Context) {
   try {
     const response = await fetch('https://api.resend.com/emails', {
       method: 'POST', headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json', 'Idempotency-Key': `confirm/${hash}` },
-      body: JSON.stringify({ from: env.RESEND_FROM_EMAIL || 'Civic Tech PH <onboarding@resend.dev>', to: [email],
-        subject: lang === 'fil' ? 'Kumpirmahin ang iyong CivicTech subscription' : 'Confirm your CivicTech subscription',
-        text: `Confirm your subscription to CivicTech: ${link.toString()}\n\nThis link expires in 24 hours. If you did not request this, ignore this email. You have not been subscribed.` }),
+      body: JSON.stringify({ from: env.RESEND_FROM_EMAIL || 'CivicTech Journal <onboarding@resend.dev>', to: [email],
+        subject: lang === 'fil' ? 'Kumpirmahin ang iyong CivicTech Journal subscription' : 'Confirm your CivicTech Journal subscription',
+        text: `Confirm your subscription to CivicTech Journal: ${link.toString()}\n\nThis link expires in 24 hours. If you did not request this, ignore this email. You have not been subscribed.` }),
       signal: AbortSignal.timeout(10_000),
     });
     if (!response.ok) throw new Error('Email unavailable');

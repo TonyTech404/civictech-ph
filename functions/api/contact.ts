@@ -83,7 +83,7 @@ export async function onRequestPost({ request, env }: PagesContext) {
     .run();
 
   if (env.RESEND_API_KEY && env.CONTACT_TO_EMAIL) {
-    const fromEmail = env.RESEND_FROM_EMAIL || 'Civic Tech PH <onboarding@resend.dev>';
+    const fromEmail = env.RESEND_FROM_EMAIL || 'CivicTech Journal <onboarding@resend.dev>';
     try {
       await fetch('https://api.resend.com/emails', {
         method: 'POST',
@@ -95,7 +95,7 @@ export async function onRequestPost({ request, env }: PagesContext) {
           from: fromEmail,
           to: [env.CONTACT_TO_EMAIL],
           reply_to: email,
-          subject: `[Civic Tech PH · ${topic}] Message from ${name}`,
+          subject: `[CivicTech Journal · ${topic}] Message from ${name}`,
           text: `Name: ${name}\nEmail: ${email}\nTopic: ${topic}\n\n${message}`,
         }),
       });
