@@ -2,7 +2,7 @@
 
 GitHub Actions deploys the `main` branch to the existing `civictech-ph` Worker at https://civictech.ph. See [deployment runs](https://github.com/bettergovph/civictech-ph/actions/workflows/deploy.yml).
 
-Every push or merged pull request reaching `main` starts the deployment workflow. It installs locked dependencies, checks required settings, runs type checks and tests, verifies the live Clerk instance, builds the site, applies pending D1 migrations, deploys the Worker/assets, and checks the public site and articles API. Deployments run one at a time; a new push does not interrupt an active deployment.
+Every push or merged pull request reaching `main` starts the deployment workflow. It installs locked dependencies, checks required settings, runs type checks and tests, verifies the live Clerk instance, builds the site, deploys the Worker/assets, and checks the public site and articles API. Deployments run one at a time; a new push does not interrupt an active deployment.
 
 For a manual redeploy, use **Actions → Deploy civictech.ph → Run workflow**, selecting `main`. Other branches cannot run the production job. The GitHub `production` environment also restricts access to `main`.
 
@@ -23,7 +23,7 @@ The public Vite values are compiled into the browser bundle. The Clerk secret is
 
 Worker runtime secrets remain configured in Cloudflare and are preserved by deployment. This workflow does not replace Clerk, Turnstile, newsletter signing, or email runtime secrets. If rotating Clerk instances, update the build settings and Worker secrets together before deployment. Configuring automatic deployment does not enable newsletter delivery; Resend still needs its separate runtime configuration.
 
-No database import, asset reimport, or data reset runs in CI. Numbered D1 migrations apply before the new Worker is published; future migrations should remain compatible with the currently running Worker during deployment.
+Database migrations are a manual prerequisite when a change adds or modifies schema. Apply them from the authorized workspace with `npm run db:migrate:remote` before merging dependent application changes to `main`. The existing deployment credential can query D1 from the workspace, but remote D1 queries from the GitHub runner returned Cloudflare error 7403. CI publishes the Worker/assets without running database queries or migrations. No database import, asset reimport, or data reset runs in CI. Future migrations should remain compatible with the currently running Worker during deployment.
 
 ## Manual deployment and rollback
 
