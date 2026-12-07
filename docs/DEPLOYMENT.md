@@ -21,6 +21,8 @@ Store these under **Settings → Environments → production**:
 
 The public Vite values are compiled into the browser bundle. The Clerk secret is used only by the production configuration check. CI reads configuration from its environment and does not need `.env.local` or `.dev.vars`.
 
+Use a dedicated CI deployment token for `CLOUDFLARE_API_TOKEN` with Workers deployment access to the configured account and an IP policy that permits GitHub-hosted runners. The shared workspace token is IP-restricted: Cloudflare rejected a hosted runner with error 9109 even though local deployment succeeded. Keep that shared token's policy unchanged. The workflow checks Cloudflare access early and cannot publish until the CI credential is configured.
+
 Worker runtime secrets remain configured in Cloudflare and are preserved by deployment. This workflow does not replace Clerk, Turnstile, newsletter signing, or email runtime secrets. If rotating Clerk instances, update the build settings and Worker secrets together before deployment. Configuring automatic deployment does not enable newsletter delivery; Resend still needs its separate runtime configuration.
 
 Database migrations are a manual prerequisite when a change adds or modifies schema. Apply them from the authorized workspace with `npm run db:migrate:remote` before merging dependent application changes to `main`. The existing deployment credential can query D1 from the workspace, but remote D1 queries from the GitHub runner returned Cloudflare error 7403. CI publishes the Worker/assets without running database queries or migrations. No database import, asset reimport, or data reset runs in CI. Future migrations should remain compatible with the currently running Worker during deployment.

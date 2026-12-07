@@ -52,6 +52,20 @@ jobs:
           }
           JS
 
+      - name: Check Cloudflare deployment access
+        run: |
+          node --input-type=module <<'JS'
+          const response = await fetch(`https://api.cloudflare.com/client/v4/accounts/${process.env.CLOUDFLARE_ACCOUNT_ID}/workers/services/civictech-ph`, {
+            headers: { Authorization: `Bearer ${process.env.CLOUDFLARE_API_TOKEN}` },
+            signal: AbortSignal.timeout(15000),
+          });
+          if (!response.ok) {
+            const data = await response.json();
+            const codes = (data.errors || []).map(error => error.code).join(', ');
+            throw new Error(`Cloudflare deployment access denied (${codes}). Check token permissions and runner IP restrictions; the VM-only token cannot be used from GitHub-hosted runners.`);
+          }
+          JS
+
       - name: Check types
         run: npm run typecheck
 
