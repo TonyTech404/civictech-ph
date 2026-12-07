@@ -60,7 +60,7 @@ export async function secureApiRequest(request: Request, env: Env, path: string)
     if (!body || typeof body !== 'object' || Array.isArray(body)) throw new RequestError('A JSON object is required.', 400);
     const strings = ['email', 'name', 'topic', 'message', 'lang', 'action', 'firstName', 'turnstileToken', 'title', 'deck',
       'content', 'category', 'kicker', 'slug', 'authorName', 'authorBio', 'photoUrl', 'status', 'eventDate', 'eventLocation', 'eventUrl',
-      'subject', 'html', 'text', 'testEmail', 'base64', 'mimeType', 'filename', 'userId', 'role', 'label'];
+      'subject', 'html', 'text', 'testEmail', 'base64', 'mimeType', 'filename', 'userId', 'role', 'label', 'transferToUserId'];
     for (const field of strings) {
       if (body[field] !== undefined && typeof body[field] !== 'string') throw new RequestError(`Invalid ${field}.`, 400);
     }
