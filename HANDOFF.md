@@ -1,8 +1,10 @@
 # civictech.ph — Session Handoff
 
-> **2026-12-05 migration update:** See [the current Cloudflare runbook](docs/CLOUDFLARE_MIGRATION.md) and [README](README.md). The target now uses a single Worker, D1, and R2; the dev proxy is local and Clerk is configured from the supplied key pair. The Pages/GitHub deployment details below describe the previous deployment. The Worker is now deployed at https://civictech.ph with D1/R2 and the supplied Clerk keys; production HTTPS and authenticated uploads were verified. No Git push has been performed.
+> **2026-12-05 migration update:** See [the current Cloudflare runbook](docs/CLOUDFLARE_MIGRATION.md) and [README](README.md). The target now uses a single Worker, D1, and R2; the dev proxy is local and Clerk is configured from the supplied key pair. The Pages/GitHub deployment details below describe the previous deployment. The Worker is now deployed at https://civictech.ph with D1/R2 and the supplied Clerk keys; production HTTPS and authenticated uploads were verified. The migration was pushed and merged in PR #6.
 
 **Security update (2026-12-05):** [Remediation status](docs/SECURITY_REMEDIATION.md) records the current security deployment, revoked legacy API keys, public-form protections, and production Clerk verification and pending email configuration.
+
+**Author/editor update (2026-12-07):** Deployment `86ff4309-51ab-4b28-a82f-00f7b4ec1fc4` adds admin-only author transfers and accepts relative R2 cover-image paths in the editor. Follow-up changes are reviewed separately on `codex/article-author-transfer` and `codex/legacy-cover-url`; see the current runbook for verification. The sections below retain historical implementation notes.
 
 **Last updated:** 2026-11-29
 **Repository:** `https://github.com/bettergovph/civictech-ph` (branch `main`)
