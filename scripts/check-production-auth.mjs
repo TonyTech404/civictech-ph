@@ -1,10 +1,10 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { parseEnv } from 'node:util';
 import { loadEnv } from 'vite';
 
 // Validate the same production build settings Vite will use, without logging keys.
 const build = loadEnv('production', process.cwd(), 'VITE_');
-const runtime = { ...parseEnv(readFileSync('.dev.vars', 'utf8')), ...process.env };
+const runtime = { ...(existsSync('.dev.vars') ? parseEnv(readFileSync('.dev.vars', 'utf8')) : {}), ...process.env };
 const publishable = build.VITE_CLERK_PUBLISHABLE_KEY || '';
 const secret = runtime.CLERK_SECRET_KEY || '';
 if (!publishable.startsWith('pk_live_') || !secret.startsWith('sk_live_')) {
