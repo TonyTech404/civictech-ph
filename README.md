@@ -242,6 +242,8 @@ For UI changes, also check English/Filipino, keyboard navigation, and phone/tabl
 
 ## Deployment
 
+Pushes and merged pull requests to `main` deploy automatically through [GitHub Actions](https://github.com/bettergovph/civictech-ph/actions/workflows/deploy.yml), after type checks, tests, production Clerk verification and the build pass. See [production deployment](docs/DEPLOYMENT.md) for environment settings, manual redeploys and rollback.
+
 The target is **Cloudflare Workers with static assets**, configured in [`wrangler.jsonc`](wrangler.jsonc). The custom domain is `civictech.ph`; the previous Pages URL remains independent. The Cloudflare account needs `civictech-db` and `civictech-uploads`; both were created and populated for this migration. Do not replace the configured D1 ID with a placeholder or apply the private dump to an occupied database.
 
 Before publishing, configure Worker runtime settings, set `VITE_SITE_URL` to the final public origin, set the runtime `SITE_URL` and `CLERK_AUTHORIZED_PARTIES`, and run the quality checks. Apply any pending migrations with `npm run db:migrate:remote`, then publish with `npm run deploy`. See [the runbook](docs/CLOUDFLARE_MIGRATION.md) for the exact sequence and rollback boundaries.
