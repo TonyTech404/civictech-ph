@@ -1,6 +1,7 @@
 import { useAuth, useUser } from '@clerk/react';
 import { useCallback, useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { Footer } from '../components/Footer';
+import { ArticleAuthorTransfer } from '../components/ArticleAuthorTransfer';
 import { RichBody } from '../components/RichBody';
 import { SiteHeader } from '../components/SiteHeader';
 import { CATEGORIES, type CategorySlug } from '../data/articles';
@@ -71,6 +72,9 @@ function WriteStudio({
   const [eventLocation, setEventLocation] = useState('');
   const [eventUrl, setEventUrl] = useState('');
   const [saving, setSaving] = useState(false);
+  const [transferringAuthor, setTransferringAuthor] = useState(false);
+  const editingSlugRef = useRef(editingSlug);
+  editingSlugRef.current = editingSlug;
   const [deletingSlug, setDeletingSlug] = useState<string | null>(null);
   const [confirmAction, setConfirmAction] = useState<
     | { type: 'publish' }
@@ -179,6 +183,15 @@ function WriteStudio({
     }
   }, [getToken, isAllowed, isSignedIn]);
 
+  const handleAuthorTransferred = useCallback((slug: string, authorName: string) => {
+    if (editingSlugRef.current === slug) {
+      setOriginalAuthorName(authorName);
+      setUpdateAuthor(false);
+    }
+    clearCachedD1Articles();
+    void loadArticles();
+  }, [loadArticles]);
+
   useEffect(() => {
     loadArticles();
   }, [loadArticles]);
@@ -261,11 +274,13 @@ function WriteStudio({
 
   const handleSave = (e: FormEvent) => {
     e.preventDefault();
+    if (transferringAuthor) return;
     setNotice(null);
     setConfirmAction({ type: 'publish' });
   };
 
   const executeSave = async () => {
+    if (transferringAuthor) return;
     setNotice(null);
     setSaving(true);
     try {
@@ -510,6 +525,7 @@ function WriteStudio({
           {editingSlug && (
             <button
               type="button"
+              disabled={transferringAuthor}
               onClick={resetForm}
               style={{
                 minHeight: 40,
@@ -560,6 +576,7 @@ function WriteStudio({
               type="button"
               role="tab"
               aria-selected={activeTab === 'archive'}
+              disabled={transferringAuthor}
               onClick={() => setActiveTab('archive')}
               style={{
                 minHeight: 40,
@@ -1059,10 +1076,16 @@ function WriteStudio({
             )}
           </div>
 
+          {editingSlug && role === 'admin' && (
+            <ArticleAuthorTransfer key={editingSlug} slug={editingSlug} title={title}
+              currentAuthor={originalAuthorName} lang={lang} disabled={saving}
+              getToken={getToken} onBusy={setTransferringAuthor} onTransferred={handleAuthorTransferred} />
+          )}
+
           <div className="write-form-actions" style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
             <button
               type="submit"
-              disabled={saving}
+              disabled={saving || transferringAuthor}
               style={{
                 minHeight: 46,
                 padding: '0 24px',
@@ -1089,7 +1112,7 @@ function WriteStudio({
             </button>
             <button
               type="button"
-              disabled={saving}
+              disabled={saving || transferringAuthor}
               onClick={() => (editingSlug ? resetForm() : onBackHome())}
               style={{
                 minHeight: 46,

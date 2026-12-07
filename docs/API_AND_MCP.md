@@ -197,8 +197,12 @@ All protected endpoints accept `Authorization: Bearer ctph_...` and `Content-Typ
 | `GET /api/articles?slug=<slug>` | Public | Single article lookup | `{ "ok": true, "article": { ... } \| null }` |
 | `POST /api/articles` | `writer` / `editor` / `admin` | `{ title, deck, content, category?, kicker?, authorName?, authorBio?, photoUrl?, status?, isFeatured?, isLongRead?, eventDate?, eventLocation?, eventUrl? }` | `201`: `{ "ok": true, "slug": "...", "status": "..." }` |
 | `PATCH /api/articles` | `writer` / `editor` / `admin` | `{ slug, title, deck, content, category?, kicker?, photoUrl?, status?, isFeatured?, isLongRead?, updateAuthor?, authorName?, authorBio?, eventDate?, eventLocation?, eventUrl? }` | `200`: `{ "ok": true, "slug": "...", "status": "..." }` |
+| `PATCH /api/articles` | `admin` only | `{ slug, transferToUserId }` transfers to an active staff account with a verified primary email | `200`: `{ "ok": true, "slug": "...", "authorName": "..." }` |
+| `GET /api/users?authors=1&query=<name-or-email>` | Clerk session, `admin` only | Up to 50 matching users, filtered to eligible authors | `{ "ok": true, "users": [...] }` |
 | `DELETE /api/articles?slug=<slug>` | `admin` only | Query param `slug` | `200`: `{ "ok": true, "deleted": "..." }` |
 | `POST /api/upload-image` | `writer` / `editor` / `admin` | `{ base64, mimeType, filename }` (raw base64 without `data:` prefix) | `201`: `{ "ok": true, "url": "/media/images/...", "path": "images/..." }` |
+
+In the article editor, admins can use **Transfer author** to search for a team member and confirm the transfer. The server resolves the new name, verified primary email and biography from Clerk. Author fields and editing ownership change together; article content, publication status, URL and other settings stay unchanged. Unsaved editor changes are not submitted by a transfer. The former writer loses editing access, while editors and admins retain their existing permissions. Transfer requests are separate from regular article saves and cannot combine with `updateAuthor` or `syncAuthorBio`.
 
 ---
 

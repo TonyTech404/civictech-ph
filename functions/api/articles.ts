@@ -1,4 +1,4 @@
-import { verifyApiOrClerkRequest } from '../_lib/clerkAuth';
+import { getClerkUser, verifyApiOrClerkRequest } from '../_lib/clerkAuth';
 
 interface D1PreparedStatement {
   bind(...values: unknown[]): D1PreparedStatement;
@@ -344,6 +344,7 @@ export async function onRequestPatch({ request, env }: PagesContext) {
     authorName?: string;
     authorBio?: string;
     syncAuthorBio?: string;
+    transferToUserId?: string;
     eventDate?: string;
     eventLocation?: string;
     eventUrl?: string;
@@ -354,6 +355,28 @@ export async function onRequestPatch({ request, env }: PagesContext) {
     return json({ ok: false, error: 'Invalid JSON body.' }, 400);
   }
 
+
+  if (body.transferToUserId !== undefined) {
+    if (user.role !== 'admin') return json({ ok: false, error: 'Only admins can transfer articles.' }, 403);
+    const slug = typeof body.slug === 'string' ? body.slug.trim() : '';
+    const targetId = typeof body.transferToUserId === 'string' ? body.transferToUserId.trim() : '';
+    if (!slug || !targetId || body.updateAuthor || body.syncAuthorBio !== undefined) {
+      return json({ ok: false, error: 'Article slug and target author are required. Transfer authors separately from other author changes.' }, 400);
+    }
+    const target = await getClerkUser(targetId, env);
+    if (!target || !canWrite(target.role) || !target.email) {
+      return json({ ok: false, error: 'Choose an active writer, editor, or admin with a verified primary email.' }, 400);
+    }
+    // Only identity fields change: drafts stay private and unsaved content is untouched.
+    // Resolve attribution from Clerk rather than trusting client-supplied names/emails.
+    const authorName = target.name || 'Civic Tech Newsroom';
+    const updated = await env.DB.prepare(
+      `UPDATE articles SET author_name = ?, author_email = ?, author_bio = ?, updated_at = datetime('now')
+       WHERE slug = ? RETURNING slug`
+    ).bind(authorName, target.email, target.bio || '', slug).first<{ slug: string }>();
+    if (!updated) return json({ ok: false, error: 'Article not found.' }, 404);
+    return json({ ok: true, slug, authorName });
+  }
 
   if (typeof body.syncAuthorBio === 'string') {
     const authorIdentifier = user.email || user.userId;

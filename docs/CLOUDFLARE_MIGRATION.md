@@ -1,14 +1,18 @@
 # CivicTech Cloudflare migration
 
-## Current state (2026-12-05)
+## Current state (2026-12-07)
 
 Worktree: `/home/jason/.codex/worktrees/civictech-d1-r2/civictech-ph`
 
-Branch: `codex/civictech-d1-r2`
+Migration merged in [PR #6](https://github.com/bettergovph/civictech-ph/pull/6). Follow-up changes are reviewed separately on `codex/article-author-transfer` and `codex/legacy-cover-url`.
 
-The project is deployed at **https://civictech.ph** as one Worker named `civictech-ph`, serving the Vite build, existing REST/MCP handlers, article SEO responses, and uploaded images. The original Pages project and original database have not been changed. The branch has not been pushed.
+The project is deployed at **https://civictech.ph** as one Worker named `civictech-ph`, serving the Vite build, existing REST/MCP handlers, article SEO responses, and uploaded images. The original Pages project and original database have not been changed. The deployed editor includes both follow-up changes, which have separate review branches.
 
-Deployment version: `fdf6ef1f-1fd9-445d-86ae-d9ce029b5270` (2026-12-05). `wrangler.jsonc` tracks the custom domain, canonical email origin, and Clerk allowed browser origin. Cloudflare manages the proxied DNS record and certificate; the zone redirects HTTP to HTTPS and requires TLS 1.2 or newer. Clerk issuer and secret key were uploaded with the Worker version, with no credential values committed. The matching live Clerk keys are deployed; the production instance and domain records have been verified. Public forms use a provisioned Turnstile widget and native rate-limit bindings. Login/signup use Clerk-managed verification, MFA, and password reset, including continuation after page refresh.
+Deployment version: `86ff4309-51ab-4b28-a82f-00f7b4ec1fc4` (2026-12-07). `wrangler.jsonc` tracks the custom domain, canonical email origin, and Clerk allowed browser origin. Cloudflare manages the proxied DNS record and certificate; the zone redirects HTTP to HTTPS and requires TLS 1.2 or newer. Clerk issuer and secret key were uploaded with the Worker version, with no credential values committed. The matching live Clerk keys are deployed; the production instance and domain records have been verified. Public forms use a provisioned Turnstile widget and native rate-limit bindings. Login/signup use Clerk-managed verification, MFA, and password reset, including continuation after page refresh.
+
+The December 7 follow-up adds admin-only author transfers in the editor and fixes native form validation for relative R2 cover paths, including legacy images. Transfers update the byline, biography and editing ownership in one D1 statement, resolving the target from an active Clerk staff account with a verified primary email. Other article fields and unsaved form edits are preserved. No schema migration is required.
+
+Validation: 12 Node tests passed, including authorization, ineligible/removed targets, spoofed attribution, content preservation, and old/new writer access. Browser checks exercised the transfer controls and the full editor on desktop/mobile, confirming that legacy and new R2 paths pass validation and save, while unsafe/non-URL input is rejected. Typecheck, build, deployment dry run and production Clerk checks passed. After deployment, the editor bundle matched the local build, the reported legacy image returned HTTP 200, and unauthenticated transfer/directory requests returned 401. Browser authentication and editor API responses were mocked for UI checks; no real article was reassigned during verification.
 
 | Resource | Binding | Migration result |
 | --- | --- | --- |

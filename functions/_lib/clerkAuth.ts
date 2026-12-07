@@ -14,6 +14,7 @@ export interface VerifiedClerkUser {
   role: string;
   email: string;
   name?: string;
+  bio?: string;
   verifiedEmails?: string[];
 }
 
@@ -59,6 +60,7 @@ export async function getClerkUser(userId: string, env: ClerkConfig): Promise<Ve
     const user = await response.json() as {
       id: string; banned?: boolean; locked?: boolean; first_name?: string; last_name?: string;
       public_metadata?: { role?: string }; primary_email_address_id?: string;
+      unsafe_metadata?: { bio?: unknown };
       email_addresses?: { id: string; email_address: string; verification?: { status?: string } }[];
     };
     if (user.id !== userId || user.banned || user.locked) return null;
@@ -66,7 +68,8 @@ export async function getClerkUser(userId: string, env: ClerkConfig): Promise<Ve
     const email = verified.find(item => item.id === user.primary_email_address_id)?.email_address || '';
     return { userId: user.id, role: String(user.public_metadata?.role || '').toLowerCase(), email: email.toLowerCase(),
       verifiedEmails: verified.map(item => item.email_address.trim().toLowerCase()),
-      name: [user.first_name, user.last_name].filter(Boolean).join(' ') };
+      name: [user.first_name, user.last_name].filter(Boolean).join(' '),
+      ...(typeof user.unsafe_metadata?.bio === 'string' ? { bio: user.unsafe_metadata.bio.trim() } : {}) };
   } catch { return null; }
 }
 

@@ -73,6 +73,7 @@ CivicTech is built and run by volunteers as part of [BetterGov.ph](https://bette
 - `/login` and `/signup` use Clerk’s managed components for verification, Device Trust, MFA, and password reset. Hash routing keeps each authentication step on the existing SPA routes; social providers follow the production instance settings.
 
 - `/write`: draft, publish, edit, and delete articles, with client-side WebP image conversion and uploads to the assets CDN. Roles: `admin`, `editor`, `writer`.
+- Admins can transfer existing articles to another active staff author from the editor, updating the public byline, biography and editing ownership without changing the content or publication status.
 - `/profile`: reader profile and newsletter preferences, plus staff panels for team roles, homepage banners, the newsletter studio, and personal API keys.
 - A private REST API and remote MCP server (`/api/mcp`) for managing articles. See [`docs/API_AND_MCP.md`](docs/API_AND_MCP.md).
 
