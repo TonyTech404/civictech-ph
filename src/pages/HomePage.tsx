@@ -157,8 +157,8 @@ export function HomePage({
           style={{
             display: 'flex',
             flexWrap: 'wrap',
-            gap: 40,
-            paddingBottom: 40,
+            gap: 32,
+            paddingBottom: 32,
             borderBottom: '1px solid #E5E5E5',
           }}
         >
@@ -227,7 +227,7 @@ export function HomePage({
                     margin: 0,
                     fontFamily: 'var(--font-sans)',
                     fontWeight: 700,
-                    fontSize: 50,
+                    fontSize: 44,
                     lineHeight: 1.08,
                     letterSpacing: '-0.015em',
                   }}
@@ -241,7 +241,7 @@ export function HomePage({
                   style={{
                     margin: '14px 0 0',
                     fontFamily: 'var(--font-sans)',
-                    fontSize: 21,
+                    fontSize: 18,
                     lineHeight: 1.45,
                     color: '#333',
                     maxWidth: 720,
@@ -339,7 +339,7 @@ export function HomePage({
         <section
           aria-labelledby="latest"
           className="home-section"
-          style={{ padding: '40px 0', borderBottom: '1px solid #E5E5E5' }}
+          style={{ padding: '32px 0', borderBottom: '1px solid #E5E5E5' }}
         >
           <div
             style={{
@@ -408,7 +408,7 @@ export function HomePage({
                     style={{
                       margin: 0,
                       fontFamily: 'var(--font-sans)',
-                      fontSize: 23,
+                      fontSize: 20,
                       lineHeight: 1.2,
                       fontWeight: 700,
                     }}
@@ -434,7 +434,7 @@ export function HomePage({
           <section
             aria-labelledby="latest-videos"
             className="home-section"
-            style={{ padding: '40px 0', borderBottom: '1px solid #E5E5E5' }}
+            style={{ padding: '32px 0', borderBottom: '1px solid #E5E5E5' }}
           >
             <div
               style={{
@@ -531,7 +531,7 @@ export function HomePage({
                       style={{
                         margin: 0,
                         fontFamily: 'var(--font-sans)',
-                        fontSize: 23,
+                        fontSize: 20,
                         lineHeight: 1.2,
                         fontWeight: 700,
                       }}
@@ -558,7 +558,7 @@ export function HomePage({
           <section
             aria-labelledby="latest-events"
             className="home-section"
-            style={{ padding: '40px 0', borderBottom: '1px solid #E5E5E5' }}
+            style={{ padding: '32px 0', borderBottom: '1px solid #E5E5E5' }}
           >
             <div
               style={{
@@ -637,7 +637,7 @@ export function HomePage({
                         style={{
                           margin: 0,
                           fontFamily: 'var(--font-sans)',
-                          fontSize: 23,
+                          fontSize: 20,
                           lineHeight: 1.2,
                           fontWeight: 700,
                         }}
@@ -694,7 +694,7 @@ export function HomePage({
               style={{
                 margin: 0,
                 fontFamily: 'var(--font-sans)',
-                fontSize: 36,
+                fontSize: 32,
                 lineHeight: 1.12,
                 fontWeight: 700,
               }}
@@ -711,7 +711,7 @@ export function HomePage({
               style={{
                 margin: '14px 0 0',
                 fontFamily: 'var(--font-sans)',
-                fontSize: 19,
+                fontSize: 17,
                 lineHeight: 1.5,
                 color: '#D7E0EC',
               }}
@@ -732,7 +732,7 @@ export function HomePage({
           <section
             className="home-section home-opinion-section"
             style={{
-              padding: '40px 0',
+              padding: '32px 0',
               display: 'flex',
               flexWrap: 'wrap',
               gap: 48,
@@ -834,7 +834,7 @@ export function HomePage({
                         style={{
                           margin: 0,
                           fontFamily: 'var(--font-sans)',
-                          fontSize: 21,
+                          fontSize: 18,
                           lineHeight: 1.24,
                           fontWeight: 700,
                         }}
@@ -932,7 +932,7 @@ export function HomePage({
                           style={{
                             margin: 0,
                             fontFamily: 'var(--font-sans)',
-                            fontSize: 19,
+                            fontSize: 17,
                             lineHeight: 1.25,
                             fontWeight: 700,
                           }}
@@ -965,7 +965,7 @@ export function HomePage({
         <section
           className="home-section home-opinion-section"
           style={{
-            padding: '40px 0',
+            padding: '32px 0',
             display: 'flex',
             flexWrap: 'wrap',
             gap: 48,
@@ -1009,7 +1009,7 @@ export function HomePage({
                         margin: 0,
                         fontFamily: 'var(--font-sans)',
                         fontStyle: 'italic',
-                        fontSize: 25,
+                        fontSize: 22,
                         lineHeight: 1.24,
                         textWrap: 'wrap',
                       }}

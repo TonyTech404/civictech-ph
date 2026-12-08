@@ -69,7 +69,7 @@ function NewsletterBandInner({
         style={{
           margin: 0,
           fontFamily: 'var(--font-sans)',
-          fontSize: 36,
+          fontSize: 32,
           fontWeight: 600,
           lineHeight: 1.15,
         }}

@@ -138,7 +138,7 @@ function ClerkProfileContent({
           style={{
             margin: '0 0 14px',
             fontFamily: 'var(--font-sans)',
-            fontSize: 38,
+            fontSize: 33,
             fontWeight: 600,
             lineHeight: 1.15,
           }}
@@ -470,7 +470,7 @@ function ClerkProfileContent({
             style={{
               margin: 0,
               fontFamily: 'var(--font-sans)',
-              fontSize: 40,
+              fontSize: 35,
               fontWeight: 600,
               lineHeight: 1.1,
             }}
@@ -839,7 +839,7 @@ function ClerkProfileContent({
               style={{
                 margin: 0,
                 fontFamily: 'var(--font-sans)',
-                fontSize: 34,
+                fontSize: 30,
                 fontWeight: 600,
                 lineHeight: 1.12,
                 letterSpacing: '-0.02em',
@@ -909,7 +909,7 @@ function ClerkProfileContent({
             style={{
               margin: '0 0 4px',
               fontFamily: 'var(--font-sans)',
-              fontSize: 21,
+              fontSize: 18,
               fontWeight: 600,
             }}
           >
@@ -982,7 +982,7 @@ function ClerkProfileContent({
               style={{
                 margin: '0 0 4px',
                 fontFamily: 'var(--font-sans)',
-                fontSize: 21,
+                fontSize: 18,
                 fontWeight: 600,
               }}
             >
@@ -1255,7 +1255,7 @@ function ClerkProfileContent({
                     style={{
                       margin: '0 0 4px',
                       fontFamily: 'var(--font-sans)',
-                      fontSize: 21,
+                      fontSize: 18,
                       fontWeight: 600,
                     }}
                   >
@@ -1331,7 +1331,7 @@ function ClerkProfileContent({
                 style={{
                   margin: "0 0 4px",
                   fontFamily: 'var(--font-sans)',
-                  fontSize: 21,
+                  fontSize: 18,
                   fontWeight: 600,
                 }}
               >
@@ -1398,7 +1398,7 @@ function ClerkProfileContent({
                 style={{
                   margin: "0 0 4px",
                   fontFamily: 'var(--font-sans)',
-                  fontSize: 21,
+                  fontSize: 18,
                   fontWeight: 600,
                 }}
               >
@@ -1631,7 +1631,7 @@ function NewsletterStudioCard({
             style={{
               margin: '0 0 4px',
               fontFamily: 'var(--font-sans)',
-              fontSize: 21,
+              fontSize: 18,
               fontWeight: 600,
             }}
           >
@@ -2025,7 +2025,7 @@ function ApiKeysCard({
             style={{
               margin: '0 0 4px',
               fontFamily: 'var(--font-sans)',
-              fontSize: 21,
+              fontSize: 18,
               fontWeight: 600,
             }}
           >
@@ -2404,7 +2404,7 @@ function ApiKeysCard({
                   style={{
                     margin: 0,
                     fontFamily: 'var(--font-sans)',
-                    fontSize: 22,
+                    fontSize: 19,
                     fontWeight: 600,
                     color: '#111',
                   }}

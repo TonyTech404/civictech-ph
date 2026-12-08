@@ -139,7 +139,7 @@ export function DirectoryPage({
                 margin: 0,
                 fontFamily: 'var(--font-sans)',
                 fontWeight: 600,
-                fontSize: 40,
+                fontSize: 35,
                 lineHeight: 1.1,
               }}
             >
@@ -303,7 +303,7 @@ export function DirectoryPage({
               style={{
                 margin: '0 0 12px',
                 fontFamily: 'var(--font-sans)',
-                fontSize: 22,
+                fontSize: 19,
               }}
             >
               {t.directory.noResults}
@@ -389,7 +389,7 @@ export function DirectoryPage({
                         margin: '0 0 8px',
                         fontFamily: 'var(--font-sans)',
                         fontWeight: 600,
-                        fontSize: 24,
+                        fontSize: 21,
                         lineHeight: 1.2,
                       }}
                     >

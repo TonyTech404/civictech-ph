@@ -222,7 +222,7 @@ export function ArticlePage({
               <h1
                 style={{
                   fontFamily: 'var(--font-sans)',
-                  fontSize: 32,
+                  fontSize: 28,
                   fontWeight: 600,
                   margin: '0 0 12px',
                 }}
@@ -563,7 +563,7 @@ export function ArticlePage({
                     className="article-quote"
                     style={{
                       margin: 0,
-                      fontSize: 30,
+                      fontSize: 26,
                       lineHeight: 1.3,
                       fontStyle: 'italic',
                       fontWeight: 500,
@@ -587,7 +587,7 @@ export function ArticlePage({
 
               {isLead && (
                 <>
-                  <h2 style={{ margin: '0 0 16px', fontSize: 30, lineHeight: 1.2, fontWeight: 600 }}>
+                  <h2 style={{ margin: '0 0 16px', fontSize: 26, lineHeight: 1.2, fontWeight: 600 }}>
                     {t.article.subhead}
                   </h2>
                   <p>{t.article.p4}</p>
@@ -742,7 +742,7 @@ export function ArticlePage({
                   style={{
                     margin: 0,
                     fontFamily: 'var(--font-sans)',
-                    fontSize: 19,
+                    fontSize: 17,
                     lineHeight: 1.28,
                     fontWeight: 700,
                   }}

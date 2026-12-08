@@ -158,7 +158,7 @@ export function CategoryPage({
               margin: 0,
               fontFamily: 'var(--font-sans)',
               fontWeight: 600,
-              fontSize: 40,
+              fontSize: 35,
               lineHeight: 1.1,
             }}
           >
@@ -303,7 +303,7 @@ export function CategoryPage({
                         style={{
                           margin: 0,
                           fontFamily: 'var(--font-sans)',
-                          fontSize: 26,
+                          fontSize: 23,
                           lineHeight: 1.18,
                           fontWeight: 700,
                         }}
@@ -413,7 +413,7 @@ export function CategoryPage({
                           style={{
                             margin: 0,
                             fontFamily: 'var(--font-sans)',
-                            fontSize: 18,
+                            fontSize: 16,
                             lineHeight: 1.25,
                             fontWeight: 700,
                           }}

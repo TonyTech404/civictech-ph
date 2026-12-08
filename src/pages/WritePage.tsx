@@ -402,7 +402,7 @@ function WriteStudio({
   if (!isSignedIn) {
     return (
       <div style={{ maxWidth: 460, margin: '0 auto', textAlign: 'center', padding: '24px 0' }}>
-        <h1 style={{ fontFamily: 'var(--font-sans)', fontSize: 36, fontWeight: 600 }}>
+        <h1 style={{ fontFamily: 'var(--font-sans)', fontSize: 32, fontWeight: 600 }}>
           {isEn ? 'Sign in to access Newsroom Studio' : 'Mag-sign in para sa Newsroom Studio'}
         </h1>
         <button
@@ -440,7 +440,7 @@ function WriteStudio({
         >
           {isEn ? 'Access restricted' : 'Limitado ang access'}
         </p>
-        <h1 style={{ margin: '0 0 12px', fontFamily: 'var(--font-sans)', fontSize: 34, fontWeight: 600 }}>
+        <h1 style={{ margin: '0 0 12px', fontFamily: 'var(--font-sans)', fontSize: 30, fontWeight: 600 }}>
           {isEn ? 'Writer, Editor, or Admin role required' : 'Kailangan ng Writer, Editor, o Admin role'}
         </h1>
         <p style={{ margin: 0, fontSize: 15, lineHeight: 1.55, color: '#555' }}>
@@ -506,7 +506,7 @@ function WriteStudio({
             style={{
               margin: 0,
               fontFamily: 'var(--font-sans)',
-              fontSize: 40,
+              fontSize: 35,
               fontWeight: 600,
               lineHeight: 1.1,
             }}
@@ -991,7 +991,7 @@ function WriteStudio({
                   border: '1px solid #DADADA',
                   background: '#fff',
                   fontFamily: 'var(--font-sans)',
-                  fontSize: 18,
+                  fontSize: 16,
                   lineHeight: 1.65,
                   color: '#1A1A1A',
                 }}
@@ -1398,7 +1398,7 @@ function WriteStudio({
               style={{
                 margin: '0 0 10px',
                 fontFamily: 'var(--font-sans)',
-                fontSize: 26,
+                fontSize: 23,
                 fontWeight: 600,
                 lineHeight: 1.15,
                 color: '#111',

@@ -153,7 +153,7 @@ export function SubmitPage({
               margin: 0,
               fontFamily: 'var(--font-sans)',
               fontWeight: 600,
-              fontSize: 40,
+              fontSize: 35,
               lineHeight: 1.1,
             }}
           >
@@ -401,7 +401,7 @@ export function SubmitPage({
               margin: 0,
               fontFamily: 'var(--font-sans)',
               fontWeight: 600,
-              fontSize: 34,
+              fontSize: 30,
               lineHeight: 1.15,
             }}
           >

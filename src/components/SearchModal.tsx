@@ -201,7 +201,7 @@ export function SearchModal({
               border: 'none',
               background: 'transparent',
               color: '#555',
-              fontSize: 22,
+              fontSize: 19,
               lineHeight: 1,
               cursor: 'pointer',
               flex: 'none',
@@ -266,7 +266,7 @@ export function SearchModal({
                       style={{
                         margin: 0,
                         fontFamily: 'var(--font-sans)',
-                        fontSize: 18,
+                        fontSize: 16,
                         fontWeight: 600,
                         lineHeight: 1.25,
                         color: '#111',

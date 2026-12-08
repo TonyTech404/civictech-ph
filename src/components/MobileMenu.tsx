@@ -205,7 +205,7 @@ export function MobileMenu({
                   background: 'transparent',
                   border: 'none',
                   color: '#111',
-                  fontSize: 24,
+                  fontSize: 21,
                   lineHeight: 1,
                   cursor: 'pointer',
                 }}

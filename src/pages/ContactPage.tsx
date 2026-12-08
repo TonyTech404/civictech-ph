@@ -114,7 +114,7 @@ export function ContactPage({
             style={{
               margin: 0,
               fontFamily: 'var(--font-sans)',
-              fontSize: 40,
+              fontSize: 35,
               fontWeight: 600,
               lineHeight: 1.1,
             }}
@@ -140,7 +140,7 @@ export function ContactPage({
                   borderLeft: `4px solid ${ACCENT}`,
                 }}
               >
-                <h2 style={{ margin: '0 0 8px', fontFamily: 'var(--font-sans)', fontSize: 24 }}>
+                <h2 style={{ margin: '0 0 8px', fontFamily: 'var(--font-sans)', fontSize: 21 }}>
                   {isEn ? 'Message received' : 'Natanggap ang mensahe'}
                 </h2>
                 <p style={{ margin: '0 0 16px', fontSize: 15, lineHeight: 1.55, color: '#333' }}>
@@ -298,7 +298,7 @@ export function ContactPage({
               style={{
                 margin: 0,
                 fontFamily: 'var(--font-sans)',
-                fontSize: 28,
+                fontSize: 25,
                 fontWeight: 600,
                 lineHeight: 1.15,
               }}
