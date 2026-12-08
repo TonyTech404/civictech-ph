@@ -5,6 +5,10 @@ import './index.css';
 import App, { getInitialLang } from './App';
 import { authLocalization } from './lib/authUi';
 
+if (import.meta.env.DEV) {
+  void import('./dev/typographyPreview').then(({ mountTypographyPreview }) => mountTypographyPreview());
+}
+
 const clerkPublishableKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string | undefined;
 
 function AuthenticatedApp() {
