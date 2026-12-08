@@ -19,7 +19,7 @@ const CLERK_THEME = {
     colorPrimary: ACCENT,
     colorText: '#111111',
     colorTextSecondary: '#555555',
-    fontFamily: 'Inter, system-ui, sans-serif',
+    fontFamily: 'var(--font-sans)',
     fontSize: '14px',
     borderRadius: '0px',
   },
@@ -42,7 +42,7 @@ const USER_PROFILE_PROPS = {
       colorPrimary: ACCENT,
       colorText: '#111111',
       colorTextSecondary: '#555555',
-      fontFamily: 'Inter, system-ui, sans-serif',
+      fontFamily: 'var(--font-sans)',
       fontSize: '14px',
       borderRadius: '0px',
     },
@@ -234,7 +234,8 @@ export function SiteHeader({
   const [searchOpen, setSearchOpen] = useState(false);
 
   const isArticleSubActive = Boolean(
-    activeCategory && ARTICLE_SUBCATEGORIES.includes(activeCategory)
+    window.location.pathname.startsWith('/article/') ||
+    (activeCategory && ARTICLE_SUBCATEGORIES.includes(activeCategory))
   );
 
   const handleOpenAuthPage = () => {
@@ -304,8 +305,8 @@ export function SiteHeader({
               src={BRAND.logoOnLight}
               alt={BRAND.name}
               className="site-brand-logo"
-              width={logoWidthFor(40)}
-              height={40}
+              width={logoWidthFor(42)}
+              height={42}
               decoding="async"
               fetchPriority="high"
             />
@@ -320,7 +321,7 @@ export function SiteHeader({
             aria-current={window.location.pathname === '/' ? 'page' : undefined}
             style={{
               color: window.location.pathname === '/' ? ACCENT : undefined,
-              fontWeight: window.location.pathname === '/' ? 600 : undefined,
+              fontWeight: window.location.pathname === '/' ? 800 : undefined,
               borderBottom:
                 window.location.pathname === '/' ? `2px solid ${ACCENT}` : '2px solid transparent',
             }}
@@ -338,7 +339,7 @@ export function SiteHeader({
               color:
                 window.location.pathname === '/category' || isArticleSubActive ? ACCENT : undefined,
               fontWeight:
-                window.location.pathname === '/category' || isArticleSubActive ? 600 : undefined,
+                window.location.pathname === '/category' || isArticleSubActive ? 800 : undefined,
               borderBottom:
                 window.location.pathname === '/category' || isArticleSubActive
                   ? `2px solid ${ACCENT}`
@@ -368,7 +369,7 @@ export function SiteHeader({
                 aria-current={isActive ? 'page' : undefined}
                 style={{
                   color: isActive ? ACCENT : undefined,
-                  fontWeight: isActive ? 600 : undefined,
+                  fontWeight: isActive ? 800 : undefined,
                   borderBottom: isActive ? `2px solid ${ACCENT}` : '2px solid transparent',
                 }}
               >
@@ -386,7 +387,7 @@ export function SiteHeader({
             aria-current={window.location.pathname === '/civictools' ? 'page' : undefined}
             style={{
               color: window.location.pathname === '/civictools' ? ACCENT : undefined,
-              fontWeight: window.location.pathname === '/civictools' ? 600 : undefined,
+              fontWeight: window.location.pathname === '/civictools' ? 800 : undefined,
               borderBottom:
                 window.location.pathname === '/civictools'
                   ? `2px solid ${ACCENT}`
@@ -407,7 +408,7 @@ export function SiteHeader({
             aria-current={window.location.pathname === '/newsletter' ? 'page' : undefined}
             style={{
               color: window.location.pathname === '/newsletter' ? ACCENT : undefined,
-              fontWeight: window.location.pathname === '/newsletter' ? 600 : undefined,
+              fontWeight: window.location.pathname === '/newsletter' ? 800 : undefined,
               borderBottom:
                 window.location.pathname === '/newsletter'
                   ? `2px solid ${ACCENT}`

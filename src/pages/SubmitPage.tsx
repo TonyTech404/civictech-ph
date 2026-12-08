@@ -101,7 +101,7 @@ export function SubmitPage({
     minHeight: 44,
     padding: '10px 12px',
     border: '1px solid #DADADA',
-    font: '400 14px Inter, sans-serif',
+    font: '400 14px var(--font-sans)',
     boxSizing: 'border-box' as const,
     background: '#fff',
     color: '#111',
@@ -118,7 +118,7 @@ export function SubmitPage({
   };
 
   return (
-    <div style={{ fontFamily: 'Inter, system-ui, sans-serif', color: '#111', background: '#fff' }}>
+    <div style={{ fontFamily: 'var(--font-sans)', color: '#111', background: '#fff' }}>
       <SiteHeader
         lang={lang}
         onLangChange={onLangChange}
@@ -378,7 +378,7 @@ export function SubmitPage({
                 border: 0,
                 padding: '0 22px',
                 minHeight: 46,
-                font: '600 14px Inter, sans-serif',
+                font: '600 14px var(--font-sans)',
                 cursor: 'pointer',
               }}
             >
@@ -557,7 +557,7 @@ export function SubmitPage({
                   border: 0,
                   padding: '0 22px',
                   minHeight: 46,
-                  font: '600 14px Inter, sans-serif',
+                  font: '600 14px var(--font-sans)',
                   cursor: 'pointer',
                 }}
               >

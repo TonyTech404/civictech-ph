@@ -185,7 +185,7 @@ export function SearchModal({
               minWidth: 0,
               border: 'none',
               outline: 'none',
-              fontFamily: 'Inter, system-ui, sans-serif',
+              fontFamily: 'var(--font-sans)',
               fontSize: 16,
               color: '#111',
               background: 'transparent',

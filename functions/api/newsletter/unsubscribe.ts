@@ -83,7 +83,7 @@ const LOGO_C_OFFSET = 0.995;
 const PAGE_CSS = `
 :root{--accent:#0A44BD;--accent-dark:#08369A;--ink:#111111;--muted:#555555;--line:#E5E5E5;--bg:#F7F8FA;color-scheme:light}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6;padding:48px 16px;-webkit-font-smoothing:antialiased}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:'DM Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6;padding:48px 16px;-webkit-font-smoothing:antialiased}
 main{max-width:560px;margin:0 auto;background:#FFFFFF;border:1px solid var(--line);border-top:4px solid var(--accent)}
 .head{padding:22px 32px 16px;border-bottom:1px solid var(--line)}
 .brand{--logo-h:42px;display:flex;flex-direction:column;align-items:flex-start}
@@ -133,7 +133,7 @@ export function page({ status, title, kicker, heading, headingFil, body }: PageO
 <title>${title} · CivicTech Journal</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;display=swap">
 <style>${PAGE_CSS}</style>
 </head>
 <body>

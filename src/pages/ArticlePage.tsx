@@ -196,7 +196,7 @@ export function ArticlePage({
 
   if (!article) {
     return (
-      <div style={{ fontFamily: 'Inter, system-ui, sans-serif', color: '#111', background: '#fff' }}>
+      <div style={{ fontFamily: 'var(--font-sans)', color: '#111', background: '#fff' }}>
         <SiteHeader
           lang={lang}
           onLangChange={onLangChange}
@@ -410,7 +410,7 @@ export function ArticlePage({
   const showsBudgetCta = isLead || article.category === 'budget';
 
   return (
-    <div style={{ fontFamily: 'Inter, system-ui, sans-serif', color: '#111', background: '#fff' }}>
+    <div style={{ fontFamily: 'var(--font-sans)', color: '#111', background: '#fff' }}>
       <div
         aria-hidden="true"
         style={{
@@ -501,7 +501,7 @@ export function ArticlePage({
                     background: '#F4F6FA',
                     border: '1px solid #D9E2F2',
                     borderLeft: `4px solid ${ACCENT}`,
-                    fontFamily: 'Inter, system-ui, sans-serif',
+                    fontFamily: 'var(--font-sans)',
                   }}
                 >
                   <p
@@ -574,7 +574,7 @@ export function ArticlePage({
                   <footer
                     style={{
                       marginTop: 14,
-                      fontFamily: 'Inter, sans-serif',
+                      fontFamily: 'var(--font-sans)',
                       fontSize: 14,
                       color: '#555',
                       fontStyle: 'normal',
@@ -599,7 +599,7 @@ export function ArticlePage({
                     <figcaption
                       style={{
                         marginTop: 10,
-                        fontFamily: 'Inter, sans-serif',
+                        fontFamily: 'var(--font-sans)',
                         fontSize: 13,
                         lineHeight: 1.5,
                         color: '#555',
@@ -744,7 +744,7 @@ export function ArticlePage({
                     fontFamily: 'var(--font-sans)',
                     fontSize: 19,
                     lineHeight: 1.28,
-                    fontWeight: 600,
+                    fontWeight: 700,
                   }}
                 >
                   {story.title[lang]}

@@ -71,7 +71,7 @@ export function ContactPage({
         minHeight: '100vh',
         display: 'flex',
         flexDirection: 'column',
-        fontFamily: 'Inter, system-ui, sans-serif',
+        fontFamily: 'var(--font-sans)',
         color: '#111',
         background: '#fff',
       }}

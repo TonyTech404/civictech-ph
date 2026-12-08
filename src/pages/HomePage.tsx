@@ -152,7 +152,7 @@ export function HomePage({
   };
 
   return (
-    <div style={{ fontFamily: 'Inter, system-ui, sans-serif', color: '#111', background: '#fff' }}>
+    <div style={{ fontFamily: 'var(--font-sans)', color: '#111', background: '#fff' }}>
       <SiteHeader
         lang={lang}
         onLangChange={onLangChange}
@@ -346,8 +346,8 @@ export function HomePage({
                   style={{
                     margin: 0,
                     fontFamily: 'var(--font-sans)',
-                    fontWeight: 600,
-                    fontSize: 46,
+                    fontWeight: 700,
+                    fontSize: 50,
                     lineHeight: 1.08,
                     letterSpacing: '-0.015em',
                   }}
@@ -434,7 +434,7 @@ export function HomePage({
                       fontFamily: 'var(--font-sans)',
                       fontSize: 17,
                       lineHeight: 1.3,
-                      fontWeight: 600,
+                      fontWeight: 700,
                     }}
                   >
                     {story.title[lang]}
@@ -530,7 +530,7 @@ export function HomePage({
                       fontFamily: 'var(--font-sans)',
                       fontSize: 23,
                       lineHeight: 1.2,
-                      fontWeight: 600,
+                      fontWeight: 700,
                     }}
                   >
                     {story.title[lang]}
@@ -653,7 +653,7 @@ export function HomePage({
                         fontFamily: 'var(--font-sans)',
                         fontSize: 23,
                         lineHeight: 1.2,
-                        fontWeight: 600,
+                        fontWeight: 700,
                       }}
                     >
                       {story.title[lang]}
@@ -759,7 +759,7 @@ export function HomePage({
                           fontFamily: 'var(--font-sans)',
                           fontSize: 23,
                           lineHeight: 1.2,
-                          fontWeight: 600,
+                          fontWeight: 700,
                         }}
                       >
                         {story.title[lang]}
@@ -816,7 +816,7 @@ export function HomePage({
                 fontFamily: 'var(--font-sans)',
                 fontSize: 36,
                 lineHeight: 1.12,
-                fontWeight: 600,
+                fontWeight: 700,
               }}
             >
               <a
@@ -956,7 +956,7 @@ export function HomePage({
                           fontFamily: 'var(--font-sans)',
                           fontSize: 21,
                           lineHeight: 1.24,
-                          fontWeight: 600,
+                          fontWeight: 700,
                         }}
                       >
                         {story.title[lang]}
@@ -1054,7 +1054,7 @@ export function HomePage({
                             fontFamily: 'var(--font-sans)',
                             fontSize: 19,
                             lineHeight: 1.25,
-                            fontWeight: 600,
+                            fontWeight: 700,
                           }}
                         >
                           {story.title[lang]}

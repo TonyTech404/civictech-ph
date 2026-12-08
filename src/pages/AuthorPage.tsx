@@ -112,7 +112,7 @@ export function AuthorPage({
         minHeight: '100vh',
         display: 'flex',
         flexDirection: 'column',
-        fontFamily: 'Inter, system-ui, sans-serif',
+        fontFamily: 'var(--font-sans)',
         color: '#111',
         background: '#fff',
       }}
@@ -255,7 +255,7 @@ export function AuthorPage({
                         fontFamily: 'var(--font-sans)',
                         fontSize: 25,
                         lineHeight: 1.2,
-                        fontWeight: 600,
+                        fontWeight: 700,
                       }}
                     >
                       {story.title[lang]}

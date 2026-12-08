@@ -999,7 +999,7 @@ function WriteStudio({
                 {content.trim() ? (
                   <RichBody blocks={content.split(/\n\n+/)} dropCap />
                 ) : (
-                  <p style={{ color: '#666', fontFamily: 'Inter, sans-serif', fontSize: 14, margin: 0 }}>
+                  <p style={{ color: '#666', fontFamily: 'var(--font-sans)', fontSize: 14, margin: 0 }}>
                     {isEn ? 'Nothing to preview yet.' : 'Wala pang masisilip.'}
                   </p>
                 )}
@@ -1530,7 +1530,7 @@ export function WritePage({
   onOpenLogin,
 }: WritePageProps) {
   return (
-    <div style={{ fontFamily: 'Inter, system-ui, sans-serif', color: '#111', background: '#fff' }}>
+    <div style={{ fontFamily: 'var(--font-sans)', color: '#111', background: '#fff' }}>
       <SiteHeader
         lang={lang}
         onLangChange={onLangChange}

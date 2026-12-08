@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { createPortal } from 'react-dom';
 import {
+  ARTICLE_SUBCATEGORIES,
   TOP_NAV_CATEGORIES,
   getCategoryBySlug,
   type CategorySlug,
@@ -53,6 +54,11 @@ export function MobileMenu({
   const [langOpen, setLangOpen] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
   const t = TRANSLATIONS[lang];
+  const path = window.location.pathname;
+  const currentSection = path.startsWith('/article/') || ARTICLE_SUBCATEGORIES.some(slug => path === `/category/${slug}`)
+    ? '/category'
+    : path.startsWith('/civictools') ? '/civictools' : path;
+
 
   useDialogFocus(open, panelRef);
 
@@ -406,6 +412,7 @@ export function MobileMenu({
               <div style={{ display: 'flex', flexDirection: 'column' }}>
                 <a
                   href="/"
+                  aria-current={currentSection === '/' ? 'page' : undefined}
                   onClick={(e) => {
                     e.preventDefault();
                     setOpen(false);
@@ -415,21 +422,22 @@ export function MobileMenu({
                     padding: '11px 0',
                     borderBottom: '1px solid #F0F0F0',
                     fontSize: 15,
-                    fontWeight: 500,
-                    color: '#111',
+                    fontWeight: currentSection === '/' ? 800 : 500,
+                    color: currentSection === '/' ? ACCENT : '#111',
                   }}
                 >
                   {lang === 'en' ? 'Home' : 'Tahanan'}
                 </a>
                 <a
                   href="/category"
+                  aria-current={currentSection === '/category' ? 'page' : undefined}
                   onClick={handleNavigatePath('/category')}
                   style={{
                     padding: '11px 0',
                     borderBottom: '1px solid #F0F0F0',
                     fontSize: 15,
-                    fontWeight: 500,
-                    color: '#111',
+                    fontWeight: currentSection === '/category' ? 800 : 500,
+                    color: currentSection === '/category' ? ACCENT : '#111',
                   }}
                 >
                   {lang === 'en' ? 'Articles' : 'Artikulo'}
@@ -442,13 +450,14 @@ export function MobileMenu({
                     <a
                       key={cat.slug}
                       href={`/category/${cat.slug}`}
+                  aria-current={currentSection === `/category/${cat.slug}` ? 'page' : undefined}
                       onClick={handleCategory(cat.slug)}
                       style={{
                         padding: '11px 0',
                         borderBottom: '1px solid #F0F0F0',
                         fontSize: 15,
-                        fontWeight: 500,
-                        color: '#111',
+                        fontWeight: currentSection === `/category/${cat.slug}` ? 800 : 500,
+                        color: currentSection === `/category/${cat.slug}` ? ACCENT : '#111',
                       }}
                     >
                       {cat.label[lang]}
@@ -458,13 +467,14 @@ export function MobileMenu({
                 {onOpenCivicTools && (
                   <a
                     href="/civictools"
+                  aria-current={currentSection === '/civictools' ? 'page' : undefined}
                     onClick={handleNavigatePath('/civictools')}
                     style={{
                       padding: '11px 0',
                       borderBottom: '1px solid #F0F0F0',
                       fontSize: 15,
-                      fontWeight: 500,
-                      color: '#111',
+                      fontWeight: currentSection === '/civictools' ? 800 : 500,
+                      color: currentSection === '/civictools' ? ACCENT : '#111',
                     }}
                   >
                     {lang === 'en' ? 'Civic Tools & CSO' : 'Civic Tool at CSO'}

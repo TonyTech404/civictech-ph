@@ -106,7 +106,7 @@ export function CategoryPage({
         minHeight: '100vh',
         display: 'flex',
         flexDirection: 'column',
-        fontFamily: 'Inter, system-ui, sans-serif',
+        fontFamily: 'var(--font-sans)',
         color: '#111',
         background: '#fff',
       }}
@@ -305,7 +305,7 @@ export function CategoryPage({
                           fontFamily: 'var(--font-sans)',
                           fontSize: 26,
                           lineHeight: 1.18,
-                          fontWeight: 600,
+                          fontWeight: 700,
                         }}
                       >
                         {story.title[lang]}
@@ -415,7 +415,7 @@ export function CategoryPage({
                             fontFamily: 'var(--font-sans)',
                             fontSize: 18,
                             lineHeight: 1.25,
-                            fontWeight: 600,
+                            fontWeight: 700,
                           }}
                         >
                           {story.title[lang]}

@@ -396,7 +396,7 @@ export function App({ onLanguageChange }: { onLanguageChange?: (lang: Lang) => v
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          fontFamily: 'Inter, system-ui, sans-serif',
+          fontFamily: 'var(--font-sans)',
           fontSize: 14,
           color: '#555',
         }}
@@ -584,7 +584,7 @@ export function App({ onLanguageChange }: { onLanguageChange?: (lang: Lang) => v
           minHeight: '100vh',
           display: 'flex',
           flexDirection: 'column',
-          fontFamily: 'Inter, system-ui, sans-serif',
+          fontFamily: 'var(--font-sans)',
           color: '#111',
           background: '#fff',
         }}

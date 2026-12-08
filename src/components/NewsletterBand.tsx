@@ -171,7 +171,7 @@ function NewsletterBandInner({
               padding: '0 16px',
               border: '1px solid #111',
               background: '#fff',
-              font: '400 16px Inter, sans-serif',
+              font: '400 16px var(--font-sans)',
               boxSizing: 'border-box',
             }}
           />
@@ -186,7 +186,7 @@ function NewsletterBandInner({
               border: 0,
               background: ACCENT,
               color: '#fff',
-              font: '600 15px Inter, sans-serif',
+              font: '600 15px var(--font-sans)',
               whiteSpace: 'nowrap',
               cursor: nlSubmitting ? 'wait' : 'pointer',
               opacity: nlSubmitting ? 0.7 : 1,

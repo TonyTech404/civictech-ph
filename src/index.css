@@ -26,7 +26,7 @@
   --footer-rule: rgba(255, 255, 255, 0.18);
 
   /* Typography */
-  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto,
+  --font-sans: 'DM Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto,
     'Helvetica Neue', Arial, sans-serif;
   --tracking-display: -0.022em;
   --tracking-heading: -0.012em;
@@ -60,6 +60,13 @@ h2,
 h3,
 h4 {
   letter-spacing: var(--tracking-heading);
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: var(--font-sans);
 }
 
 img,
@@ -155,7 +162,7 @@ a:active {
   align-items: center;
   justify-content: center;
   color: #5B6070;
-  font: 500 12px/1.3 Inter, sans-serif;
+  font: 500 12px/1.3 var(--font-sans);
   letter-spacing: 0.02em;
   text-align: center;
   padding: 12px;
@@ -281,7 +288,7 @@ a:hover .ph--photo img {
    ≥1280px  hero: headline | media · body: share + contents rail | 720px reading column | 300–340px rail
    960–1279 hero: headline | media (≥1100) or stacked · body: reading column | rail
    <960px   single 720px column, centered; the rail follows the story
-   The reading column never exceeds 720px (~72 characters at 19px Inter). */
+   The reading column never exceeds 720px (at 19px DM Sans). */
 /* Content-box, like .site-header-inner: 1380px of content plus the gutters. */
 .article-container {
   max-width: 1380px;
@@ -313,8 +320,8 @@ a:hover .ph--photo img {
 .article-title {
   margin: 0;
   font-family: var(--font-sans);
-  font-size: clamp(34px, 1.5vw + 22px, 50px);
-  font-weight: 650;
+  font-size: clamp(36px, 1.7vw + 24px, 54px);
+  font-weight: 700;
   line-height: 1.08;
   color: var(--ink);
 }
@@ -872,9 +879,9 @@ a:hover .ph--photo img {
 }
 
 /* Brand: the CivicTech Journal lockup on its own. The BetterGov.ph credit lives in
-   the footer ("A Project of"). 40px keeps the "CivicTech" cap height at ~21px. */
+   the footer ("A Project of"). The lockup is 42px tall on desktop. */
 .site-brand {
-  --brand-logo-h: 40px;
+  --brand-logo-h: 42px;
   display: flex;
   align-items: center;
   flex: none;
@@ -886,7 +893,7 @@ a:hover .ph--photo img {
   align-items: center;
   justify-content: center;
   gap: 8px 32px;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 500;
   letter-spacing: 0.01em;
 }
@@ -1477,7 +1484,7 @@ a:hover .ph--photo img {
   .site-nav {
     flex-wrap: nowrap;
     gap: 8px 20px;
-    font-size: 13.5px;
+    font-size: 14px;
   }
 
   .site-nav-dropdown-btn {
@@ -1568,7 +1575,7 @@ a:hover .ph--photo img {
   }
 
   .hero-title {
-    font-size: 26px !important;
+    font-size: 28px !important;
     line-height: 1.12 !important;
   }
 
@@ -1578,7 +1585,7 @@ a:hover .ph--photo img {
   }
 
   .article-title {
-    font-size: 28px !important;
+    font-size: 30px !important;
     line-height: 1.12 !important;
   }
 
@@ -2203,7 +2210,7 @@ a:hover .ph--photo img {
   text-wrap: balance;
 }
 
-/* Display headlines: Inter's optical sizing handles most of the tightening;
+/* Display headlines: DM Sans's optical sizing handles most of the tightening;
    a small negative track keeps large editorial titles compact and authoritative. */
 .hero-title,
 .feature-title,
