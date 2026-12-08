@@ -1,9 +1,13 @@
 // Loaded only by Vite development mode; production keeps the published typography.
 const options = [
-  { id: 'original', label: 'Original · Inter', family: '', query: '', note: 'Current site typography. Use this as the baseline.' },
-  { id: 'newsreader', label: 'Newsreader · Editorial', family: 'Newsreader', query: 'Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..700', note: 'Expressive headlines and a lighter, flowing reading texture.' },
-  { id: 'source-serif', label: 'Source Serif 4 · Newspaper', family: 'Source Serif 4', query: 'Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700', note: 'Sturdy headlines and an even, familiar newspaper text.' },
-  { id: 'literata', label: 'Literata · Literary', family: 'Literata', query: 'Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400..700', note: 'Bookish detail and a broad, generous reading texture.' },
+  { id: 'original', label: 'Original · Inter', family: '', query: '', fallback: 'sans-serif', note: 'Current site typography. Use this as the baseline.' },
+  { id: 'figtree', label: 'Figtree · Humanist', family: 'Figtree', query: 'Figtree:ital,wght@0,400..700;1,400..700', fallback: 'sans-serif', note: 'Open, rounded shapes with a friendly editorial feel.' },
+  { id: 'manrope', label: 'Manrope · Geometric', family: 'Manrope', query: 'Manrope:wght@400..700', fallback: 'sans-serif', note: 'Geometric forms and a strong, compact headline rhythm.' },
+  { id: 'public-sans', label: 'Public Sans · Civic', family: 'Public Sans', query: 'Public+Sans:ital,wght@0,400..700;1,400..700', fallback: 'sans-serif', note: 'Straightforward forms and a restrained civic publication feel.' },
+  { id: 'ibm-plex', label: 'IBM Plex Sans · Technical', family: 'IBM Plex Sans', query: 'IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700', fallback: 'sans-serif', note: 'Distinctive details with an industrial, technology-oriented voice.' },
+  { id: 'barlow', label: 'Barlow · Newsroom', family: 'Barlow', query: 'Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700', fallback: 'sans-serif', note: 'Narrower proportions for denser headlines and a brisk reading rhythm.' },
+  { id: 'dm-sans', label: 'DM Sans · Contemporary', family: 'DM Sans', query: 'DM+Sans:ital,wght@0,400..700;1,400..700', fallback: 'sans-serif', note: 'Rounded geometry with a clean, contemporary magazine feel.' },
+  { id: 'lora', label: 'Lora · Serif contrast', family: 'Lora', query: 'Lora:ital,wght@0,400..700;1,400..700', fallback: 'serif', note: 'A more calligraphic serif alternative with pronounced curves.' },
 ];
 
 export function mountTypographyPreview() {
@@ -63,7 +67,7 @@ export function mountTypographyPreview() {
     const option = options.find(item => item.id === select.value) ?? options[0];
     if (option.family) {
       root.dataset.editorialPreview = option.id;
-      root.style.setProperty('--preview-editorial-font', `'${option.family}', Georgia, serif`);
+      root.style.setProperty('--preview-editorial-font', `'${option.family}', ${option.fallback === 'serif' ? 'Georgia, serif' : 'var(--font-sans)'}`);
       if (!fontLinks.some(link => link.dataset.family === option.id)) {
         const link = document.createElement('link');
         link.rel = 'stylesheet';

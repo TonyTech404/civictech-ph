@@ -173,7 +173,7 @@ npm run dev -- --host 100.79.209.24
 
 On Jason's VM, open the private Tailscale preview at <http://100.79.209.24:5164/>. Vite uses fixed port **5164** and proxies `/api` and `/media` to the local Worker on fixed loopback port **5563**. Both reservations are recorded in `~/projects/ports.md`. Default Vite binding is loopback; the explicit `--host` above limits preview access to Tailscale. Local development uses local D1/R2 and does not submit forms to the old Pages deployment.
 
-Development mode includes a collapsible **Editorial typography** selector in the lower-left corner. Compare the original Inter with Newsreader, Source Serif 4, and Literata on story headlines and reading text. The choice lasts for the browser tab; **Original** restores the baseline. Alternative fonts load from Google Fonts when selected. The selector and its overrides are excluded from production builds.
+Development mode includes a collapsible **Editorial typography** selector in the lower-left corner. Compare the original Inter with Figtree, Manrope, Public Sans, IBM Plex Sans, Barlow, DM Sans, and Lora on story headlines and reading text. The choice lasts for the browser tab; **Original** restores the baseline. Alternative fonts load from Google Fonts when selected. The selector and its overrides are excluded from production builds.
 
 For a fresh empty development database, skip the dump preparation/import and image migration steps. An existing database import is refused if any application table already contains data. See [the migration runbook](docs/CLOUDFLARE_MIGRATION.md) for remote setup and verification.
 
