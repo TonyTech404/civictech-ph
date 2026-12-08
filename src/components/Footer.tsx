@@ -199,6 +199,11 @@ export function Footer({
             <h2 className="site-footer-heading">{t.footer.about}</h2>
             <ul>
               <li>
+                <ExternalLink href="https://about.bettergov.ph" lang={lang}>
+                  {t.footer.aboutBetterGov}
+                </ExternalLink>
+              </li>
+              <li>
                 <a href="/mission" onClick={handleOpenInfo('mission')}>
                   {t.footer.ourMission}
                 </a>
@@ -220,12 +225,12 @@ export function Footer({
             <h2 className="site-footer-heading">{t.footer.getInvolved}</h2>
             <ul>
               <li>
-                <a href="/volunteer" onClick={handleOpenInfo('volunteer')}>
+                <ExternalLink href="https://about.bettergov.ph/volunteer" lang={lang}>
                   {t.footer.volunteer}
-                </a>
+                </ExternalLink>
               </li>
               <li>
-                <ExternalLink href="https://web.facebook.com/groups/bettergovph" lang={lang}>
+                <ExternalLink href="https://www.facebook.com/groups/bettergovph" lang={lang}>
                   {t.footer.facebookGroup}
                 </ExternalLink>
               </li>
@@ -267,11 +272,7 @@ export function Footer({
               © 2026 {BRAND.name}.
             </span>{' '}
             <span className="site-footer-copyright-part">
-              {t.footer.codeLicense}: <LicenseLink {...LICENSES.code} lang={lang} />{' '}
-              <span aria-hidden="true" className="site-footer-copyright-sep">
-                ·
-              </span>{' '}
-              {t.footer.contentLicense}: <LicenseLink {...LICENSES.content} lang={lang} />.
+              {t.footer.codeLicense}: <LicenseLink {...LICENSES.code} lang={lang} />.
             </span>
           </p>
           <div className="footer-legal-end">
