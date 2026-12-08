@@ -1,34 +1,37 @@
 # Production deployment
 
-GitHub Actions deploys the `main` branch to the existing `civictech-ph` Worker at https://civictech.ph. See [deployment runs](https://github.com/bettergovph/civictech-ph/actions/workflows/deploy.yml).
+The single `civictech-ph` Cloudflare Worker serves https://civictech.ph with static assets, D1, and R2. Deployments are manual until a native Cloudflare Git connection is configured. GitHub has no deployment workflow or `production` environment. The separate directory-submission workflow remains available.
 
-Every push or merged pull request reaching `main` starts the deployment workflow. It installs locked dependencies, checks required settings, runs type checks and tests, verifies the live Clerk instance, builds the site, deploys the Worker/assets, and checks the public site and articles API. Deployments run one at a time; a new push does not interrupt an active deployment.
+## Manual deployment
 
-For a manual redeploy, use **Actions → Deploy civictech.ph → Run workflow**, selecting `main`. Other branches cannot run the production job. The GitHub `production` environment also restricts access to `main`.
+Use the ignored local configuration and the required Cloudflare credentials from `~/.bettergov/.env`. Load only the credentials needed for deployment; do not commit environment files or credentials.
 
-## GitHub environment settings
+The build needs the production `VITE_CLERK_PUBLISHABLE_KEY`, `VITE_TURNSTILE_SITE_KEY`, and `VITE_SITE_URL`. The production authentication check also needs the matching `CLERK_SECRET_KEY` and `CLERK_ISSUER`, supplied through the local configuration or environment. See the [Cloudflare migration runbook](CLOUDFLARE_MIGRATION.md) for runtime settings and bindings.
 
-Store these under **Settings → Environments → production**:
+From the reviewed application commit, install locked dependencies and run the checks:
 
-| Kind | Name |
-| --- | --- |
-| Secret | `CLOUDFLARE_API_TOKEN` |
-| Secret | `CLERK_SECRET_KEY` |
-| Variable | `CLOUDFLARE_ACCOUNT_ID` |
-| Variable | `CLERK_ISSUER` |
-| Variable | `VITE_CLERK_PUBLISHABLE_KEY` |
-| Variable | `VITE_TURNSTILE_SITE_KEY` |
+```bash
+npm ci
+npm run typecheck
+npm test
+```
 
-The public Vite values are compiled into the browser bundle. The Clerk secret is used only by the production configuration check. CI reads configuration from its environment and does not need `.env.local` or `.dev.vars`.
+If the change adds or modifies database schema, apply pending migrations before deploying dependent application code:
 
-Worker runtime secrets remain configured in Cloudflare and are preserved by deployment. This workflow does not replace Clerk, Turnstile, newsletter signing, or email runtime secrets. If rotating Clerk instances, update the build settings and Worker secrets together before deployment. Configuring automatic deployment does not enable newsletter delivery; Resend still needs its separate runtime configuration.
+```bash
+npm run db:migrate:remote
+```
 
-Database migrations are a manual prerequisite when a change adds or modifies schema. Apply them from the authorized workspace with `npm run db:migrate:remote` before merging dependent application changes to `main`. The existing deployment credential can query D1 from the workspace, but remote D1 queries from the GitHub runner returned Cloudflare error 7403. CI publishes the Worker/assets without running database queries or migrations. No database import, asset reimport, or data reset runs in CI. Future migrations should remain compatible with the currently running Worker during deployment.
+Keep migrations compatible with the currently running Worker. Do not reimport the database dump or reset production data.
 
-## Manual deployment and rollback
+Publish the Worker and assets:
 
-Local deployment remains available with the ignored local configuration, the required BetterGov Cloudflare credentials, and `npm run deploy`. Run `npm run typecheck` and `npm test` first. The Cloudflare migration runbook documents the existing database and bucket.
+```bash
+npm run deploy
+```
 
-To roll back application code, revert the relevant commit on `main` and let the workflow deploy the revert. A Cloudflare Worker rollback can restore an earlier Worker version more quickly, but does not reverse D1 migrations or newer article/upload data.
+This command verifies the production Clerk configuration, builds the site, and runs Wrangler deployment. Existing Worker runtime secrets are preserved. After deployment, check the homepage, `/api/articles`, `/feed.xml`, and `/sitemap-articles.xml` at the production origin.
 
-GitHub Actions is used because the available Cloudflare token can deploy the Worker but cannot manage native Workers Builds Git connections. Avoid enabling a second production pipeline for the same Worker without retiring this one.
+## Rollback
+
+Revert the relevant application commit and deploy the reviewed revert manually. A Cloudflare Worker rollback can restore an earlier Worker version more quickly, but does not reverse D1 migrations or newer article/upload data.

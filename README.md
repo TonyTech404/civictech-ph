@@ -242,7 +242,7 @@ For UI changes, also check English/Filipino, keyboard navigation, and phone/tabl
 
 ## Deployment
 
-Pushes and merged pull requests to `main` deploy automatically through [GitHub Actions](https://github.com/bettergovph/civictech-ph/actions/workflows/deploy.yml), after type checks, tests, production Clerk verification and the build pass. See [production deployment](docs/DEPLOYMENT.md) for environment settings, manual redeploys and rollback.
+Deployments are manual. The GitHub Actions deployment workflow has been removed; a native Cloudflare Git connection can be configured later. See [production deployment](docs/DEPLOYMENT.md) for local deployment settings and rollback.
 
 The target is **Cloudflare Workers with static assets**, configured in [`wrangler.jsonc`](wrangler.jsonc). The custom domain is `civictech.ph`; the previous Pages URL remains independent. The Cloudflare account needs `civictech-db` and `civictech-uploads`; both were created and populated for this migration. Do not replace the configured D1 ID with a placeholder or apply the private dump to an occupied database.
 
