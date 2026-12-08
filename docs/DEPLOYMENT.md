@@ -1,6 +1,24 @@
 # Production deployment
 
-The single `civictech-ph` Cloudflare Worker serves https://civictech.ph with static assets, D1, and R2. Deployments are manual until a native Cloudflare Git connection is configured. GitHub has no deployment workflow or `production` environment. The separate directory-submission workflow remains available.
+The single `civictech-ph` Cloudflare Worker serves https://civictech.ph with static assets, D1, and R2. Native Cloudflare Git builds and manual deployments use the same Worker configuration. GitHub has no deployment workflow or `production` environment. The separate directory-submission workflow remains available.
+
+## Native Cloudflare Git builds
+
+In **civictech-ph → Settings → Builds → Build variables and secrets**, configure:
+
+| Build variable | Value source |
+| --- | --- |
+| `VITE_CLERK_PUBLISHABLE_KEY` | Matching production `pk_live_` key from the ignored local `.env.local` |
+| `VITE_TURNSTILE_SITE_KEY` | Production site key from the ignored local `.env.local` |
+| `VITE_SITE_URL` | `https://civictech.ph` (also the application default) |
+
+Use `npm run build` as the build command and `npx wrangler deploy` as the deploy command. Vite compiles the public `VITE_*` settings into the browser bundle. Production builds fail if the live Clerk publishable key or Turnstile site key is absent. A Worker runtime variable does not supply a Vite build variable.
+
+Keep `CLERK_SECRET_KEY`, `CLERK_ISSUER`, `TURNSTILE_SECRET_KEY`, and `NEWSLETTER_SIGNING_SECRET` in Worker runtime secrets. Native builds using the commands above do not need the Clerk secret. Do not copy secret keys into any `VITE_*` variable or commit local environment files.
+
+If login reports “Authentication is not configured in this environment,” check the build publishable key and rebuild. Setting a Worker runtime secret alone cannot repair an already-built browser bundle. The local `npm run deploy` command can restore service using the ignored local configuration while build settings are corrected.
+
+The Builds API requires a user-owned token with **Workers Builds Configuration: Edit** and **Workers Scripts: Read**; an account-owned deployment token cannot manage these settings. See [Cloudflare’s Builds API prerequisites](https://developers.cloudflare.com/workers/ci-cd/builds/api-reference/#create-an-api-token).
 
 ## Manual deployment
 
