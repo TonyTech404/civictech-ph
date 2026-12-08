@@ -55,10 +55,10 @@ export function MobileMenu({
   const panelRef = useRef<HTMLDivElement>(null);
   const t = TRANSLATIONS[lang];
   const path = window.location.pathname;
-  const currentSection = path.startsWith('/article/') || ARTICLE_SUBCATEGORIES.some(slug => path === `/category/${slug}`)
-    ? '/category'
-    : path.startsWith('/civictools') ? '/civictools' : path;
-
+  const currentSection =
+    path.startsWith('/article/') || ARTICLE_SUBCATEGORIES.some(slug => path === `/category/${slug}`)
+      ? '/category'
+      : path.startsWith('/civictools') ? '/civictools' : path;
 
   useDialogFocus(open, panelRef);
 
@@ -450,7 +450,7 @@ export function MobileMenu({
                     <a
                       key={cat.slug}
                       href={`/category/${cat.slug}`}
-                  aria-current={currentSection === `/category/${cat.slug}` ? 'page' : undefined}
+                      aria-current={currentSection === `/category/${cat.slug}` ? 'page' : undefined}
                       onClick={handleCategory(cat.slug)}
                       style={{
                         padding: '11px 0',
@@ -467,7 +467,7 @@ export function MobileMenu({
                 {onOpenCivicTools && (
                   <a
                     href="/civictools"
-                  aria-current={currentSection === '/civictools' ? 'page' : undefined}
+                    aria-current={currentSection === '/civictools' ? 'page' : undefined}
                     onClick={handleNavigatePath('/civictools')}
                     style={{
                       padding: '11px 0',

@@ -417,7 +417,6 @@ export function SiteHeader({
           >
             Newsletter
           </a>
-
         </nav>
 
         {/* Desktop Right Actions (GovInsider layout: Search, Language, Login / Sign Up) */}
