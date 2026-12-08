@@ -244,7 +244,7 @@ For UI changes, also check English/Filipino, keyboard navigation, and phone/tabl
 
 ## Deployment
 
-Deployments are manual. The GitHub Actions deployment workflow has been removed; a native Cloudflare Git connection can be configured later. See [production deployment](docs/DEPLOYMENT.md) for local deployment settings and rollback.
+Native Cloudflare Git builds require the public Clerk and Turnstile keys in **Settings → Builds → Build variables and secrets**, separately from Worker runtime secrets. GitHub Actions deployment has been removed; manual deployment remains available. See [production deployment](docs/DEPLOYMENT.md) for build settings, manual deployment, and rollback.
 
 The target is **Cloudflare Workers with static assets**, configured in [`wrangler.jsonc`](wrangler.jsonc). The custom domain is `civictech.ph`; the previous Pages URL remains independent. The Cloudflare account needs `civictech-db` and `civictech-uploads`; both were created and populated for this migration. Do not replace the configured D1 ID with a placeholder or apply the private dump to an occupied database.
 
