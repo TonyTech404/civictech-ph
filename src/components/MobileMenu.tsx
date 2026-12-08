@@ -470,19 +470,6 @@ export function MobileMenu({
                     {lang === 'en' ? 'Civic Tools & CSO' : 'Civic Tool at CSO'}
                   </a>
                 )}
-                <a
-                  href="/contact"
-                  onClick={handleNavigatePath('/contact')}
-                  style={{
-                    padding: '11px 0',
-                    borderBottom: '1px solid #F0F0F0',
-                    fontSize: 15,
-                    fontWeight: 500,
-                    color: '#111',
-                  }}
-                >
-                  {lang === 'en' ? 'Contact' : 'Ugnayan'}
-                </a>
               </div>
             </nav>
 

@@ -417,26 +417,6 @@ export function SiteHeader({
             Newsletter
           </a>
 
-          <a
-            href="/contact"
-            onClick={(e) => {
-              e.preventDefault();
-              window.history.pushState(null, '', '/contact');
-              window.dispatchEvent(new PopStateEvent('popstate'));
-              window.scrollTo({ top: 0 });
-            }}
-            aria-current={window.location.pathname === '/contact' ? 'page' : undefined}
-            style={{
-              color: window.location.pathname === '/contact' ? ACCENT : undefined,
-              fontWeight: window.location.pathname === '/contact' ? 600 : undefined,
-              borderBottom:
-                window.location.pathname === '/contact'
-                  ? `2px solid ${ACCENT}`
-                  : '2px solid transparent',
-            }}
-          >
-            {lang === 'en' ? 'Contact' : 'Ugnayan'}
-          </a>
         </nav>
 
         {/* Desktop Right Actions (GovInsider layout: Search, Language, Login / Sign Up) */}
