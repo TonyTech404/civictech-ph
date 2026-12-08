@@ -57,7 +57,7 @@ CivicTech Journal is built and run by volunteers as part of [BetterGov.ph](https
 
 **Newsroom**
 
-- Homepage with headlines, top stories, latest articles, videos, events, a long-read feature, Opinion, and an admin-managed banner carousel.
+- Homepage with headlines, top stories, latest articles, videos, events, a long-read feature, Opinion, and a bilingual publication masthead.
 - Article sections for Open Data, Budget, Elections, Policy, Digital Services, Tools, Opinion, and Community, plus Videos and Events.
 - Long-form article reader with YouTube/Vimeo/direct video embeds, reading progress, share actions, author pages, and related stories.
 - Site-wide search across articles and directory entries.

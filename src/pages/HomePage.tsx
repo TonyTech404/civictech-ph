@@ -1,4 +1,5 @@
 import { useEffect, useState, type MouseEvent } from 'react';
+import { BRAND } from '../brand';
 import { Footer } from '../components/Footer';
 import { NewsletterBand } from '../components/NewsletterBand';
 import { SiteHeader } from '../components/SiteHeader';
@@ -52,49 +53,6 @@ export function HomePage({
   const initialCached = readCachedD1Articles();
   const [d1Stories, setD1Stories] = useState<CachedArticleItem[]>(initialCached ?? []);
   const [loadingFeed, setLoadingFeed] = useState(initialCached === null);
-  const [banners, setBanners] = useState<Array<{ imageUrl: string; linkUrl?: string; alt?: string }>>(() => {
-    try {
-      const raw = window.localStorage.getItem('civictech_homepage_banners_v1');
-      const parsed = raw ? (JSON.parse(raw) as unknown) : null;
-      return Array.isArray(parsed) ? parsed : [];
-    } catch {
-      return [];
-    }
-  });
-  const [bannerIdx, setBannerIdx] = useState(0);
-
-  useEffect(() => {
-    fetch('/api/banners')
-      .then((r) => (r.ok ? r.json() : null))
-      .then(
-        (
-          data: {
-            ok?: boolean;
-            banners?: Array<{ imageUrl: string; linkUrl?: string; alt?: string }>;
-          } | null
-        ) => {
-          if (!data?.ok || !Array.isArray(data.banners)) return;
-          setBanners(data.banners);
-          try {
-            window.localStorage.setItem('civictech_homepage_banners_v1', JSON.stringify(data.banners));
-          } catch {
-            // ignore
-          }
-        }
-      )
-      .catch(() => {
-        // ignore
-      });
-  }, []);
-
-  useEffect(() => {
-    if (banners.length <= 1) return;
-    const id = window.setInterval(() => {
-      setBannerIdx((prev) => (prev + 1) % banners.length);
-    }, 5500);
-    return () => window.clearInterval(id);
-  }, [banners.length]);
-
   useEffect(() => {
     fetch('/api/articles')
       .then((r) => (r.ok ? r.json() : null))
@@ -179,97 +137,19 @@ export function HomePage({
       </div>
 
       <main id="main-content" className="home-main" style={{ maxWidth: 1380, margin: '0 auto', padding: '24px 24px 0' }}>
-        <h1
-          style={{
-            position: 'absolute',
-            width: 1,
-            height: 1,
-            padding: 0,
-            margin: -1,
-            overflow: 'hidden',
-            clip: 'rect(0, 0, 0, 0)',
-            whiteSpace: 'nowrap',
-            border: 0,
-          }}
-        >
-          {lang === 'en'
-            ? 'CivicTech Journal by BetterGov.ph — Philippine Civic Tech & Digital Government'
-            : 'CivicTech Journal ng BetterGov.ph — Civic Tech at Digital na Pamahalaan ng Pilipinas'}
-        </h1>
-        {/* Optional scrolling banner carousel */}
-        {banners.length > 0 && (
-          <section aria-label="Featured banners" style={{ marginBottom: 28 }}>
-            <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
-              {(() => {
-                const active = banners[bannerIdx % banners.length];
-                const img = (
-                  <img
-                    src={active.imageUrl}
-                    alt={active.alt || 'Featured banner'}
-                    className="home-banner-img"
-                    style={{
-                      width: '100%',
-                      maxHeight: 260,
-                      aspectRatio: '16 / 4',
-                      objectFit: 'cover',
-                      display: 'block',
-                      border: '1px solid #E5E5E5',
-                    }}
-                  />
-                );
-                return active.linkUrl ? (
-                  <a
-                    href={active.linkUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    style={{ display: 'block', width: '100%' }}
-                  >
-                    {img}
-                  </a>
-                ) : (
-                  <div style={{ width: '100%' }}>{img}</div>
-                );
-              })()}
-            </div>
-
-            {banners.length > 1 && (
-              <div
-                style={{
-                  display: 'flex',
-                  justifyContent: 'center',
-                  gap: 2,
-                  marginTop: 4,
-                }}
-              >
-                {banners.map((_, i) => {
-                  const isCurrent = i === bannerIdx % banners.length;
-                  return (
-                    <button
-                      key={i}
-                      type="button"
-                      aria-label={`Go to banner ${i + 1}`}
-                      aria-current={isCurrent ? 'true' : undefined}
-                      onClick={() => setBannerIdx(i)}
-                      className="banner-dot"
-                    >
-                      <span
-                        aria-hidden="true"
-                        style={{
-                          display: 'block',
-                          width: isCurrent ? 22 : 8,
-                          height: 6,
-                          borderRadius: 999,
-                          background: isCurrent ? ACCENT : '#8C8C8C', // 3.3:1 non-text contrast
-                          transition: 'width 0.2s ease',
-                        }}
-                      />
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </section>
-        )}
+        <section className="home-masthead" aria-labelledby="home-title">
+          <div>
+            <p className="home-masthead-kicker">
+              {lang === 'en' ? 'Technology for the people.' : 'Teknolohiya para sa mamamayan.'}
+            </p>
+            <h1 id="home-title" className="home-masthead-title">{BRAND.name}</h1>
+          </div>
+          <p className="home-masthead-blurb">
+            {lang === 'en'
+              ? 'Independent reporting on the ideas, tools, and people making Philippine government more open, accountable, and responsive.'
+              : 'Mga ulat tungkol sa mga ideya, kasangkapan, at taong nagsusulong ng bukas, may pananagutan, at tumutugong pamahalaan sa Pilipinas.'}
+          </p>
+        </section>
 
         {/* Lead + rail */}
         <section
