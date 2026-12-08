@@ -5,7 +5,7 @@ import type { Lang } from '../data/i18n';
 type Localization = NonNullable<ComponentProps<typeof ClerkProvider>['localization']>;
 
 export const AUTH_APPEARANCE: ComponentProps<typeof SignIn>['appearance'] = {
-  variables: { colorPrimary: '#0A44BD', colorForeground: '#111111', colorBackground: '#FFFFFF', borderRadius: '0px', fontFamily: 'Inter, system-ui, sans-serif', fontSize: '15px' },
+  variables: { colorPrimary: '#0A44BD', colorForeground: '#111111', colorBackground: '#FFFFFF', borderRadius: '0px', fontFamily: 'var(--font-sans)', fontSize: '15px' },
   options: { socialButtonsVariant: 'blockButton' },
   elements: {
     rootBox: { width: '100%' },

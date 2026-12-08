@@ -1,4 +1,5 @@
 import { useEffect, useState, type MouseEvent } from 'react';
+import { BRAND } from '../brand';
 import { Footer } from '../components/Footer';
 import { NewsletterBand } from '../components/NewsletterBand';
 import { SiteHeader } from '../components/SiteHeader';
@@ -52,49 +53,6 @@ export function HomePage({
   const initialCached = readCachedD1Articles();
   const [d1Stories, setD1Stories] = useState<CachedArticleItem[]>(initialCached ?? []);
   const [loadingFeed, setLoadingFeed] = useState(initialCached === null);
-  const [banners, setBanners] = useState<Array<{ imageUrl: string; linkUrl?: string; alt?: string }>>(() => {
-    try {
-      const raw = window.localStorage.getItem('civictech_homepage_banners_v1');
-      const parsed = raw ? (JSON.parse(raw) as unknown) : null;
-      return Array.isArray(parsed) ? parsed : [];
-    } catch {
-      return [];
-    }
-  });
-  const [bannerIdx, setBannerIdx] = useState(0);
-
-  useEffect(() => {
-    fetch('/api/banners')
-      .then((r) => (r.ok ? r.json() : null))
-      .then(
-        (
-          data: {
-            ok?: boolean;
-            banners?: Array<{ imageUrl: string; linkUrl?: string; alt?: string }>;
-          } | null
-        ) => {
-          if (!data?.ok || !Array.isArray(data.banners)) return;
-          setBanners(data.banners);
-          try {
-            window.localStorage.setItem('civictech_homepage_banners_v1', JSON.stringify(data.banners));
-          } catch {
-            // ignore
-          }
-        }
-      )
-      .catch(() => {
-        // ignore
-      });
-  }, []);
-
-  useEffect(() => {
-    if (banners.length <= 1) return;
-    const id = window.setInterval(() => {
-      setBannerIdx((prev) => (prev + 1) % banners.length);
-    }, 5500);
-    return () => window.clearInterval(id);
-  }, [banners.length]);
-
   useEffect(() => {
     fetch('/api/articles')
       .then((r) => (r.ok ? r.json() : null))
@@ -152,7 +110,7 @@ export function HomePage({
   };
 
   return (
-    <div style={{ fontFamily: 'Inter, system-ui, sans-serif', color: '#111', background: '#fff' }}>
+    <div style={{ fontFamily: 'var(--font-sans)', color: '#111', background: '#fff' }}>
       <SiteHeader
         lang={lang}
         onLangChange={onLangChange}
@@ -179,97 +137,19 @@ export function HomePage({
       </div>
 
       <main id="main-content" className="home-main" style={{ maxWidth: 1380, margin: '0 auto', padding: '24px 24px 0' }}>
-        <h1
-          style={{
-            position: 'absolute',
-            width: 1,
-            height: 1,
-            padding: 0,
-            margin: -1,
-            overflow: 'hidden',
-            clip: 'rect(0, 0, 0, 0)',
-            whiteSpace: 'nowrap',
-            border: 0,
-          }}
-        >
-          {lang === 'en'
-            ? 'CivicTech Journal by BetterGov.ph — Philippine Civic Tech & Digital Government'
-            : 'CivicTech Journal ng BetterGov.ph — Civic Tech at Digital na Pamahalaan ng Pilipinas'}
-        </h1>
-        {/* Optional scrolling banner carousel */}
-        {banners.length > 0 && (
-          <section aria-label="Featured banners" style={{ marginBottom: 28 }}>
-            <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
-              {(() => {
-                const active = banners[bannerIdx % banners.length];
-                const img = (
-                  <img
-                    src={active.imageUrl}
-                    alt={active.alt || 'Featured banner'}
-                    className="home-banner-img"
-                    style={{
-                      width: '100%',
-                      maxHeight: 260,
-                      aspectRatio: '16 / 4',
-                      objectFit: 'cover',
-                      display: 'block',
-                      border: '1px solid #E5E5E5',
-                    }}
-                  />
-                );
-                return active.linkUrl ? (
-                  <a
-                    href={active.linkUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    style={{ display: 'block', width: '100%' }}
-                  >
-                    {img}
-                  </a>
-                ) : (
-                  <div style={{ width: '100%' }}>{img}</div>
-                );
-              })()}
-            </div>
-
-            {banners.length > 1 && (
-              <div
-                style={{
-                  display: 'flex',
-                  justifyContent: 'center',
-                  gap: 2,
-                  marginTop: 4,
-                }}
-              >
-                {banners.map((_, i) => {
-                  const isCurrent = i === bannerIdx % banners.length;
-                  return (
-                    <button
-                      key={i}
-                      type="button"
-                      aria-label={`Go to banner ${i + 1}`}
-                      aria-current={isCurrent ? 'true' : undefined}
-                      onClick={() => setBannerIdx(i)}
-                      className="banner-dot"
-                    >
-                      <span
-                        aria-hidden="true"
-                        style={{
-                          display: 'block',
-                          width: isCurrent ? 22 : 8,
-                          height: 6,
-                          borderRadius: 999,
-                          background: isCurrent ? ACCENT : '#8C8C8C', // 3.3:1 non-text contrast
-                          transition: 'width 0.2s ease',
-                        }}
-                      />
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </section>
-        )}
+        <section className="home-masthead" aria-labelledby="home-title">
+          <div>
+            <p className="home-masthead-kicker">
+              {lang === 'en' ? 'Technology for the people.' : 'Teknolohiya para sa mamamayan.'}
+            </p>
+            <h1 id="home-title" className="home-masthead-title">{BRAND.name}</h1>
+          </div>
+          <p className="home-masthead-blurb">
+            {lang === 'en'
+              ? 'Independent reporting on the ideas, tools, and people making Philippine government more open, accountable, and responsive.'
+              : 'Mga ulat tungkol sa mga ideya, kasangkapan, at taong nagsusulong ng bukas, may pananagutan, at tumutugong pamahalaan sa Pilipinas.'}
+          </p>
+        </section>
 
         {/* Lead + rail */}
         <section
@@ -277,8 +157,8 @@ export function HomePage({
           style={{
             display: 'flex',
             flexWrap: 'wrap',
-            gap: 40,
-            paddingBottom: 40,
+            gap: 32,
+            paddingBottom: 32,
             borderBottom: '1px solid #E5E5E5',
           }}
         >
@@ -346,8 +226,8 @@ export function HomePage({
                   style={{
                     margin: 0,
                     fontFamily: 'var(--font-sans)',
-                    fontWeight: 600,
-                    fontSize: 46,
+                    fontWeight: 700,
+                    fontSize: 44,
                     lineHeight: 1.08,
                     letterSpacing: '-0.015em',
                   }}
@@ -361,7 +241,7 @@ export function HomePage({
                   style={{
                     margin: '14px 0 0',
                     fontFamily: 'var(--font-sans)',
-                    fontSize: 21,
+                    fontSize: 18,
                     lineHeight: 1.45,
                     color: '#333',
                     maxWidth: 720,
@@ -434,7 +314,7 @@ export function HomePage({
                       fontFamily: 'var(--font-sans)',
                       fontSize: 17,
                       lineHeight: 1.3,
-                      fontWeight: 600,
+                      fontWeight: 700,
                     }}
                   >
                     {story.title[lang]}
@@ -459,7 +339,7 @@ export function HomePage({
         <section
           aria-labelledby="latest"
           className="home-section"
-          style={{ padding: '40px 0', borderBottom: '1px solid #E5E5E5' }}
+          style={{ padding: '32px 0', borderBottom: '1px solid #E5E5E5' }}
         >
           <div
             style={{
@@ -528,9 +408,9 @@ export function HomePage({
                     style={{
                       margin: 0,
                       fontFamily: 'var(--font-sans)',
-                      fontSize: 23,
+                      fontSize: 20,
                       lineHeight: 1.2,
-                      fontWeight: 600,
+                      fontWeight: 700,
                     }}
                   >
                     {story.title[lang]}
@@ -554,7 +434,7 @@ export function HomePage({
           <section
             aria-labelledby="latest-videos"
             className="home-section"
-            style={{ padding: '40px 0', borderBottom: '1px solid #E5E5E5' }}
+            style={{ padding: '32px 0', borderBottom: '1px solid #E5E5E5' }}
           >
             <div
               style={{
@@ -651,9 +531,9 @@ export function HomePage({
                       style={{
                         margin: 0,
                         fontFamily: 'var(--font-sans)',
-                        fontSize: 23,
+                        fontSize: 20,
                         lineHeight: 1.2,
-                        fontWeight: 600,
+                        fontWeight: 700,
                       }}
                     >
                       {story.title[lang]}
@@ -678,7 +558,7 @@ export function HomePage({
           <section
             aria-labelledby="latest-events"
             className="home-section"
-            style={{ padding: '40px 0', borderBottom: '1px solid #E5E5E5' }}
+            style={{ padding: '32px 0', borderBottom: '1px solid #E5E5E5' }}
           >
             <div
               style={{
@@ -757,9 +637,9 @@ export function HomePage({
                         style={{
                           margin: 0,
                           fontFamily: 'var(--font-sans)',
-                          fontSize: 23,
+                          fontSize: 20,
                           lineHeight: 1.2,
-                          fontWeight: 600,
+                          fontWeight: 700,
                         }}
                       >
                         {story.title[lang]}
@@ -814,9 +694,9 @@ export function HomePage({
               style={{
                 margin: 0,
                 fontFamily: 'var(--font-sans)',
-                fontSize: 36,
+                fontSize: 32,
                 lineHeight: 1.12,
-                fontWeight: 600,
+                fontWeight: 700,
               }}
             >
               <a
@@ -831,7 +711,7 @@ export function HomePage({
               style={{
                 margin: '14px 0 0',
                 fontFamily: 'var(--font-sans)',
-                fontSize: 19,
+                fontSize: 17,
                 lineHeight: 1.5,
                 color: '#D7E0EC',
               }}
@@ -852,7 +732,7 @@ export function HomePage({
           <section
             className="home-section home-opinion-section"
             style={{
-              padding: '40px 0',
+              padding: '32px 0',
               display: 'flex',
               flexWrap: 'wrap',
               gap: 48,
@@ -954,9 +834,9 @@ export function HomePage({
                         style={{
                           margin: 0,
                           fontFamily: 'var(--font-sans)',
-                          fontSize: 21,
+                          fontSize: 18,
                           lineHeight: 1.24,
-                          fontWeight: 600,
+                          fontWeight: 700,
                         }}
                       >
                         {story.title[lang]}
@@ -1052,9 +932,9 @@ export function HomePage({
                           style={{
                             margin: 0,
                             fontFamily: 'var(--font-sans)',
-                            fontSize: 19,
+                            fontSize: 17,
                             lineHeight: 1.25,
-                            fontWeight: 600,
+                            fontWeight: 700,
                           }}
                         >
                           {story.title[lang]}
@@ -1085,7 +965,7 @@ export function HomePage({
         <section
           className="home-section home-opinion-section"
           style={{
-            padding: '40px 0',
+            padding: '32px 0',
             display: 'flex',
             flexWrap: 'wrap',
             gap: 48,
@@ -1129,7 +1009,7 @@ export function HomePage({
                         margin: 0,
                         fontFamily: 'var(--font-sans)',
                         fontStyle: 'italic',
-                        fontSize: 25,
+                        fontSize: 22,
                         lineHeight: 1.24,
                         textWrap: 'wrap',
                       }}

@@ -98,7 +98,7 @@ export function DirectoryPage({
   const csoCount = DIRECTORY_ENTRIES.filter((e) => e.kind === 'cso').length;
 
   return (
-    <div style={{ fontFamily: 'Inter, system-ui, sans-serif', color: '#111', background: '#fff' }}>
+    <div style={{ fontFamily: 'var(--font-sans)', color: '#111', background: '#fff' }}>
       <SiteHeader
         lang={lang}
         onLangChange={onLangChange}
@@ -139,7 +139,7 @@ export function DirectoryPage({
                 margin: 0,
                 fontFamily: 'var(--font-sans)',
                 fontWeight: 600,
-                fontSize: 40,
+                fontSize: 35,
                 lineHeight: 1.1,
               }}
             >
@@ -215,7 +215,7 @@ export function DirectoryPage({
                 borderBottom: '1px solid #DADADA',
                 background: 'transparent',
                 padding: '4px 4px 4px 0',
-                fontFamily: 'Inter, system-ui, sans-serif',
+                fontFamily: 'var(--font-sans)',
                 fontSize: 16,
                 fontWeight: 600,
                 color: '#111',
@@ -249,7 +249,7 @@ export function DirectoryPage({
                 borderBottom: '1px solid #DADADA',
                 background: 'transparent',
                 padding: '4px 4px 4px 0',
-                fontFamily: 'Inter, system-ui, sans-serif',
+                fontFamily: 'var(--font-sans)',
                 fontSize: 16,
                 fontWeight: 600,
                 color: '#111',
@@ -284,7 +284,7 @@ export function DirectoryPage({
               minHeight: 40,
               padding: '0 12px',
               border: '1px solid #DADADA',
-              font: '400 14px Inter, sans-serif',
+              font: '400 14px var(--font-sans)',
               boxSizing: 'border-box',
             }}
           />
@@ -303,7 +303,7 @@ export function DirectoryPage({
               style={{
                 margin: '0 0 12px',
                 fontFamily: 'var(--font-sans)',
-                fontSize: 22,
+                fontSize: 19,
               }}
             >
               {t.directory.noResults}
@@ -319,7 +319,7 @@ export function DirectoryPage({
                 padding: '10px 18px',
                 border: '1px solid #111',
                 background: '#fff',
-                font: '500 13px Inter, sans-serif',
+                font: '500 13px var(--font-sans)',
                 cursor: 'pointer',
               }}
             >
@@ -389,7 +389,7 @@ export function DirectoryPage({
                         margin: '0 0 8px',
                         fontFamily: 'var(--font-sans)',
                         fontWeight: 600,
-                        fontSize: 24,
+                        fontSize: 21,
                         lineHeight: 1.2,
                       }}
                     >
@@ -461,7 +461,7 @@ export function DirectoryPage({
                     border: '1px solid #111',
                     background: '#fff',
                     color: '#111',
-                    font: '600 14px Inter, sans-serif',
+                    font: '600 14px var(--font-sans)',
                     cursor: 'pointer',
                   }}
                 >

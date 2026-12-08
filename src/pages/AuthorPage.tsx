@@ -112,7 +112,7 @@ export function AuthorPage({
         minHeight: '100vh',
         display: 'flex',
         flexDirection: 'column',
-        fontFamily: 'Inter, system-ui, sans-serif',
+        fontFamily: 'var(--font-sans)',
         color: '#111',
         background: '#fff',
       }}
@@ -148,7 +148,7 @@ export function AuthorPage({
                 background: '#fff',
                 border: `2px solid ${ACCENT}`,
                 color: ACCENT,
-                fontSize: 20,
+                fontSize: 18,
                 fontWeight: 700,
                 display: 'flex',
                 alignItems: 'center',
@@ -183,7 +183,7 @@ export function AuthorPage({
                 style={{
                   margin: 0,
                   fontFamily: 'var(--font-sans)',
-                  fontSize: 38,
+                  fontSize: 33,
                   fontWeight: 600,
                   lineHeight: 1.12,
                 }}
@@ -253,9 +253,9 @@ export function AuthorPage({
                       style={{
                         margin: 0,
                         fontFamily: 'var(--font-sans)',
-                        fontSize: 25,
+                        fontSize: 22,
                         lineHeight: 1.2,
-                        fontWeight: 600,
+                        fontWeight: 700,
                       }}
                     >
                       {story.title[lang]}

@@ -45,7 +45,7 @@ export function InfoPage({
   };
 
   return (
-    <div style={{ fontFamily: 'Inter, system-ui, sans-serif', color: '#111', background: '#fff' }}>
+    <div style={{ fontFamily: 'var(--font-sans)', color: '#111', background: '#fff' }}>
       <SiteHeader
         lang={lang}
         onLangChange={onLangChange}
@@ -83,7 +83,7 @@ export function InfoPage({
               margin: 0,
               fontFamily: 'var(--font-sans)',
               fontWeight: 600,
-              fontSize: 40,
+              fontSize: 35,
               lineHeight: 1.1,
               letterSpacing: '-0.02em',
             }}
@@ -119,7 +119,7 @@ export function InfoPage({
                 style={{
                   margin: '0 0 10px',
                   fontFamily: 'var(--font-sans)',
-                  fontSize: 22,
+                  fontSize: 19,
                   lineHeight: 1.25,
                   fontWeight: 600,
                   color: '#111',

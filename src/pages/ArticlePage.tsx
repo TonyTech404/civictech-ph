@@ -196,7 +196,7 @@ export function ArticlePage({
 
   if (!article) {
     return (
-      <div style={{ fontFamily: 'Inter, system-ui, sans-serif', color: '#111', background: '#fff' }}>
+      <div style={{ fontFamily: 'var(--font-sans)', color: '#111', background: '#fff' }}>
         <SiteHeader
           lang={lang}
           onLangChange={onLangChange}
@@ -222,7 +222,7 @@ export function ArticlePage({
               <h1
                 style={{
                   fontFamily: 'var(--font-sans)',
-                  fontSize: 32,
+                  fontSize: 28,
                   fontWeight: 600,
                   margin: '0 0 12px',
                 }}
@@ -410,7 +410,7 @@ export function ArticlePage({
   const showsBudgetCta = isLead || article.category === 'budget';
 
   return (
-    <div style={{ fontFamily: 'Inter, system-ui, sans-serif', color: '#111', background: '#fff' }}>
+    <div style={{ fontFamily: 'var(--font-sans)', color: '#111', background: '#fff' }}>
       <div
         aria-hidden="true"
         style={{
@@ -501,7 +501,7 @@ export function ArticlePage({
                     background: '#F4F6FA',
                     border: '1px solid #D9E2F2',
                     borderLeft: `4px solid ${ACCENT}`,
-                    fontFamily: 'Inter, system-ui, sans-serif',
+                    fontFamily: 'var(--font-sans)',
                   }}
                 >
                   <p
@@ -563,7 +563,7 @@ export function ArticlePage({
                     className="article-quote"
                     style={{
                       margin: 0,
-                      fontSize: 30,
+                      fontSize: 26,
                       lineHeight: 1.3,
                       fontStyle: 'italic',
                       fontWeight: 500,
@@ -574,7 +574,7 @@ export function ArticlePage({
                   <footer
                     style={{
                       marginTop: 14,
-                      fontFamily: 'Inter, sans-serif',
+                      fontFamily: 'var(--font-sans)',
                       fontSize: 14,
                       color: '#555',
                       fontStyle: 'normal',
@@ -587,7 +587,7 @@ export function ArticlePage({
 
               {isLead && (
                 <>
-                  <h2 style={{ margin: '0 0 16px', fontSize: 30, lineHeight: 1.2, fontWeight: 600 }}>
+                  <h2 style={{ margin: '0 0 16px', fontSize: 26, lineHeight: 1.2, fontWeight: 600 }}>
                     {t.article.subhead}
                   </h2>
                   <p>{t.article.p4}</p>
@@ -599,7 +599,7 @@ export function ArticlePage({
                     <figcaption
                       style={{
                         marginTop: 10,
-                        fontFamily: 'Inter, sans-serif',
+                        fontFamily: 'var(--font-sans)',
                         fontSize: 13,
                         lineHeight: 1.5,
                         color: '#555',
@@ -742,9 +742,9 @@ export function ArticlePage({
                   style={{
                     margin: 0,
                     fontFamily: 'var(--font-sans)',
-                    fontSize: 19,
+                    fontSize: 17,
                     lineHeight: 1.28,
-                    fontWeight: 600,
+                    fontWeight: 700,
                   }}
                 >
                   {story.title[lang]}

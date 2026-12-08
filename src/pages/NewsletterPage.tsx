@@ -88,7 +88,7 @@ function NewsletterSignupCard({ lang, firstName }: { lang: Lang; firstName?: str
         style={{
           margin: 0,
           fontFamily: 'var(--font-sans)',
-          fontSize: 30,
+          fontSize: 26,
           fontWeight: 600,
           lineHeight: 1.15,
         }}
@@ -252,7 +252,7 @@ export function NewsletterPage({
         minHeight: '100vh',
         display: 'flex',
         flexDirection: 'column',
-        fontFamily: 'Inter, system-ui, sans-serif',
+        fontFamily: 'var(--font-sans)',
         color: '#111',
         background: '#fff',
       }}
@@ -295,7 +295,7 @@ export function NewsletterPage({
             style={{
               margin: 0,
               fontFamily: 'var(--font-sans)',
-              fontSize: 40,
+              fontSize: 35,
               fontWeight: 600,
               lineHeight: 1.12,
             }}

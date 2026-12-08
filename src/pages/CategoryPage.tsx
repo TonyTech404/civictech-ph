@@ -106,7 +106,7 @@ export function CategoryPage({
         minHeight: '100vh',
         display: 'flex',
         flexDirection: 'column',
-        fontFamily: 'Inter, system-ui, sans-serif',
+        fontFamily: 'var(--font-sans)',
         color: '#111',
         background: '#fff',
       }}
@@ -158,7 +158,7 @@ export function CategoryPage({
               margin: 0,
               fontFamily: 'var(--font-sans)',
               fontWeight: 600,
-              fontSize: 40,
+              fontSize: 35,
               lineHeight: 1.1,
             }}
           >
@@ -303,9 +303,9 @@ export function CategoryPage({
                         style={{
                           margin: 0,
                           fontFamily: 'var(--font-sans)',
-                          fontSize: 26,
+                          fontSize: 23,
                           lineHeight: 1.18,
-                          fontWeight: 600,
+                          fontWeight: 700,
                         }}
                       >
                         {story.title[lang]}
@@ -413,9 +413,9 @@ export function CategoryPage({
                           style={{
                             margin: 0,
                             fontFamily: 'var(--font-sans)',
-                            fontSize: 18,
+                            fontSize: 16,
                             lineHeight: 1.25,
-                            fontWeight: 600,
+                            fontWeight: 700,
                           }}
                         >
                           {story.title[lang]}

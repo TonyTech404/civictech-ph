@@ -26,7 +26,7 @@
   --footer-rule: rgba(255, 255, 255, 0.18);
 
   /* Typography */
-  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto,
+  --font-sans: 'DM Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto,
     'Helvetica Neue', Arial, sans-serif;
   --tracking-display: -0.022em;
   --tracking-heading: -0.012em;
@@ -47,7 +47,7 @@ body {
   background: var(--surface);
   color: var(--ink);
   font-family: var(--font-sans);
-  font-size: 16px;
+  font-size: 15px;
   line-height: 1.5;
   font-optical-sizing: auto;
   -webkit-font-smoothing: antialiased;
@@ -60,6 +60,13 @@ h2,
 h3,
 h4 {
   letter-spacing: var(--tracking-heading);
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: var(--font-sans);
 }
 
 img,
@@ -155,7 +162,7 @@ a:active {
   align-items: center;
   justify-content: center;
   color: #5B6070;
-  font: 500 12px/1.3 Inter, sans-serif;
+  font: 500 12px/1.3 var(--font-sans);
   letter-spacing: 0.02em;
   text-align: center;
   padding: 12px;
@@ -185,13 +192,13 @@ a:hover .ph--photo img {
 }
 
 .body p {
-  margin: 0 0 24px;
+  margin: 0 0 20px;
 }
 
 .rich-h2 {
   margin: 36px 0 14px;
   font-family: var(--font-sans);
-  font-size: 28px;
+  font-size: 25px;
   line-height: 1.2;
   font-weight: 600;
   color: #111;
@@ -200,7 +207,7 @@ a:hover .ph--photo img {
 .rich-h3 {
   margin: 28px 0 12px;
   font-family: var(--font-sans);
-  font-size: 22px;
+  font-size: 19px;
   line-height: 1.28;
   font-weight: 600;
   color: #111;
@@ -281,7 +288,7 @@ a:hover .ph--photo img {
    ≥1280px  hero: headline | media · body: share + contents rail | 720px reading column | 300–340px rail
    960–1279 hero: headline | media (≥1100) or stacked · body: reading column | rail
    <960px   single 720px column, centered; the rail follows the story
-   The reading column never exceeds 720px (~72 characters at 19px Inter). */
+   The reading column never exceeds 720px (at 17px DM Sans). */
 /* Content-box, like .site-header-inner: 1380px of content plus the gutters. */
 .article-container {
   max-width: 1380px;
@@ -292,8 +299,8 @@ a:hover .ph--photo img {
 .article-hero {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  row-gap: 28px;
-  padding-top: 36px;
+  row-gap: 24px;
+  padding-top: 28px;
 }
 
 .article-hero-text {
@@ -313,15 +320,15 @@ a:hover .ph--photo img {
 .article-title {
   margin: 0;
   font-family: var(--font-sans);
-  font-size: clamp(34px, 1.5vw + 22px, 50px);
-  font-weight: 650;
+  font-size: clamp(30px, 1.5vw + 20px, 46px);
+  font-weight: 700;
   line-height: 1.08;
   color: var(--ink);
 }
 
 .article-deck {
   margin: 18px 0 0;
-  font-size: 19px;
+  font-size: 17px;
   font-weight: 500;
   line-height: 1.5;
   color: var(--ink-2);
@@ -472,14 +479,14 @@ a:hover .ph--photo img {
   grid-template-columns: minmax(0, 720px);
   justify-content: start; /* left edge stays aligned with the headline above */
   row-gap: 48px;
-  padding-top: 40px;
+  padding-top: 32px;
 }
 
 .article-main {
   min-width: 0;
   font-family: var(--font-sans);
-  font-size: 19px;
-  line-height: 1.72;
+  font-size: 17px;
+  line-height: 1.65;
   color: #1A1A1A;
 }
 
@@ -722,7 +729,7 @@ a:hover .ph--photo img {
   padding-bottom: 10px;
   border-bottom: 2px solid var(--brand);
   font-family: var(--font-sans);
-  font-size: 26px;
+  font-size: 23px;
   font-weight: 600;
 }
 
@@ -772,7 +779,7 @@ a:hover .ph--photo img {
   }
 
   .article-related-heading {
-    font-size: 22px;
+    font-size: 19px;
   }
 }
 
@@ -868,13 +875,13 @@ a:hover .ph--photo img {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
+  gap: 32px;
 }
 
 /* Brand: the CivicTech Journal lockup on its own. The BetterGov.ph credit lives in
-   the footer ("A Project of"). 40px keeps the "CivicTech" cap height at ~21px. */
+   the footer ("A Project of"). The lockup is 42px tall on desktop. */
 .site-brand {
-  --brand-logo-h: 40px;
+  --brand-logo-h: 42px;
   display: flex;
   align-items: center;
   flex: none;
@@ -885,7 +892,7 @@ a:hover .ph--photo img {
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 6px 20px;
+  gap: 8px 28px;
   font-size: 15px;
   font-weight: 500;
   letter-spacing: 0.01em;
@@ -1009,17 +1016,63 @@ a:hover .ph--photo img {
   gap: 16px;
 }
 
-/* Banner carousel indicators: small visual pill, 24px+ hit area (WCAG 2.5.8) */
-.banner-dot {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 24px;
-  height: 24px;
-  padding: 0 4px;
-  border: none;
-  background: transparent;
-  cursor: pointer;
+/* Publication masthead: a permanent introduction above the live story feed. */
+.home-masthead {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 32px 48px;
+  padding: 20px 0 28px;
+  margin-bottom: 24px;
+  border-bottom: 2px solid var(--brand);
+}
+
+.home-masthead-kicker {
+  margin: 0 0 10px;
+  color: var(--brand);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.home-masthead-title {
+  margin: 0;
+  font-size: clamp(30px, 4.3vw, 60px);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.01em;
+  word-spacing: 0.04em;
+  text-wrap: balance;
+}
+
+.home-masthead-blurb {
+  max-width: 430px;
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 15px;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+@media (max-width: 900px) {
+  .home-masthead {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    padding: 12px 0 20px;
+    margin-bottom: 20px;
+  }
+
+  .home-masthead-kicker {
+    font-size: 11px;
+    margin-bottom: 12px;
+  }
+
+  .home-masthead-blurb {
+    max-width: 560px;
+    font-size: 15px;
+    line-height: 1.6;
+  }
 }
 
 .top-story-thumb {
@@ -1471,13 +1524,13 @@ a:hover .ph--photo img {
 
   .site-header-inner {
     padding: 10px 18px 8px;
-    gap: 14px;
+    gap: 24px;
   }
 
   .site-nav {
     flex-wrap: nowrap;
-    gap: 4px 12px;
-    font-size: 13.5px;
+    gap: 8px 20px;
+    font-size: 14px;
   }
 
   .site-nav-dropdown-btn {
@@ -1487,6 +1540,17 @@ a:hover .ph--photo img {
   .home-latest-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     gap: 24px !important;
+  }
+}
+
+/* Keep the longer Filipino labels comfortable on small landscape tablets. */
+@media (min-width: 1001px) and (max-width: 1100px) {
+  .site-header-inner {
+    gap: 16px;
+  }
+
+  .site-nav {
+    column-gap: 16px;
   }
 }
 
@@ -1557,17 +1621,17 @@ a:hover .ph--photo img {
   }
 
   .hero-title {
-    font-size: 26px !important;
+    font-size: 25px !important;
     line-height: 1.12 !important;
   }
 
   .feature-title {
-    font-size: 24px !important;
+    font-size: 21px !important;
     line-height: 1.15 !important;
   }
 
   .article-title {
-    font-size: 28px !important;
+    font-size: 26px !important;
     line-height: 1.12 !important;
   }
 
@@ -1581,12 +1645,12 @@ a:hover .ph--photo img {
   }
 
   .rich-h2 {
-    font-size: 22px !important;
+    font-size: 19px !important;
     margin: 28px 0 12px !important;
   }
 
   .rich-h3 {
-    font-size: 19px !important;
+    font-size: 17px !important;
     margin: 22px 0 10px !important;
   }
 
@@ -1609,7 +1673,7 @@ a:hover .ph--photo img {
   }
 
   .home-section {
-    padding: 24px 0 !important;
+    padding: 20px 0 !important;
   }
 
   .home-latest-grid {
@@ -1617,7 +1681,7 @@ a:hover .ph--photo img {
   }
 
   .home-latest-grid .story-title {
-    font-size: 19px !important;
+    font-size: 17px !important;
   }
 
   .home-longread-deck {
@@ -1639,7 +1703,7 @@ a:hover .ph--photo img {
   }
 
   .opinion-card .story-title {
-    font-size: 19px !important;
+    font-size: 17px !important;
   }
 
   #newsletter {
@@ -1653,7 +1717,7 @@ a:hover .ph--photo img {
   }
 
   #newsletter h2 {
-    font-size: 26px !important;
+    font-size: 23px !important;
   }
 
   #newsletter p {
@@ -1661,7 +1725,7 @@ a:hover .ph--photo img {
   }
 
   .article-quote {
-    font-size: 22px !important;
+    font-size: 19px !important;
   }
 
   .article-related {
@@ -1669,7 +1733,7 @@ a:hover .ph--photo img {
   }
 
   .directory-title {
-    font-size: 28px !important;
+    font-size: 25px !important;
   }
 
   .info-main {
@@ -1677,7 +1741,7 @@ a:hover .ph--photo img {
   }
 
   .info-title {
-    font-size: 28px !important;
+    font-size: 25px !important;
   }
 
   .info-deck {
@@ -1691,7 +1755,7 @@ a:hover .ph--photo img {
   }
 
   .info-body h2 {
-    font-size: 20px !important;
+    font-size: 18px !important;
   }
 
   .info-cta {
@@ -1838,7 +1902,7 @@ a:hover .ph--photo img {
   }
 
   .author-name {
-    font-size: 26px !important;
+    font-size: 23px !important;
     line-height: 1.15 !important;
   }
 
@@ -1857,7 +1921,7 @@ a:hover .ph--photo img {
   }
 
   .newsletter-page-title {
-    font-size: 28px !important;
+    font-size: 25px !important;
   }
 
   .newsletter-page-grid {
@@ -1890,7 +1954,7 @@ a:hover .ph--photo img {
   }
 
   .author-story-title {
-    font-size: 18px !important;
+    font-size: 16px !important;
     line-height: 1.24 !important;
   }
 
@@ -2003,7 +2067,7 @@ a:hover .ph--photo img {
   }
 
   .profile-title {
-    font-size: 26px !important;
+    font-size: 23px !important;
   }
 
   .profile-meta {
@@ -2020,7 +2084,7 @@ a:hover .ph--photo img {
   }
 
   .profile-section h2 {
-    font-size: 19px !important;
+    font-size: 17px !important;
   }
 
   .profile-cta {
@@ -2062,7 +2126,7 @@ a:hover .ph--photo img {
   }
 
   .category-title {
-    font-size: 28px !important;
+    font-size: 25px !important;
   }
 
   .category-desc {
@@ -2104,7 +2168,7 @@ a:hover .ph--photo img {
   }
 
   .category-story-title {
-    font-size: 19px !important;
+    font-size: 17px !important;
     line-height: 1.22 !important;
   }
 
@@ -2192,7 +2256,7 @@ a:hover .ph--photo img {
   text-wrap: balance;
 }
 
-/* Display headlines: Inter's optical sizing handles most of the tightening;
+/* Display headlines: DM Sans's optical sizing handles most of the tightening;
    a small negative track keeps large editorial titles compact and authoritative. */
 .hero-title,
 .feature-title,
@@ -2257,16 +2321,6 @@ a:hover .ph--photo img {
 
   .write-form-notice {
     grid-column: 1 / -1;
-  }
-}
-
-/* Mobile & Tablet: show the full banner image instead of cropping it */
-@media (max-width: 1240px) {
-  .home-banner-img {
-    aspect-ratio: auto !important;
-    height: auto !important;
-    max-height: none !important;
-    object-fit: contain !important;
   }
 }
 
