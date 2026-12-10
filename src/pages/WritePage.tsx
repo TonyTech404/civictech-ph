@@ -13,6 +13,8 @@ import { optimizeImageToWebp } from '../lib/imageToWebp';
 const ACCENT = '#0A44BD';
 const HAS_CLERK = Boolean(import.meta.env.VITE_CLERK_PUBLISHABLE_KEY);
 
+type ArticleStatus = 'published' | 'pending_review' | 'draft';
+
 interface D1ArticleRow {
   slug: string;
   category: CategorySlug;
@@ -22,12 +24,15 @@ interface D1ArticleRow {
   body_en: string;
   author_name: string;
   photo_url: string;
-  status: 'published' | 'draft';
+  status: ArticleStatus;
   is_featured?: number;
   is_long_read?: number;
   event_date?: string;
   event_location?: string;
   event_url?: string;
+  review_note?: string;
+  reviewed_by?: string;
+  reviewed_at?: string;
   created_at: string;
 }
 
@@ -65,13 +70,17 @@ function WriteStudio({
   const [deck, setDeck] = useState('');
   const [content, setContent] = useState('');
   const [photoUrl, setPhotoUrl] = useState('');
-  const [status, setStatus] = useState<'published' | 'draft'>('published');
+  const [status, setStatus] = useState<ArticleStatus>('pending_review');
+  const [editingOriginalStatus, setEditingOriginalStatus] = useState<ArticleStatus | null>(null);
+  const [reviewNote, setReviewNote] = useState('');
+  const [activeReviewNote, setActiveReviewNote] = useState<{ note: string; by: string } | null>(null);
   const [isFeatured, setIsFeatured] = useState(false);
   const [isLongRead, setIsLongRead] = useState(false);
   const [eventDate, setEventDate] = useState('');
   const [eventLocation, setEventLocation] = useState('');
   const [eventUrl, setEventUrl] = useState('');
   const [saving, setSaving] = useState(false);
+  const [reviewingSlug, setReviewingSlug] = useState<string | null>(null);
   const [transferringAuthor, setTransferringAuthor] = useState(false);
   const editingSlugRef = useRef(editingSlug);
   editingSlugRef.current = editingSlug;
@@ -79,13 +88,16 @@ function WriteStudio({
   const [confirmAction, setConfirmAction] = useState<
     | { type: 'publish' }
     | { type: 'delete'; slug: string; title: string }
+    | { type: 'review'; action: 'approve' | 'request_changes'; slug: string; title: string }
     | null
   >(null);
+  const [modalReviewNote, setModalReviewNote] = useState('');
   const [uploadingImage, setUploadingImage] = useState(false);
   const [uploadNote, setUploadNote] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<'write' | 'archive'>('write');
   const [bodyTab, setBodyTab] = useState<'write' | 'preview'>('write');
   const [archiveCategory, setArchiveCategory] = useState<string>('all');
+  const [archiveStatus, setArchiveStatus] = useState<'all' | ArticleStatus>('all');
   const bodyRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const handledEditParamRef = useRef<string | null>(null);
@@ -162,7 +174,14 @@ function WriteStudio({
 
   const isEn = lang === 'en';
   const role = String((user?.publicMetadata as { role?: string } | undefined)?.role || '').toLowerCase();
-  const isAllowed = role === 'admin' || role === 'editor' || role === 'writer';
+  const canReview = role === 'admin' || role === 'editor';
+  const isAllowed = canReview || role === 'writer';
+
+  useEffect(() => {
+    if (!editingSlug && canReview) {
+      setStatus((prev) => (prev === 'pending_review' ? 'published' : prev));
+    }
+  }, [canReview, editingSlug]);
 
   const loadArticles = useCallback(async () => {
     if (!isSignedIn || !isAllowed) return;
@@ -198,6 +217,7 @@ function WriteStudio({
 
   const resetForm = () => {
     setEditingSlug(null);
+    setEditingOriginalStatus(null);
     setCustomSlug('');
     setOriginalAuthorName('');
     setUpdateAuthor(false);
@@ -207,7 +227,9 @@ function WriteStudio({
     setDeck('');
     setContent('');
     setPhotoUrl('');
-    setStatus('published');
+    setStatus(canReview ? 'published' : 'pending_review');
+    setReviewNote('');
+    setActiveReviewNote(null);
     setIsFeatured(false);
     setIsLongRead(false);
     setEventDate('');
@@ -219,6 +241,7 @@ function WriteStudio({
 
   const handleSelectArticle = useCallback((art: D1ArticleRow) => {
     setEditingSlug(art.slug);
+    setEditingOriginalStatus(art.status);
     setOriginalAuthorName(art.author_name || '');
     setUpdateAuthor(false);
     setCategory(art.category);
@@ -227,7 +250,14 @@ function WriteStudio({
     setDeck(art.deck_en);
     setContent(art.body_en);
     setPhotoUrl(art.photo_url || '');
-    setStatus(art.status === 'draft' ? 'draft' : 'published');
+    // Writers editing a published article must go through re-approval.
+    setStatus(!canReview && art.status === 'published' ? 'pending_review' : art.status);
+    setReviewNote(art.review_note || '');
+    setActiveReviewNote(
+      art.review_note
+        ? { note: art.review_note, by: art.reviewed_by || (isEn ? 'Editor' : 'Editor') }
+        : null
+    );
     setIsFeatured(Boolean(art.is_featured));
     setIsLongRead(Boolean(art.is_long_read));
     setEventDate(art.event_date || '');
@@ -236,7 +266,7 @@ function WriteStudio({
     setNotice(null);
     setActiveTab('write');
     window.scrollTo({ top: 0 });
-  }, []);
+  }, [canReview, isEn]);
 
   useEffect(() => {
     const editParam = new URLSearchParams(window.location.search).get('edit');
@@ -308,8 +338,9 @@ function WriteStudio({
           authorBio,
           photoUrl,
           status,
-          isFeatured,
-          isLongRead,
+          ...(canReview && editingSlug && status === 'draft' ? { reviewNote } : {}),
+          isFeatured: canReview ? isFeatured : false,
+          isLongRead: canReview ? isLongRead : false,
           eventDate: category === 'events' ? eventDate : '',
           eventLocation: category === 'events' ? eventLocation : '',
           eventUrl: category === 'events' ? eventUrl : '',
@@ -331,19 +362,27 @@ function WriteStudio({
       }
 
       setNotice({
-        text: editingSlug
-          ? isEn
-            ? 'Article updated successfully.'
-            : 'Matagumpay na na-update ang artikulo.'
-          : status === 'draft'
+        text:
+          status === 'pending_review'
             ? isEn
-              ? 'Draft saved successfully.'
-              : 'Matagumpay na na-save ang draft.'
-            : isEn
-              ? 'Article published successfully!'
-              : 'Matagumpay na nai-publish ang artikulo!',
+              ? 'Submitted for editorial review.'
+              : 'Isinumite para sa review ng editor.'
+            : status === 'draft'
+              ? isEn
+                ? 'Draft saved successfully.'
+                : 'Matagumpay na na-save ang draft.'
+              : editingSlug
+                ? isEn
+                  ? 'Article updated and published.'
+                  : 'Matagumpay na na-update at nai-publish.'
+                : isEn
+                  ? 'Article published successfully!'
+                  : 'Matagumpay na nai-publish ang artikulo!',
         isError: false,
       });
+      if (status !== 'draft') {
+        setActiveReviewNote(null);
+      }
       clearCachedD1Articles();
       await loadArticles();
       if (!editingSlug) {
@@ -357,6 +396,64 @@ function WriteStudio({
       });
     } finally {
       setSaving(false);
+    }
+  };
+
+  const executeReviewAction = async (
+    slug: string,
+    action: 'approve' | 'request_changes',
+    note: string
+  ) => {
+    setNotice(null);
+    setReviewingSlug(slug);
+    try {
+      const token = await getToken();
+      const res = await fetch('/api/articles', {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({
+          slug,
+          reviewAction: action,
+          ...(action === 'request_changes' ? { reviewNote: note } : {}),
+        }),
+      });
+      const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+      if (!res.ok || !data.ok) {
+        setNotice({
+          text: data.error || (isEn ? 'Could not update review status.' : 'Hindi ma-update ang review.'),
+          isError: true,
+        });
+        return;
+      }
+      setNotice({
+        text:
+          action === 'approve'
+            ? isEn
+              ? 'Article approved and published.'
+              : 'Naaprubahan at nai-publish ang artikulo.'
+            : isEn
+              ? 'Article returned to draft with revision notes.'
+              : 'Ibinalik sa draft ang artikulo.',
+        isError: false,
+      });
+      clearCachedD1Articles();
+      await loadArticles();
+      if (editingSlug === slug) {
+        setStatus(action === 'approve' ? 'published' : 'draft');
+        setEditingOriginalStatus(action === 'approve' ? 'published' : 'draft');
+      }
+      setModalReviewNote('');
+      setConfirmAction(null);
+    } catch {
+      setNotice({
+        text: isEn ? 'Network error updating review status.' : 'May error sa pag-update ng review.',
+        isError: true,
+      });
+    } finally {
+      setReviewingSlug(null);
     }
   };
 
@@ -609,6 +706,46 @@ function WriteStudio({
             gap: 18,
           }}
         >
+          {activeReviewNote && (
+            <div
+              role="status"
+              style={{
+                padding: '14px 16px',
+                border: '1px solid #F59E0B',
+                borderLeft: '4px solid #B45309',
+                background: '#FFFBEB',
+                color: '#78350F',
+                fontSize: 13,
+                lineHeight: 1.5,
+              }}
+            >
+              <strong style={{ display: 'block', marginBottom: 4, color: '#92400E' }}>
+                {isEn
+                  ? `Revision requested by ${activeReviewNote.by}`
+                  : `Hiniling na pagbabago mula kay ${activeReviewNote.by}`}
+              </strong>
+              <span>{activeReviewNote.note}</span>
+            </div>
+          )}
+
+          {!canReview && editingSlug && editingOriginalStatus === 'published' && (
+            <div
+              role="note"
+              style={{
+                padding: '12px 16px',
+                border: '1px solid #C7D7F5',
+                borderLeft: `4px solid ${ACCENT}`,
+                background: '#F4F7FC',
+                color: '#1E3A8A',
+                fontSize: 13,
+                lineHeight: 1.5,
+              }}
+            >
+              {isEn
+                ? 'Editing a published article moves it into the editorial review queue until an editor or admin approves your changes.'
+                : 'Ang pag-edit sa nai-publish nang artikulo ay dadaan muna sa review ng editor o admin bago muling ma-publish.'}
+            </div>
+          )}
           <div
             style={{
               display: 'grid',
@@ -641,10 +778,21 @@ function WriteStudio({
               <select
                 id="write-status"
                 value={status}
-                onChange={(e) => setStatus(e.target.value as 'published' | 'draft')}
+                onChange={(e) => setStatus(e.target.value as ArticleStatus)}
                 style={inputStyle}
               >
-                <option value="published">{isEn ? 'Published' : 'Nai-publish'}</option>
+                {canReview && (
+                  <option value="published">{isEn ? 'Published' : 'Nai-publish'}</option>
+                )}
+                <option value="pending_review">
+                  {canReview
+                    ? isEn
+                      ? 'Pending review'
+                      : 'Naghihintay ng review'
+                    : isEn
+                      ? 'Submit for editorial review'
+                      : 'Isumite para sa review'}
+                </option>
                 <option value="draft">{isEn ? 'Draft' : 'Draft'}</option>
               </select>
             </div>
@@ -1008,49 +1156,53 @@ function WriteStudio({
           </div>
 
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 20 }}>
-            <label
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 8,
-                fontSize: 13,
-                fontWeight: 600,
-                color: '#222',
-                cursor: 'pointer',
-              }}
-            >
-              <input
-                type="checkbox"
-                checked={isFeatured}
-                onChange={(e) => setIsFeatured(e.target.checked)}
-                style={{ width: 16, height: 16, accentColor: ACCENT, cursor: 'pointer' }}
-              />
-              <span>
-                {isEn ? 'Pin as Lead story' : 'I-pin bilang Lead story'}
-              </span>
-            </label>
+            {canReview && (
+              <>
+                <label
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 8,
+                    fontSize: 13,
+                    fontWeight: 600,
+                    color: '#222',
+                    cursor: 'pointer',
+                  }}
+                >
+                  <input
+                    type="checkbox"
+                    checked={isFeatured}
+                    onChange={(e) => setIsFeatured(e.target.checked)}
+                    style={{ width: 16, height: 16, accentColor: ACCENT, cursor: 'pointer' }}
+                  />
+                  <span>
+                    {isEn ? 'Pin as Lead story' : 'I-pin bilang Lead story'}
+                  </span>
+                </label>
 
-            <label
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 8,
-                fontSize: 13,
-                fontWeight: 600,
-                color: '#222',
-                cursor: 'pointer',
-              }}
-            >
-              <input
-                type="checkbox"
-                checked={isLongRead}
-                onChange={(e) => setIsLongRead(e.target.checked)}
-                style={{ width: 16, height: 16, accentColor: ACCENT, cursor: 'pointer' }}
-              />
-              <span>
-                {isEn ? 'Pin as Long Read' : 'I-pin bilang Long Read'}
-              </span>
-            </label>
+                <label
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 8,
+                    fontSize: 13,
+                    fontWeight: 600,
+                    color: '#222',
+                    cursor: 'pointer',
+                  }}
+                >
+                  <input
+                    type="checkbox"
+                    checked={isLongRead}
+                    onChange={(e) => setIsLongRead(e.target.checked)}
+                    style={{ width: 16, height: 16, accentColor: ACCENT, cursor: 'pointer' }}
+                  />
+                  <span>
+                    {isEn ? 'Pin as Long Read' : 'I-pin bilang Long Read'}
+                  </span>
+                </label>
+              </>
+            )}
 
             {editingSlug && (
               <label
@@ -1085,6 +1237,26 @@ function WriteStudio({
               getToken={getToken} onBusy={setTransferringAuthor} onTransferred={handleAuthorTransferred} />
           )}
 
+          {canReview && editingSlug && status === 'draft' && (
+            <div>
+              <label htmlFor="write-review-note" style={labelStyle}>
+                {isEn ? 'Editorial Revision Note (Optional)' : 'Tala ng Pagbabago para sa May-akda (Opsyonal)'}
+              </label>
+              <textarea
+                id="write-review-note"
+                rows={2}
+                value={reviewNote}
+                onChange={(e) => setReviewNote(e.target.value)}
+                placeholder={
+                  isEn
+                    ? 'Explain what needs to be updated before publishing…'
+                    : 'Ilagay kung ano ang kailangang baguhin bago i-publish…'
+                }
+                style={{ ...inputStyle, resize: 'vertical', lineHeight: 1.5 }}
+              />
+            </div>
+          )}
+
           <div className="write-form-actions" style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
             <button
               type="submit"
@@ -1105,13 +1277,23 @@ function WriteStudio({
                 ? isEn
                   ? 'Saving…'
                   : 'Sine-save…'
-                : editingSlug
+                : status === 'draft'
                   ? isEn
-                    ? 'Update article'
-                    : 'I-update ang artikulo'
-                  : isEn
-                    ? 'Publish article'
-                    : 'I-publish ang artikulo'}
+                    ? 'Save draft'
+                    : 'I-save ang draft'
+                  : status === 'pending_review'
+                    ? isEn
+                      ? 'Submit for review'
+                      : 'Isumite para sa review'
+                    : editingSlug
+                      ? isEn
+                        ? editingOriginalStatus === 'pending_review'
+                          ? 'Approve & publish'
+                          : 'Update & publish'
+                        : 'I-update at i-publish'
+                      : isEn
+                        ? 'Publish article'
+                        : 'I-publish ang artikulo'}
             </button>
             <button
               type="button"
@@ -1156,7 +1338,7 @@ function WriteStudio({
               gap: 12,
               paddingBottom: 14,
               borderBottom: '2px solid #111',
-              marginBottom: 20,
+              marginBottom: 16,
             }}
           >
             <h2
@@ -1204,6 +1386,66 @@ function WriteStudio({
             )}
           </div>
 
+          {articles.length > 0 && (
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 20 }}>
+              {(
+                [
+                  { id: 'all', label: isEn ? 'All' : 'Lahat', count: articles.length },
+                  {
+                    id: 'pending_review',
+                    label: isEn ? 'Pending review' : 'Naghihintay ng review',
+                    count: articles.filter((a) => a.status === 'pending_review').length,
+                  },
+                  {
+                    id: 'draft',
+                    label: isEn ? 'Drafts' : 'Mga Draft',
+                    count: articles.filter((a) => a.status === 'draft').length,
+                  },
+                  {
+                    id: 'published',
+                    label: isEn ? 'Published' : 'Nai-publish',
+                    count: articles.filter((a) => a.status === 'published').length,
+                  },
+                ] as const
+              ).map((tab) => {
+                const selected = archiveStatus === tab.id;
+                const isPendingHighlight = tab.id === 'pending_review' && tab.count > 0;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setArchiveStatus(tab.id)}
+                    style={{
+                      minHeight: 34,
+                      padding: '0 12px',
+                      border: selected
+                        ? `1px solid ${ACCENT}`
+                        : isPendingHighlight
+                          ? '1px solid #F59E0B'
+                          : '1px solid #D4D4D4',
+                      background: selected
+                        ? ACCENT
+                        : isPendingHighlight
+                          ? '#FFFBEB'
+                          : '#fff',
+                      color: selected
+                        ? '#fff'
+                        : isPendingHighlight
+                          ? '#92400E'
+                          : '#333',
+                      fontFamily: 'inherit',
+                      fontSize: 12,
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {tab.label} ({tab.count})
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
           {loadingList ? (
             <p style={{ fontSize: 14, color: '#666' }}>{isEn ? 'Loading…' : 'Nilo-load…'}</p>
           ) : articles.length === 0 ? (
@@ -1228,16 +1470,26 @@ function WriteStudio({
                 gap: 16,
               }}
             >
-              {(archiveCategory === 'all'
-                ? articles
-                : articles.filter((a) => a.category === archiveCategory)
-              ).map((art) => (
+              {articles
+                .filter((a) => archiveCategory === 'all' || a.category === archiveCategory)
+                .filter((a) => archiveStatus === 'all' || a.status === archiveStatus)
+                .map((art) => (
                 <div
                   key={art.slug}
                   style={{
                     padding: '16px 18px',
-                    border: editingSlug === art.slug ? `1px solid ${ACCENT}` : '1px solid #E5E5E5',
-                    background: editingSlug === art.slug ? '#F4F6FA' : '#fff',
+                    border:
+                      editingSlug === art.slug
+                        ? `1px solid ${ACCENT}`
+                        : art.status === 'pending_review'
+                          ? '1px solid #F59E0B'
+                          : '1px solid #E5E5E5',
+                    background:
+                      editingSlug === art.slug
+                        ? '#F4F6FA'
+                        : art.status === 'pending_review'
+                          ? '#FFFDF7'
+                          : '#fff',
                     display: 'flex',
                     flexDirection: 'column',
                     justifyContent: 'space-between',
@@ -1245,8 +1497,24 @@ function WriteStudio({
                   }}
                 >
                     <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, marginBottom: 4 }}>
-                      <span style={{ fontSize: 11, fontWeight: 600, color: ACCENT, textTransform: 'uppercase' }}>
-                        {art.status}
+                      <span
+                        style={{
+                          fontSize: 11,
+                          fontWeight: 700,
+                          color:
+                            art.status === 'pending_review'
+                              ? '#B45309'
+                              : art.status === 'draft'
+                                ? '#666'
+                                : ACCENT,
+                          textTransform: 'uppercase',
+                        }}
+                      >
+                        {art.status === 'pending_review'
+                          ? isEn
+                            ? 'PENDING REVIEW'
+                            : 'FOR REVIEW'
+                          : art.status}
                         {Boolean(art.is_featured) && (
                           <span style={{ marginLeft: 8, color: '#111', background: '#E8EEF8', padding: '1px 5px' }}>
                             LEAD
@@ -1260,18 +1528,37 @@ function WriteStudio({
                       </span>
                       <span style={{ fontSize: 11, color: '#666' }}>{art.category}</span>
                     </div>
-                    <p
-                      style={{
-                        margin: '0 0 10px',
-                        fontFamily: 'var(--font-sans)',
-                        fontSize: 17,
-                        fontWeight: 600,
-                        lineHeight: 1.25,
-                      }}
-                    >
-                      {art.title_en}
-                    </p>
-                    <div style={{ display: 'flex', gap: 12, fontSize: 12, fontWeight: 600 }}>
+                    <div>
+                      <p
+                        style={{
+                          margin: '0 0 4px',
+                          fontFamily: 'var(--font-sans)',
+                          fontSize: 17,
+                          fontWeight: 600,
+                          lineHeight: 1.25,
+                        }}
+                      >
+                        {art.title_en}
+                      </p>
+                      <p style={{ margin: 0, fontSize: 12, color: '#666' }}>
+                        {art.author_name}
+                      </p>
+                      {art.review_note && (
+                        <p
+                          style={{
+                            margin: '8px 0 0',
+                            padding: '6px 8px',
+                            background: '#FFFBEB',
+                            borderLeft: '2px solid #B45309',
+                            fontSize: 12,
+                            color: '#78350F',
+                          }}
+                        >
+                          {art.review_note}
+                        </p>
+                      )}
+                    </div>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, fontSize: 12, fontWeight: 600 }}>
                       <button
                         type="button"
                         onClick={() => handleSelectArticle(art)}
@@ -1287,6 +1574,55 @@ function WriteStudio({
                       >
                         {isEn ? 'Edit' : 'I-edit'}
                       </button>
+                      {canReview && art.status !== 'published' && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setConfirmAction({
+                              type: 'review',
+                              action: 'approve',
+                              slug: art.slug,
+                              title: art.title_en,
+                            })
+                          }
+                          style={{
+                            padding: 0,
+                            border: 'none',
+                            background: 'transparent',
+                            color: '#15803D',
+                            cursor: 'pointer',
+                            fontWeight: 600,
+                            fontSize: 12,
+                          }}
+                        >
+                          {isEn ? 'Approve & Publish' : 'Aprubahan'}
+                        </button>
+                      )}
+                      {canReview && art.status === 'pending_review' && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setModalReviewNote('');
+                            setConfirmAction({
+                              type: 'review',
+                              action: 'request_changes',
+                              slug: art.slug,
+                              title: art.title_en,
+                            });
+                          }}
+                          style={{
+                            padding: 0,
+                            border: 'none',
+                            background: 'transparent',
+                            color: '#B45309',
+                            cursor: 'pointer',
+                            fontWeight: 600,
+                            fontSize: 12,
+                          }}
+                        >
+                          {isEn ? 'Request Changes' : 'Ibalik sa Draft'}
+                        </button>
+                      )}
                       {art.status === 'published' && (
                         <button
                           type="button"
@@ -1374,24 +1710,41 @@ function WriteStudio({
                 fontWeight: 700,
                 letterSpacing: '0.12em',
                 textTransform: 'uppercase',
-                color: confirmAction.type === 'delete' ? '#C62828' : ACCENT,
+                color:
+                  confirmAction.type === 'delete'
+                    ? '#C62828'
+                    : confirmAction.type === 'review' && confirmAction.action === 'request_changes'
+                      ? '#B45309'
+                      : ACCENT,
               }}
             >
               {confirmAction.type === 'delete'
                 ? isEn
                   ? 'Confirm Deletion'
                   : 'Kumpirmahin ang Pagtanggal'
-                : editingSlug
-                  ? isEn
-                    ? 'Confirm Update'
-                    : 'Kumpirmahin ang Pag-update'
-                  : status === 'draft'
+                : confirmAction.type === 'review'
+                  ? confirmAction.action === 'approve'
                     ? isEn
-                      ? 'Confirm Draft'
-                      : 'Kumpirmahin ang Draft'
+                      ? 'Editorial Approval'
+                      : 'Pag-apruba ng Editor'
                     : isEn
-                      ? 'Confirm Publish'
-                      : 'Kumpirmahin ang Pag-publish'}
+                      ? 'Request Revisions'
+                      : 'Humiling ng Pagbabago'
+                  : status === 'pending_review'
+                    ? isEn
+                      ? 'Confirm Submission'
+                      : 'Kumpirmahin ang Pagsusumite'
+                    : status === 'draft'
+                      ? isEn
+                        ? 'Confirm Draft'
+                        : 'Kumpirmahin ang Draft'
+                      : editingSlug
+                        ? isEn
+                          ? 'Confirm Update'
+                          : 'Kumpirmahin ang Pag-update'
+                        : isEn
+                          ? 'Confirm Publish'
+                          : 'Kumpirmahin ang Pag-publish'}
             </p>
             <h2
               id="write-confirm-title"
@@ -1408,17 +1761,29 @@ function WriteStudio({
                 ? isEn
                   ? 'Delete this article?'
                   : 'Tanggalin ang artikulong ito?'
-                : editingSlug
-                  ? isEn
-                    ? 'Save changes to this article?'
-                    : 'I-save ang mga pagbabago?'
-                  : status === 'draft'
+                : confirmAction.type === 'review'
+                  ? confirmAction.action === 'approve'
                     ? isEn
-                      ? 'Save this article as a draft?'
-                      : 'I-save ito bilang draft?'
+                      ? 'Approve and publish live?'
+                      : 'Aprubahan at i-publish ito?'
                     : isEn
-                      ? 'Publish this article live?'
-                      : 'I-publish ang artikulong ito?'}
+                      ? 'Return article to draft?'
+                      : 'Ibalik ang artikulo sa draft?'
+                  : status === 'pending_review'
+                    ? isEn
+                      ? 'Submit this article for review?'
+                      : 'Isumite ang artikulo para sa review?'
+                    : status === 'draft'
+                      ? isEn
+                        ? 'Save this article as a draft?'
+                        : 'I-save ito bilang draft?'
+                      : editingSlug
+                        ? isEn
+                          ? 'Save and publish changes?'
+                          : 'I-save at i-publish ang mga pagbabago?'
+                        : isEn
+                          ? 'Publish this article live?'
+                          : 'I-publish ang artikulong ito?'}
             </h2>
             {confirmAction.type === 'delete' ? (
               <p style={{ margin: '0 0 20px', fontSize: 14, lineHeight: 1.55, color: '#444' }}>
@@ -1426,6 +1791,37 @@ function WriteStudio({
                   ? `This will permanently remove "${confirmAction.title}" from the database. This action cannot be undone.`
                   : `Permanenteng tatanggalin ang "${confirmAction.title}" sa database. Hindi na ito maibabalik.`}
               </p>
+            ) : confirmAction.type === 'review' ? (
+              <div style={{ margin: '0 0 20px', fontSize: 14, lineHeight: 1.55, color: '#444' }}>
+                <p style={{ margin: '0 0 10px', color: '#111', fontWeight: 600 }}>
+                  {confirmAction.title}
+                </p>
+                {confirmAction.action === 'request_changes' ? (
+                  <div>
+                    <label htmlFor="modal-review-note" style={labelStyle}>
+                      {isEn ? 'Revision note for writer (optional)' : 'Tala para sa may-akda (opsyonal)'}
+                    </label>
+                    <textarea
+                      id="modal-review-note"
+                      rows={3}
+                      value={modalReviewNote}
+                      onChange={(e) => setModalReviewNote(e.target.value)}
+                      placeholder={
+                        isEn
+                          ? 'Describe what should be revised before publication…'
+                          : 'Ilagay kung ano ang kailangang baguhin…'
+                      }
+                      style={{ ...inputStyle, resize: 'vertical', lineHeight: 1.5 }}
+                    />
+                  </div>
+                ) : (
+                  <p style={{ margin: 0, fontSize: 13, color: '#555' }}>
+                    {isEn
+                      ? 'This article will immediately go live on CivicTech Journal.'
+                      : 'Agad na lalabas ang artikulong ito sa CivicTech Journal.'}
+                  </p>
+                )}
+              </div>
             ) : (
               <div style={{ margin: '0 0 20px', fontSize: 14, lineHeight: 1.55, color: '#444' }}>
                 <p style={{ margin: '0 0 8px', color: '#111', fontWeight: 600 }}>
@@ -1433,7 +1829,9 @@ function WriteStudio({
                 </p>
                 <p style={{ margin: 0, fontSize: 13, color: '#555' }}>
                   {isEn ? 'Status:' : 'Katayuan:'}{' '}
-                  <strong style={{ color: '#111', textTransform: 'uppercase' }}>{status}</strong>
+                  <strong style={{ color: '#111', textTransform: 'uppercase' }}>
+                    {status === 'pending_review' ? 'PENDING REVIEW' : status}
+                  </strong>
                   {' · '}
                   {isEn ? 'Author:' : 'May-akda:'}{' '}
                   <strong style={{ color: '#111' }}>
@@ -1447,7 +1845,7 @@ function WriteStudio({
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, flexWrap: 'wrap' }}>
               <button
                 type="button"
-                disabled={saving || Boolean(deletingSlug)}
+                disabled={saving || Boolean(deletingSlug) || Boolean(reviewingSlug)}
                 onClick={() => setConfirmAction(null)}
                 style={{
                   minHeight: 42,
@@ -1465,10 +1863,16 @@ function WriteStudio({
               </button>
               <button
                 type="button"
-                disabled={saving || Boolean(deletingSlug)}
+                disabled={saving || Boolean(deletingSlug) || Boolean(reviewingSlug)}
                 onClick={() => {
                   if (confirmAction.type === 'delete') {
                     void executeDelete(confirmAction.slug);
+                  } else if (confirmAction.type === 'review') {
+                    void executeReviewAction(
+                      confirmAction.slug,
+                      confirmAction.action,
+                      modalReviewNote
+                    );
                   } else {
                     void executeSave();
                   }
@@ -1477,13 +1881,18 @@ function WriteStudio({
                   minHeight: 42,
                   padding: '0 20px',
                   border: 'none',
-                  background: confirmAction.type === 'delete' ? '#C62828' : ACCENT,
+                  background:
+                    confirmAction.type === 'delete'
+                      ? '#C62828'
+                      : confirmAction.type === 'review' && confirmAction.action === 'request_changes'
+                        ? '#B45309'
+                        : ACCENT,
                   color: '#fff',
                   fontFamily: 'inherit',
                   fontSize: 13,
                   fontWeight: 600,
-                  cursor: saving || deletingSlug ? 'wait' : 'pointer',
-                  opacity: saving || deletingSlug ? 0.7 : 1,
+                  cursor: saving || deletingSlug || reviewingSlug ? 'wait' : 'pointer',
+                  opacity: saving || deletingSlug || reviewingSlug ? 0.7 : 1,
                 }}
               >
                 {confirmAction.type === 'delete'
@@ -1494,21 +1903,37 @@ function WriteStudio({
                     : isEn
                       ? 'Delete permanently'
                       : 'Permanenteng tanggalin'
-                  : saving
-                    ? isEn
-                      ? 'Saving…'
-                      : 'Sine-save…'
-                    : editingSlug
+                  : confirmAction.type === 'review'
+                    ? reviewingSlug
                       ? isEn
-                        ? 'Confirm & Update'
-                        : 'Kumpirmahin at I-update'
-                      : status === 'draft'
+                        ? 'Updating…'
+                        : 'Ina-update…'
+                      : confirmAction.action === 'approve'
                         ? isEn
-                          ? 'Save draft'
-                          : 'I-save ang draft'
+                          ? 'Approve & Publish'
+                          : 'Aprubahan at I-publish'
                         : isEn
-                          ? 'Confirm & Publish'
-                          : 'Kumpirmahin at I-publish'}
+                          ? 'Return to Draft'
+                          : 'Ibalik sa Draft'
+                    : saving
+                      ? isEn
+                        ? 'Saving…'
+                        : 'Sine-save…'
+                      : status === 'pending_review'
+                        ? isEn
+                          ? 'Submit for review'
+                          : 'Isumite para sa review'
+                        : status === 'draft'
+                          ? isEn
+                            ? 'Save draft'
+                            : 'I-save ang draft'
+                          : editingSlug
+                            ? isEn
+                              ? 'Confirm & Update'
+                              : 'Kumpirmahin at I-update'
+                            : isEn
+                              ? 'Confirm & Publish'
+                              : 'Kumpirmahin at I-publish'}
               </button>
             </div>
           </div>

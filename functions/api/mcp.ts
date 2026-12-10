@@ -76,7 +76,11 @@ const TOOLS = [
       type: 'object',
       properties: {
         category: { type: 'string', enum: CATEGORIES, description: 'Optional category slug' },
-        status: { type: 'string', enum: ['published', 'draft'], description: 'Optional status filter' },
+        status: {
+          type: 'string',
+          enum: ['published', 'pending_review', 'draft'],
+          description: 'Optional status filter',
+        },
         limit: { type: 'number', description: 'Max number of articles to return (default 20, max 100)' },
       },
     },
@@ -113,7 +117,11 @@ const TOOLS = [
         authorName: { type: 'string', description: 'Author byline (defaults to your API key profile name)' },
         authorBio: { type: 'string', description: 'Optional author bio' },
         photoUrl: { type: 'string', description: 'Cover image URL or YouTube URL (for videos)' },
-        status: { type: 'string', enum: ['published', 'draft'], description: 'default: published' },
+        status: {
+          type: 'string',
+          enum: ['published', 'pending_review', 'draft'],
+          description: 'Writers can use "draft" or "pending_review"; only editors/admins can set "published" (default: pending_review for writers, published for editors/admins)',
+        },
         isFeatured: { type: 'boolean', description: 'Pin as Lead story on homepage' },
         isLongRead: { type: 'boolean', description: 'Pin as Long Read on homepage' },
         eventDate: { type: 'string', description: 'Event date/time (when category is events)' },
@@ -136,7 +144,11 @@ const TOOLS = [
         category: { type: 'string', enum: CATEGORIES },
         kicker: { type: 'string' },
         photoUrl: { type: 'string' },
-        status: { type: 'string', enum: ['published', 'draft'] },
+        status: {
+          type: 'string',
+          enum: ['published', 'pending_review', 'draft'],
+          description: 'Writers can use "draft" or "pending_review"; only editors/admins can publish',
+        },
         isFeatured: { type: 'boolean' },
         isLongRead: { type: 'boolean' },
         updateAuthor: { type: 'boolean', description: 'Set true to update author attribution (default: false)' },

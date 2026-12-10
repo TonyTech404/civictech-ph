@@ -89,6 +89,44 @@ function canEditAny(role: string): boolean {
   return role === 'admin' || role === 'editor';
 }
 
+type ArticleStatus = 'draft' | 'pending_review' | 'published';
+
+let ensuredReviewCols = false;
+async function ensureReviewColumns(db: D1Database) {
+  if (ensuredReviewCols) return;
+  for (const sql of [
+    "ALTER TABLE articles ADD COLUMN review_note TEXT NOT NULL DEFAULT ''",
+    "ALTER TABLE articles ADD COLUMN reviewed_by TEXT NOT NULL DEFAULT ''",
+    "ALTER TABLE articles ADD COLUMN reviewed_at TEXT NOT NULL DEFAULT ''",
+  ]) {
+    try {
+      await db.prepare(sql).run();
+    } catch {
+      // Column already exists
+    }
+  }
+  ensuredReviewCols = true;
+}
+
+function resolveWritableStatus(
+  rawStatus: unknown,
+  role: string
+): { ok: true; status: ArticleStatus } | { ok: false; error: string } {
+  const canPublish = canEditAny(role);
+  if (rawStatus === 'draft') return { ok: true, status: 'draft' };
+  if (rawStatus === 'pending_review') return { ok: true, status: 'pending_review' };
+  if (rawStatus === 'published') {
+    if (!canPublish) {
+      return {
+        ok: false,
+        error: 'Writers cannot publish directly. Save as draft or submit for editorial review.',
+      };
+    }
+    return { ok: true, status: 'published' };
+  }
+  return { ok: true, status: canPublish ? 'published' : 'pending_review' };
+}
+
 export async function onRequestGet({ request, env }: PagesContext) {
   if (!env.DB) {
     return json({ ok: false, error: 'D1 database binding (DB) is not configured.' }, 503);
@@ -100,29 +138,41 @@ export async function onRequestGet({ request, env }: PagesContext) {
   const includeDrafts = url.searchParams.get('all') === '1';
 
   if (slug) {
+    await ensureReviewColumns(env.DB);
     const row = await env.DB.prepare(
       `SELECT author_email, slug, category, kicker_en, kicker_fil, title_en, title_fil, deck_en, deck_fil,
               body_en, body_fil, author_name, author_bio, photo_url, status, is_featured, is_long_read,
-              event_date, event_location, event_url, created_at, updated_at
+              event_date, event_location, event_url, review_note, reviewed_by, reviewed_at, created_at, updated_at
        FROM articles
        WHERE slug = ?`
     )
       .bind(slug)
       .first<Record<string, unknown>>();
     if (!row) return json({ ok: false, error: 'Article not found.' }, 404);
-    if (row.status !== 'published') {
-      const user = await verifyApiOrClerkRequest(request, env);
-      const owner = String(row.author_email || '').trim().toLowerCase();
-      const own = user && owner && owner === (user.email || user.userId).trim().toLowerCase();
-      if (!user || !canWrite(user.role) || (!canEditAny(user.role) && !own)) {
-        return json({ ok: false, error: 'Article not found.' }, 404);
-      }
+    const user = await verifyApiOrClerkRequest(request, env);
+    const owner = String(row.author_email || '').trim().toLowerCase();
+    const own = Boolean(user && owner && owner === (user.email || user.userId).trim().toLowerCase());
+    const isStaffViewer = Boolean(user && canWrite(user.role) && (canEditAny(user.role) || own));
+    if (row.status !== 'published' && !isStaffViewer) {
+      return json({ ok: false, error: 'Article not found.' }, 404);
     }
-    const { author_email: _privateEmail, ...article } = row;
-    return json({ ok: true, article });
+    const {
+      author_email: _privateEmail,
+      review_note: reviewNote,
+      reviewed_by: reviewedBy,
+      reviewed_at: reviewedAt,
+      ...publicFields
+    } = row;
+    return json({
+      ok: true,
+      article: isStaffViewer
+        ? { ...publicFields, review_note: reviewNote, reviewed_by: reviewedBy, reviewed_at: reviewedAt }
+        : publicFields,
+    });
   }
 
   if (includeDrafts) {
+    await ensureReviewColumns(env.DB);
     const user = await verifyApiOrClerkRequest(request, env);
     if (!user || !canWrite(user.role)) {
       return json({ ok: false, error: 'Writer, editor, or admin role required.' }, 403);
@@ -131,18 +181,20 @@ export async function onRequestGet({ request, env }: PagesContext) {
       ? env.DB.prepare(
           `SELECT slug, category, kicker_en, kicker_fil, title_en, title_fil, deck_en, deck_fil,
                   body_en, body_fil, author_name, author_bio, photo_url, status, is_featured, is_long_read,
-                  event_date, event_location, event_url, created_at, updated_at
+                  event_date, event_location, event_url, review_note, reviewed_by, reviewed_at, created_at, updated_at
            FROM articles
-           ORDER BY is_featured DESC, created_at DESC
+           ORDER BY CASE status WHEN 'pending_review' THEN 0 WHEN 'draft' THEN 1 ELSE 2 END,
+                    is_featured DESC, created_at DESC
            LIMIT 100`
         )
       : env.DB.prepare(
           `SELECT slug, category, kicker_en, kicker_fil, title_en, title_fil, deck_en, deck_fil,
                   body_en, body_fil, author_name, author_bio, photo_url, status, is_featured, is_long_read,
-                  event_date, event_location, event_url, created_at, updated_at
+                  event_date, event_location, event_url, review_note, reviewed_by, reviewed_at, created_at, updated_at
            FROM articles
            WHERE LOWER(author_email) = LOWER(?)
-           ORDER BY is_featured DESC, created_at DESC
+           ORDER BY CASE status WHEN 'draft' THEN 0 WHEN 'pending_review' THEN 1 ELSE 2 END,
+                    is_featured DESC, created_at DESC
            LIMIT 100`
         ).bind(user.email || user.userId);
     const { results } = await stmt.all();
@@ -248,9 +300,16 @@ export async function onRequestPost({ request, env }: PagesContext) {
   const authorName = (body.authorName || user.name || 'CivicTech Journal Newsroom').trim();
   const authorBio = String((body as { authorBio?: string }).authorBio || '').trim();
   const photoUrl = (body.photoUrl || '/images/congress-session.jpg').trim();
-  const status = body.status === 'draft' ? 'draft' : 'published';
+  const statusCheck = resolveWritableStatus(body.status, user.role);
+  if (!statusCheck.ok) {
+    return json({ ok: false, error: statusCheck.error }, 403);
+  }
+  const status = statusCheck.status;
   const isFeatured = Boolean((body as { isFeatured?: boolean }).isFeatured);
   const isLongRead = Boolean((body as { isLongRead?: boolean }).isLongRead);
+  if (!canEditAny(user.role) && (isFeatured || isLongRead)) {
+    return json({ ok: false, error: 'Only editors or admins can set homepage placement.' }, 403);
+  }
   const eventDate = String((body as { eventDate?: string }).eventDate || '').trim();
   const eventLocation = String((body as { eventLocation?: string }).eventLocation || '').trim();
   const eventUrl = String((body as { eventUrl?: string }).eventUrl || '').trim();
@@ -337,7 +396,9 @@ export async function onRequestPatch({ request, env }: PagesContext) {
     kicker?: string;
     content?: string;
     photoUrl?: string;
-    status?: 'published' | 'draft';
+    status?: ArticleStatus;
+    reviewAction?: 'approve' | 'request_changes';
+    reviewNote?: string;
     isFeatured?: boolean;
     isLongRead?: boolean;
     updateAuthor?: boolean;
@@ -386,15 +447,52 @@ export async function onRequestPatch({ request, env }: PagesContext) {
     return json({ ok: true, synced: true });
   }
 
+  await ensureReviewColumns(env.DB);
+
+  if (body.reviewAction !== undefined) {
+    if (!canEditAny(user.role)) {
+      return json({ ok: false, error: 'Only editors or admins can review articles.' }, 403);
+    }
+    const slug = typeof body.slug === 'string' ? body.slug.trim() : '';
+    if (!slug || (body.reviewAction !== 'approve' && body.reviewAction !== 'request_changes')) {
+      return json({ ok: false, error: 'Valid slug and reviewAction ("approve" or "request_changes") are required.' }, 400);
+    }
+    const nextStatus: ArticleStatus = body.reviewAction === 'approve' ? 'published' : 'draft';
+    const nextNote =
+      body.reviewAction === 'approve'
+        ? ''
+        : typeof body.reviewNote === 'string'
+          ? body.reviewNote.trim().slice(0, 1000)
+          : '';
+    const reviewer = (user.name || user.email || user.userId).trim();
+    const updated = await env.DB.prepare(
+      `UPDATE articles
+       SET status = ?, review_note = ?, reviewed_by = ?, reviewed_at = datetime('now'), updated_at = datetime('now')
+       WHERE slug = ?
+       RETURNING slug`
+    )
+      .bind(nextStatus, nextNote, reviewer, slug)
+      .first<{ slug: string }>();
+    if (!updated) return json({ ok: false, error: 'Article not found.' }, 404);
+    return json({ ok: true, slug, status: nextStatus, reviewNote: nextNote, reviewedBy: reviewer });
+  }
+
   const slug = (body.slug || '').trim();
   const title = (body.title || '').trim();
   const deck = (body.deck || '').trim();
   const category = (body.category || 'open-data').trim();
   const content = (body.content || '').trim();
   const photoUrl = (body.photoUrl || '/images/congress-session.jpg').trim();
-  const status = body.status === 'draft' ? 'draft' : 'published';
+  const statusCheck = resolveWritableStatus(body.status, user.role);
+  if (!statusCheck.ok) {
+    return json({ ok: false, error: statusCheck.error }, 403);
+  }
+  const status = statusCheck.status;
   const isFeatured = Boolean(body.isFeatured);
   const isLongRead = Boolean(body.isLongRead);
+  if (!canEditAny(user.role) && (isFeatured || isLongRead)) {
+    return json({ ok: false, error: 'Only editors or admins can set homepage placement.' }, 403);
+  }
   const shouldUpdateAuthor = Boolean(body.updateAuthor);
   const authorName =
     shouldUpdateAuthor && typeof body.authorName === 'string' && body.authorName.trim()
@@ -437,12 +535,23 @@ export async function onRequestPatch({ request, env }: PagesContext) {
     await env.DB.prepare('UPDATE articles SET is_long_read = 0 WHERE is_long_read = 1').run();
   }
 
+  const reviewer = canEditAny(user.role) ? (user.name || user.email || user.userId).trim() : null;
+  const nextReviewNote =
+    status === 'published' || status === 'pending_review'
+      ? ''
+      : canEditAny(user.role) && typeof body.reviewNote === 'string'
+        ? body.reviewNote.trim().slice(0, 1000)
+        : null;
+
   await env.DB.prepare(
     `UPDATE articles
      SET category = ?, kicker_en = ?, kicker_fil = ?, title_en = ?, title_fil = ?,
          deck_en = ?, deck_fil = ?, body_en = ?, body_fil = ?, photo_url = ?,
          status = ?, is_featured = ?, is_long_read = ?,
          event_date = ?, event_location = ?, event_url = ?,
+         review_note = COALESCE(?, review_note),
+         reviewed_by = COALESCE(?, reviewed_by),
+         reviewed_at = CASE WHEN ? IS NOT NULL THEN datetime('now') ELSE reviewed_at END,
          author_name = COALESCE(?, author_name),
          author_email = COALESCE(?, author_email),
          author_bio = COALESCE(?, author_bio), updated_at = datetime('now')
@@ -465,6 +574,9 @@ export async function onRequestPatch({ request, env }: PagesContext) {
       eventDate,
       eventLocation,
       eventUrl,
+      nextReviewNote,
+      reviewer,
+      reviewer,
       authorName,
       authorEmail,
       authorBio,

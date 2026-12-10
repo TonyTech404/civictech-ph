@@ -31,6 +31,9 @@ CREATE TABLE IF NOT EXISTS articles (
   event_date TEXT NOT NULL DEFAULT '',
   event_location TEXT NOT NULL DEFAULT '',
   event_url TEXT NOT NULL DEFAULT '',
+  review_note TEXT NOT NULL DEFAULT '',
+  reviewed_by TEXT NOT NULL DEFAULT '',
+  reviewed_at TEXT NOT NULL DEFAULT '',
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   updated_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
