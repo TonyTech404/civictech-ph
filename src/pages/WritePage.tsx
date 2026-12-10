@@ -2,6 +2,7 @@ import { useAuth, useUser } from '@clerk/react';
 import { useCallback, useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { Footer } from '../components/Footer';
 import { ArticleAuthorTransfer } from '../components/ArticleAuthorTransfer';
+import { MediaLibraryModal } from '../components/MediaLibraryModal';
 import { RichBody } from '../components/RichBody';
 import { SiteHeader } from '../components/SiteHeader';
 import { CATEGORIES, type CategorySlug } from '../data/articles';
@@ -83,6 +84,7 @@ function WriteStudio({
   >(null);
   const [uploadingImage, setUploadingImage] = useState(false);
   const [uploadNote, setUploadNote] = useState<string | null>(null);
+  const [mediaOpen, setMediaOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<'write' | 'archive'>('write');
   const [bodyTab, setBodyTab] = useState<'write' | 'preview'>('write');
   const [archiveCategory, setArchiveCategory] = useState<string>('all');
@@ -732,6 +734,25 @@ function WriteStudio({
                           ? 'Upload'
                           : 'Mag-upload'}
                     </button>
+                    <button
+                      type="button"
+                      onClick={() => setMediaOpen(true)}
+                      style={{
+                        flex: 'none',
+                        padding: '0 14px',
+                        minHeight: 42,
+                        border: '1px solid #111',
+                        background: '#fff',
+                        color: '#111',
+                        fontFamily: 'inherit',
+                        fontSize: 13,
+                        fontWeight: 600,
+                        whiteSpace: 'nowrap',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      {isEn ? 'Library' : 'Library'}
+                    </button>
                   </>
                 )}
               </div>
@@ -1335,6 +1356,18 @@ function WriteStudio({
           )}
         </section>
       )}
+
+      <MediaLibraryModal
+        open={mediaOpen}
+        lang={lang}
+        currentUrl={photoUrl}
+        getToken={getToken}
+        onSelect={(url, label) => {
+          setPhotoUrl(url);
+          setUploadNote(isEn ? `Selected "${label}" from library.` : `Napili ang "${label}" mula sa library.`);
+        }}
+        onClose={() => setMediaOpen(false)}
+      />
 
       {confirmAction && (
         <div
