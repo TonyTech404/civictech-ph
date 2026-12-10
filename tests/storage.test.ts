@@ -33,10 +33,11 @@ test('Worker routes use real local D1 and R2 bindings', async (t) => {
 
     assert.equal((await request('/api/articles', 'POST', { title: 'Denied' })).status, 401);
     const created = await request('/api/articles', 'POST', {
-      title: 'D1 migration', deck: 'Integration test', content: 'Stored in D1', status: 'published', category: 'events', eventDate: '2026-12-05',
+      title: 'D1 migration', deck: 'Integration test', content: 'Stored in D1', status: 'pending_review', category: 'events', eventDate: '2026-12-05',
     }, true);
     assert.equal(created.status, 201, await created.clone().text());
     const { slug } = await created.json() as { slug: string };
+    await env.DB.prepare("UPDATE articles SET status = 'published' WHERE slug = ?").bind(slug).run();
     const draftResponse = await request('/api/articles', 'POST', { title: 'Private draft', deck: 'Private', content: 'Secret', status: 'draft' }, true);
     const draft = await draftResponse.json() as { slug: string };
     assert.equal((await request(`/api/articles?slug=${draft.slug}`)).status, 404);
