@@ -247,6 +247,15 @@ export function ArticlePage({
     window.open(`https://twitter.com/intent/tweet?url=${url}&text=${text}`, '_blank', 'noopener,noreferrer');
   };
 
+  const clerkFetcher = HAS_CLERK ? (
+    <ClerkArticleSlugFetcher
+      articleSlug={articleSlug}
+      setD1Article={setD1Article}
+      setD1Status={setD1Status}
+      setLoading={setLoading}
+    />
+  ) : null;
+
   if (!article) {
     return (
       <div style={{ fontFamily: 'var(--font-sans)', color: '#111', background: '#fff' }}>
@@ -258,6 +267,7 @@ export function ArticlePage({
           onOpenCivicTools={onOpenCivicTools}
         />
         <main id="main-content" className="article-container" style={{ minHeight: '50vh', paddingBottom: 72 }}>
+          {clerkFetcher}
           {loading ? (
             // Mirrors the loaded hero (headline beside media on wide screens) to avoid a layout jump.
             <div aria-busy="true" aria-label="Loading article" className="article-hero">
@@ -488,14 +498,7 @@ export function ArticlePage({
       />
 
       <main id="main-content" className="article-container">
-        {HAS_CLERK && (
-          <ClerkArticleSlugFetcher
-            articleSlug={articleSlug}
-            setD1Article={setD1Article}
-            setD1Status={setD1Status}
-            setLoading={setLoading}
-          />
-        )}
+        {clerkFetcher}
         <article>
           {d1Status && d1Status !== 'published' && (
             <div
