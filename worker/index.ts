@@ -5,6 +5,7 @@ import * as banners from '../functions/api/banners';
 import * as contact from '../functions/api/contact';
 import * as keys from '../functions/api/keys';
 import * as mcp from '../functions/api/mcp';
+import * as media from '../functions/api/media';
 import * as newsletter from '../functions/api/newsletter';
 import * as newsletterSend from '../functions/api/newsletter/send';
 import * as unsubscribe from '../functions/api/newsletter/unsubscribe';
@@ -40,6 +41,7 @@ const routes: Record<string, Record<string, Handler>> = {
   '/api/contact': { POST: contact.onRequestPost },
   '/api/keys': { GET: keys.onRequestGet, POST: keys.onRequestPost, DELETE: keys.onRequestDelete },
   '/api/mcp': { GET: mcp.onRequestGet, POST: mcp.onRequestPost, OPTIONS: mcp.onRequestOptions },
+  '/api/media': { GET: media.onRequestGet },
   '/api/newsletter': { GET: newsletter.onRequestGet, POST: newsletter.onRequestPost },
   '/api/newsletter/send': { GET: newsletterSend.onRequestGet, POST: newsletterSend.onRequestPost },
   '/api/newsletter/confirm': { GET: newsletterConfirm.onRequestGet, POST: newsletterConfirm.onRequestPost },
