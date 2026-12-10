@@ -37,8 +37,14 @@ interface D1ArticleRow {
   created_at: string;
 }
 
+export type WriteTab = 'write' | 'archive';
+export type ArchiveFilter = 'all' | 'pending_review' | 'draft' | 'published';
+
 interface WritePageProps {
   lang: Lang;
+  initialTab?: WriteTab;
+  initialArchiveFilter?: ArchiveFilter;
+  onRouteTabChange?: (tab: WriteTab, filter?: ArchiveFilter) => void;
   onLangChange: (lang: Lang) => void;
   onBackHome: () => void;
   onOpenCivicTools: () => void;
@@ -51,10 +57,16 @@ interface WritePageProps {
 
 function WriteStudio({
   lang,
+  initialTab = 'write',
+  initialArchiveFilter = 'all',
+  onRouteTabChange,
   onBackHome,
   onOpenArticle,
   onOpenLogin,
-}: Pick<WritePageProps, 'lang' | 'onBackHome' | 'onOpenArticle' | 'onOpenLogin'>) {
+}: Pick<
+  WritePageProps,
+  'lang' | 'initialTab' | 'initialArchiveFilter' | 'onRouteTabChange' | 'onBackHome' | 'onOpenArticle' | 'onOpenLogin'
+>) {
   const { isLoaded, isSignedIn, user } = useUser();
   const { getToken } = useAuth();
 
@@ -96,10 +108,17 @@ function WriteStudio({
   const [uploadingImage, setUploadingImage] = useState(false);
   const [uploadNote, setUploadNote] = useState<string | null>(null);
   const [mediaOpen, setMediaOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState<'write' | 'archive'>('write');
+  const [activeTab, setActiveTab] = useState<WriteTab>(initialTab);
   const [bodyTab, setBodyTab] = useState<'write' | 'preview'>('write');
   const [archiveCategory, setArchiveCategory] = useState<string>('all');
-  const [archiveStatus, setArchiveStatus] = useState<'all' | ArticleStatus>('all');
+  const [archiveStatus, setArchiveStatus] = useState<ArchiveFilter>(initialArchiveFilter);
+
+  useEffect(() => {
+    setActiveTab(initialTab);
+    if (initialArchiveFilter) {
+      setArchiveStatus(initialArchiveFilter);
+    }
+  }, [initialTab, initialArchiveFilter]);
   const bodyRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const handledEditParamRef = useRef<string | null>(null);
@@ -239,6 +258,7 @@ function WriteStudio({
     setEventUrl('');
     setNotice(null);
     setActiveTab('write');
+    onRouteTabChange?.('write');
   };
 
   const handleSelectArticle = useCallback((art: D1ArticleRow) => {
@@ -267,8 +287,9 @@ function WriteStudio({
     setEventUrl(art.event_url || '');
     setNotice(null);
     setActiveTab('write');
+    onRouteTabChange?.('write');
     window.scrollTo({ top: 0 });
-  }, [canReview, isEn]);
+  }, [canReview, isEn, onRouteTabChange]);
 
   useEffect(() => {
     const editParam = new URLSearchParams(window.location.search).get('edit');
@@ -649,7 +670,10 @@ function WriteStudio({
               type="button"
               role="tab"
               aria-selected={activeTab === 'write'}
-              onClick={() => setActiveTab('write')}
+              onClick={() => {
+                setActiveTab('write');
+                onRouteTabChange?.('write');
+              }}
               style={{
                 minHeight: 40,
                 padding: '0 18px',
@@ -676,7 +700,10 @@ function WriteStudio({
               role="tab"
               aria-selected={activeTab === 'archive'}
               disabled={transferringAuthor}
-              onClick={() => setActiveTab('archive')}
+              onClick={() => {
+                setActiveTab('archive');
+                onRouteTabChange?.('archive', archiveStatus);
+              }}
               style={{
                 minHeight: 40,
                 padding: '0 18px',
@@ -1435,7 +1462,10 @@ function WriteStudio({
                   <button
                     key={tab.id}
                     type="button"
-                    onClick={() => setArchiveStatus(tab.id)}
+                    onClick={() => {
+                      setArchiveStatus(tab.id);
+                      onRouteTabChange?.('archive', tab.id);
+                    }}
                     style={{
                       minHeight: 34,
                       padding: '0 12px',
@@ -1644,23 +1674,27 @@ function WriteStudio({
                           {isEn ? 'Request Changes' : 'Ibalik sa Draft'}
                         </button>
                       )}
-                      {art.status === 'published' && (
-                        <button
-                          type="button"
-                          onClick={() => onOpenArticle(art.slug)}
-                          style={{
-                            padding: 0,
-                            border: 'none',
-                            background: 'transparent',
-                            color: '#111',
-                            cursor: 'pointer',
-                            fontWeight: 600,
-                            fontSize: 12,
-                          }}
-                        >
-                          {isEn ? 'View →' : 'Tingnan →'}
-                        </button>
-                      )}
+                      <button
+                        type="button"
+                        onClick={() => onOpenArticle(art.slug)}
+                        style={{
+                          padding: 0,
+                          border: 'none',
+                          background: 'transparent',
+                          color: '#111',
+                          cursor: 'pointer',
+                          fontWeight: 600,
+                          fontSize: 12,
+                        }}
+                      >
+                        {art.status === 'published'
+                          ? isEn
+                            ? 'View →'
+                            : 'Tingnan →'
+                          : isEn
+                            ? 'Preview →'
+                            : 'Silipin →'}
+                      </button>
                       {role === 'admin' && (
                         <button
                           type="button"
@@ -1978,6 +2012,9 @@ function WriteStudio({
 
 export function WritePage({
   lang,
+  initialTab,
+  initialArchiveFilter,
+  onRouteTabChange,
   onLangChange,
   onBackHome,
   onOpenCivicTools,
@@ -2001,6 +2038,9 @@ export function WritePage({
         {HAS_CLERK ? (
           <WriteStudio
             lang={lang}
+            initialTab={initialTab}
+            initialArchiveFilter={initialArchiveFilter}
+            onRouteTabChange={onRouteTabChange}
             onBackHome={onBackHome}
             onOpenArticle={onOpenArticle}
             onOpenLogin={onOpenLogin}
