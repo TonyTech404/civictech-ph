@@ -78,7 +78,7 @@ const TOOLS = [
         category: { type: 'string', enum: CATEGORIES, description: 'Optional category slug' },
         status: {
           type: 'string',
-          enum: ['published', 'pending_review', 'draft'],
+          enum: ['published', 'ready_to_publish', 'pending_review', 'draft'],
           description: 'Optional status filter',
         },
         limit: { type: 'number', description: 'Max number of articles to return (default 20, max 100)' },

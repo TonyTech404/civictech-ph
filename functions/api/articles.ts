@@ -89,7 +89,11 @@ function canEditAny(role: string): boolean {
   return role === 'admin' || role === 'editor';
 }
 
-type ArticleStatus = 'draft' | 'pending_review' | 'published';
+function canReviewQueue(role: string): boolean {
+  return role === 'admin' || role === 'editor' || role === 'reviewer';
+}
+
+type ArticleStatus = 'draft' | 'pending_review' | 'ready_to_publish' | 'published';
 
 let ensuredReviewCols = false;
 async function ensureReviewColumns(db: D1Database) {
@@ -152,21 +156,22 @@ export async function onRequestGet({ request, env }: PagesContext) {
     const user = await verifyApiOrClerkRequest(request, env);
     const owner = String(row.author_email || '').trim().toLowerCase();
     const own = Boolean(user && owner && owner === (user.email || user.userId).trim().toLowerCase());
-    const isStaffViewer = Boolean(user && canWrite(user.role) && (canEditAny(user.role) || own));
+    const isStaffViewer = Boolean(
+      user && ((canEditAny(user.role) || canReviewQueue(user.role)) || (canWrite(user.role) && own))
+    );
     if (row.status !== 'published' && !isStaffViewer) {
       return json({ ok: false, error: 'Article not found.' }, 404);
     }
     const {
       author_email: _privateEmail,
       review_note: reviewNote,
-      reviewed_by: reviewedBy,
       reviewed_at: reviewedAt,
       ...publicFields
     } = row;
     return json({
       ok: true,
       article: isStaffViewer
-        ? { ...publicFields, review_note: reviewNote, reviewed_by: reviewedBy, reviewed_at: reviewedAt }
+        ? { ...publicFields, review_note: reviewNote, reviewed_at: reviewedAt }
         : publicFields,
     });
   }
@@ -174,16 +179,16 @@ export async function onRequestGet({ request, env }: PagesContext) {
   if (includeDrafts) {
     await ensureReviewColumns(env.DB);
     const user = await verifyApiOrClerkRequest(request, env);
-    if (!user || !canWrite(user.role)) {
-      return json({ ok: false, error: 'Writer, editor, or admin role required.' }, 403);
+    if (!user || (!canWrite(user.role) && !canReviewQueue(user.role))) {
+      return json({ ok: false, error: 'Writer, reviewer, editor, or admin role required.' }, 403);
     }
-    const stmt = canEditAny(user.role)
+    const stmt = canReviewQueue(user.role)
       ? env.DB.prepare(
           `SELECT slug, category, kicker_en, kicker_fil, title_en, title_fil, deck_en, deck_fil,
                   body_en, body_fil, author_name, author_bio, photo_url, status, is_featured, is_long_read,
                   event_date, event_location, event_url, review_note, reviewed_by, reviewed_at, created_at, updated_at
            FROM articles
-           ORDER BY CASE status WHEN 'pending_review' THEN 0 WHEN 'draft' THEN 1 ELSE 2 END,
+           ORDER BY CASE status WHEN 'ready_to_publish' THEN 0 WHEN 'pending_review' THEN 1 WHEN 'draft' THEN 2 ELSE 3 END,
                     is_featured DESC, created_at DESC
            LIMIT 100`
         )
@@ -193,7 +198,7 @@ export async function onRequestGet({ request, env }: PagesContext) {
                   event_date, event_location, event_url, review_note, reviewed_by, reviewed_at, created_at, updated_at
            FROM articles
            WHERE LOWER(author_email) = LOWER(?)
-           ORDER BY CASE status WHEN 'draft' THEN 0 WHEN 'pending_review' THEN 1 ELSE 2 END,
+           ORDER BY CASE status WHEN 'draft' THEN 0 WHEN 'pending_review' THEN 1 WHEN 'ready_to_publish' THEN 2 ELSE 3 END,
                     is_featured DESC, created_at DESC
            LIMIT 100`
         ).bind(user.email || user.userId);
@@ -381,11 +386,8 @@ export async function onRequestPatch({ request, env }: PagesContext) {
   if (!user) {
     return json({ ok: false, error: 'Authentication required.' }, 401);
   }
-  if (!canWrite(user.role)) {
-    return json(
-      { ok: false, error: 'Only admin, editor, or writer accounts can edit articles.' },
-      403
-    );
+  if (!canWrite(user.role) && !canReviewQueue(user.role)) {
+    return json({ ok: false, error: 'Only admin, editor, reviewer, or writer accounts can update articles.' }, 403);
   }
 
   let body: {
@@ -397,7 +399,7 @@ export async function onRequestPatch({ request, env }: PagesContext) {
     content?: string;
     photoUrl?: string;
     status?: ArticleStatus;
-    reviewAction?: 'approve' | 'request_changes';
+    reviewAction?: 'approve' | 'mark_ready' | 'request_changes';
     reviewNote?: string;
     isFeatured?: boolean;
     isLongRead?: boolean;
@@ -450,14 +452,33 @@ export async function onRequestPatch({ request, env }: PagesContext) {
   await ensureReviewColumns(env.DB);
 
   if (body.reviewAction !== undefined) {
-    if (!canEditAny(user.role)) {
-      return json({ ok: false, error: 'Only editors or admins can review articles.' }, 403);
+    if (!canReviewQueue(user.role)) {
+      return json({ ok: false, error: 'Only reviewers, editors, or admins can review articles.' }, 403);
     }
     const slug = typeof body.slug === 'string' ? body.slug.trim() : '';
-    if (!slug || (body.reviewAction !== 'approve' && body.reviewAction !== 'request_changes')) {
-      return json({ ok: false, error: 'Valid slug and reviewAction ("approve" or "request_changes") are required.' }, 400);
+    if (
+      !slug ||
+      (body.reviewAction !== 'approve' &&
+        body.reviewAction !== 'mark_ready' &&
+        body.reviewAction !== 'request_changes')
+    ) {
+      return json(
+        { ok: false, error: 'Valid slug and reviewAction ("approve", "mark_ready", or "request_changes") are required.' },
+        400
+      );
     }
-    const nextStatus: ArticleStatus = body.reviewAction === 'approve' ? 'published' : 'draft';
+    if (body.reviewAction === 'approve' && !canEditAny(user.role)) {
+      return json(
+        { ok: false, error: 'Reviewers cannot publish articles. Tag as ready to publish or request changes instead.' },
+        403
+      );
+    }
+    const nextStatus: ArticleStatus =
+      body.reviewAction === 'approve'
+        ? 'published'
+        : body.reviewAction === 'mark_ready'
+          ? 'ready_to_publish'
+          : 'draft';
     const nextNote =
       body.reviewAction === 'approve'
         ? ''
@@ -475,6 +496,10 @@ export async function onRequestPatch({ request, env }: PagesContext) {
       .first<{ slug: string }>();
     if (!updated) return json({ ok: false, error: 'Article not found.' }, 404);
     return json({ ok: true, slug, status: nextStatus, reviewNote: nextNote, reviewedBy: reviewer });
+  }
+
+  if (!canWrite(user.role)) {
+    return json({ ok: false, error: 'Reviewers cannot edit article content.' }, 403);
   }
 
   const slug = (body.slug || '').trim();

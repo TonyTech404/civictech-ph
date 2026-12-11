@@ -27,11 +27,13 @@ function ClerkArticleSlugFetcher({
   articleSlug,
   setD1Article,
   setD1Status,
+  setReviewedBy,
   setLoading,
 }: {
   articleSlug: string;
   setD1Article: (article: CachedArticleItem) => void;
   setD1Status: (status: string) => void;
+  setReviewedBy: (reviewer: string) => void;
   setLoading: (loading: boolean) => void;
 }) {
   const { isLoaded, isSignedIn, getToken } = useAuth();
@@ -47,11 +49,12 @@ function ClerkArticleSlugFetcher({
         });
         const data = (res.ok ? await res.json() : null) as {
           ok?: boolean;
-          article?: (D1ApiArticle & { status?: string }) | null;
+          article?: (D1ApiArticle & { status?: string; reviewed_by?: string }) | null;
         } | null;
         if (!ignore && data?.article) {
           setD1Article(mapD1RowToArticle(data.article));
           setD1Status(data.article.status || 'published');
+          setReviewedBy((data.article.reviewed_by || '').trim());
         }
       } catch {
         // ignore in local Vite dev
@@ -62,7 +65,7 @@ function ClerkArticleSlugFetcher({
     return () => {
       ignore = true;
     };
-  }, [articleSlug, isLoaded, isSignedIn, getToken, setD1Article, setD1Status, setLoading]);
+  }, [articleSlug, isLoaded, isSignedIn, getToken, setD1Article, setD1Status, setReviewedBy, setLoading]);
 
   return null;
 }
@@ -147,6 +150,7 @@ export function ArticlePage({
     () => readCachedD1Articles()?.find((a) => a.slug === articleSlug) ?? null
   );
   const [d1Status, setD1Status] = useState<string | null>(null);
+  const [reviewedBy, setReviewedBy] = useState<string>('');
   const [d1List, setD1List] = useState<CachedArticleItem[]>(() => readCachedD1Articles() ?? []);
   const [loading, setLoading] = useState<boolean>(() => !staticArticle && !d1Article);
   const [readProgress, setReadProgress] = useState(0);
@@ -175,6 +179,7 @@ export function ArticlePage({
     const cached = readCachedD1Articles()?.find((a) => a.slug === articleSlug) ?? null;
     setD1Article(cached);
     setD1Status(null);
+    setReviewedBy('');
     setLoading(!staticArticle && !cached);
 
     if (HAS_CLERK) {
@@ -185,12 +190,13 @@ export function ArticlePage({
 
     fetch(`/api/articles?slug=${encodeURIComponent(articleSlug)}`)
       .then((r) => (r.ok ? r.json() : null))
-      .then((data: { ok?: boolean; article?: (D1ApiArticle & { status?: string }) | null } | null) => {
+      .then((data: { ok?: boolean; article?: (D1ApiArticle & { status?: string; reviewed_by?: string }) | null } | null) => {
         if (ignore) return;
         const a = data?.article;
         if (a) {
           setD1Article(mapD1RowToArticle(a));
           setD1Status(a.status || 'published');
+          setReviewedBy((a.reviewed_by || '').trim());
         }
       })
       .catch(() => {
@@ -252,6 +258,7 @@ export function ArticlePage({
       articleSlug={articleSlug}
       setD1Article={setD1Article}
       setD1Status={setD1Status}
+      setReviewedBy={setReviewedBy}
       setLoading={setLoading}
     />
   ) : null;
@@ -506,21 +513,45 @@ export function ArticlePage({
               style={{
                 marginBottom: 20,
                 padding: '12px 16px',
-                border: d1Status === 'pending_review' ? '1px solid #F59E0B' : '1px solid #D4D4D4',
-                borderLeft: d1Status === 'pending_review' ? '4px solid #B45309' : '4px solid #666',
-                background: d1Status === 'pending_review' ? '#FFFBEB' : '#F8F9FA',
-                color: d1Status === 'pending_review' ? '#78350F' : '#333',
+                border:
+                  d1Status === 'ready_to_publish'
+                    ? '1px solid #15803D'
+                    : d1Status === 'pending_review'
+                      ? '1px solid #F59E0B'
+                      : '1px solid #D4D4D4',
+                borderLeft:
+                  d1Status === 'ready_to_publish'
+                    ? '4px solid #15803D'
+                    : d1Status === 'pending_review'
+                      ? '4px solid #B45309'
+                      : '4px solid #666',
+                background:
+                  d1Status === 'ready_to_publish'
+                    ? '#F0FDF4'
+                    : d1Status === 'pending_review'
+                      ? '#FFFBEB'
+                      : '#F8F9FA',
+                color:
+                  d1Status === 'ready_to_publish'
+                    ? '#166534'
+                    : d1Status === 'pending_review'
+                      ? '#78350F'
+                      : '#333',
                 fontSize: 13,
                 fontWeight: 600,
               }}
             >
-              {d1Status === 'pending_review'
+              {d1Status === 'ready_to_publish'
                 ? lang === 'en'
-                  ? 'EDITORIAL PREVIEW · PENDING REVIEW — Not yet published publicly.'
-                  : 'PREVIEW NG EDITOR · NAGHIHINTAY NG REVIEW — Hindi pa naka-publish.'
-                : lang === 'en'
-                  ? 'EDITORIAL PREVIEW · DRAFT — Not yet published publicly.'
-                  : 'PREVIEW NG EDITOR · DRAFT — Hindi pa naka-publish.'}
+                  ? 'EDITORIAL PREVIEW · READY TO PUBLISH — Tagged by reviewer, awaiting final publish.'
+                  : 'PREVIEW NG EDITOR · HANDA NANG I-PUBLISH — Nasuri na at naghihintay ng pag-publish.'
+                : d1Status === 'pending_review'
+                  ? lang === 'en'
+                    ? 'EDITORIAL PREVIEW · PENDING REVIEW — Not yet published publicly.'
+                    : 'PREVIEW NG EDITOR · NAGHIHINTAY NG REVIEW — Hindi pa naka-publish.'
+                  : lang === 'en'
+                    ? 'EDITORIAL PREVIEW · DRAFT — Not yet published publicly.'
+                    : 'PREVIEW NG EDITOR · DRAFT — Hindi pa naka-publish.'}
             </div>
           )}
           {/* Hero: headline block beside 16:9 media on wide screens, stacked below 1100px */}
@@ -702,6 +733,34 @@ export function ArticlePage({
                   <p>{t.article.p5}</p>
                 </>
               )}
+
+              <footer
+                style={{
+                  marginTop: 36,
+                  paddingTop: 18,
+                  borderTop: '1px solid #E5E5E5',
+                  fontFamily: 'var(--font-sans)',
+                  fontSize: 13,
+                  lineHeight: 1.6,
+                  color: '#555',
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  gap: '6px 16px',
+                }}
+              >
+                <span>
+                  <strong style={{ color: '#111' }}>{lang === 'en' ? 'Author:' : 'May-akda:'}</strong>{' '}
+                  {article.author[lang]}
+                </span>
+                {reviewedBy && (
+                  <span>
+                    <strong style={{ color: '#111' }}>
+                      {lang === 'en' ? 'Reviewed by:' : 'Sinuri ni:'}
+                    </strong>{' '}
+                    {reviewedBy}
+                  </span>
+                )}
+              </footer>
             </div>
 
             <aside

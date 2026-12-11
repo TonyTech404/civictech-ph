@@ -49,6 +49,7 @@ test('writers must go through editorial approval to publish or edit published ar
     const users = {
       admin: makeUser('admin', 'admin'),
       editor: makeUser('editor', 'editor'),
+      reviewer: makeUser('reviewer', 'reviewer'),
       writer: makeUser('writer', 'writer'),
     };
 
@@ -203,6 +204,52 @@ test('writers must go through editorial approval to publish or edit published ar
     });
     assert.equal(reEditRes.status, 200);
     assert.equal((await req(null, 'GET', '/api/articles?slug=guardrail-story')).status, 404);
+
+    // 7. Reviewer role: can view, request changes, or tag ready_to_publish; cannot create, edit, publish, delete, or send newsletter.
+    assert.equal(
+      (await req('reviewer', 'POST', '/api/articles', { title: 'Nope', deck: 'D', content: 'C' })).status,
+      403
+    );
+    assert.equal(
+      (
+        await req('reviewer', 'PATCH', '/api/articles', {
+          slug: 'guardrail-story',
+          title: 'Hacked',
+          deck: 'D',
+          content: 'C',
+        })
+      ).status,
+      403
+    );
+    assert.equal(
+      (await req('reviewer', 'PATCH', '/api/articles', { slug: 'guardrail-story', reviewAction: 'approve' })).status,
+      403
+    );
+    assert.equal((await req('reviewer', 'DELETE', '/api/articles?slug=guardrail-story')).status, 403);
+    assert.equal((await req('reviewer', 'POST', '/api/newsletter/send', { subject: 'S', intro: 'I', slugs: [] })).status, 403);
+
+    assert.equal((await req('reviewer', 'GET', '/api/articles?slug=guardrail-story')).status, 200);
+    assert.equal(
+      (
+        await req('reviewer', 'PATCH', '/api/articles', {
+          slug: 'guardrail-story',
+          reviewAction: 'mark_ready',
+          reviewNote: 'Checked sources.',
+        })
+      ).status,
+      200
+    );
+    // ready_to_publish remains private until editor/admin publishes
+    assert.equal((await req(null, 'GET', '/api/articles?slug=guardrail-story')).status, 404);
+    assert.equal(
+      (await req('editor', 'PATCH', '/api/articles', { slug: 'guardrail-story', reviewAction: 'approve' })).status,
+      200
+    );
+    const finalPublic = (await (await req(null, 'GET', '/api/articles?slug=guardrail-story')).json()) as {
+      article: { status: string; reviewed_by?: string };
+    };
+    assert.equal(finalPublic.article.status, 'published');
+    assert.equal(finalPublic.article.reviewed_by, 'editor Staff');
   } finally {
     await platform.dispose();
   }
