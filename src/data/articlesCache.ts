@@ -13,6 +13,7 @@ export interface D1ApiArticle {
   body_fil?: string;
   author_name: string;
   author_bio?: string;
+  author_avatar?: string;
   photo_url: string;
   is_featured?: number;
   is_long_read?: number;
@@ -26,6 +27,7 @@ export interface CachedArticleItem extends ArticleItem {
   photoUrl?: string;
   isLongRead?: boolean;
   authorBio?: string;
+  authorAvatar?: string;
   eventDate?: string;
   eventLocation?: string;
   eventUrl?: string;
@@ -76,6 +78,7 @@ export function mapD1RowToArticle(a: D1ApiArticle): CachedArticleItem {
     photoUrl: a.photo_url,
     isLongRead: Boolean(a.is_long_read),
     authorBio: a.author_bio || '',
+    authorAvatar: a.author_avatar || '',
     eventDate: a.event_date || '',
     eventLocation: a.event_location || '',
     eventUrl: a.event_url || '',

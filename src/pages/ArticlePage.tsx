@@ -155,6 +155,7 @@ export function ArticlePage({
   const [loading, setLoading] = useState<boolean>(() => !staticArticle && !d1Article);
   const [readProgress, setReadProgress] = useState(0);
   const [copied, setCopied] = useState(false);
+  const [avatarError, setAvatarError] = useState(false);
 
   useEffect(() => {
     let ignore = false;
@@ -213,6 +214,10 @@ export function ArticlePage({
 
   const matchedD1 = d1Article?.slug === articleSlug ? d1Article : null;
   const article: CachedArticleItem | null = matchedD1 ?? staticArticle;
+
+  useEffect(() => {
+    setAvatarError(false);
+  }, [articleSlug, article?.authorAvatar]);
 
   useEffect(() => {
     if (d1Article) {
@@ -564,7 +569,11 @@ export function ArticlePage({
               <div className="article-byline">
                 <div className="article-byline-meta">
                   <span className="article-avatar" aria-hidden="true">
-                    {authorInitials || 'CT'}
+                    {article.authorAvatar && !avatarError ? (
+                      <img src={article.authorAvatar} alt="" onError={() => setAvatarError(true)} />
+                    ) : (
+                      authorInitials || 'CT'
+                    )}
                   </span>
                   <div>
                     <p className="article-byline-author">
@@ -773,7 +782,11 @@ export function ArticlePage({
                 </h2>
                 <div className="article-author-row">
                   <span className="article-avatar article-avatar--lg" aria-hidden="true">
-                    {authorInitials || 'CT'}
+                    {article.authorAvatar && !avatarError ? (
+                      <img src={article.authorAvatar} alt="" onError={() => setAvatarError(true)} />
+                    ) : (
+                      authorInitials || 'CT'
+                    )}
                   </span>
                   <p className="article-author-name">
                     <a href={`/author/${authorSlug}`} onClick={handleAuthorClick}>

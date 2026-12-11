@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { getPlatformProxy } from 'wrangler';
+import { buildAuthorAvatarMap, lookupAuthorAvatar } from '../functions/_lib/authorAvatars';
 import worker, { type Env } from '../worker/index';
 
 test('writers must go through editorial approval to publish or edit published articles', async (t) => {
@@ -246,11 +247,46 @@ test('writers must go through editorial approval to publish or edit published ar
       200
     );
     const finalPublic = (await (await req(null, 'GET', '/api/articles?slug=guardrail-story')).json()) as {
-      article: { status: string; reviewed_by?: string };
+      article: { status: string; reviewed_by?: string; author_avatar?: string; author_email?: string };
     };
     assert.equal(finalPublic.article.status, 'published');
     assert.equal(finalPublic.article.reviewed_by, 'editor Staff');
+    assert.equal('author_email' in finalPublic.article, false);
+    assert.equal(typeof finalPublic.article.author_avatar, 'string');
+
+    const finalPublicList = (await (await req(null, 'GET', '/api/articles')).json()) as {
+      articles: Array<Record<string, unknown>>;
+    };
+    assert.equal(finalPublicList.articles.length, 1);
+    assert.equal('author_email' in finalPublicList.articles[0], false);
+    assert.equal(typeof finalPublicList.articles[0].author_avatar, 'string');
   } finally {
     await platform.dispose();
   }
+});
+
+test('author avatar map matches email, userId, and name while skipping users without custom/OAuth images', () => {
+  const map = buildAuthorAvatarMap([
+    {
+      id: 'user_writer',
+      first_name: 'Ana',
+      last_name: 'Reyes',
+      image_url: 'https://img.clerk.com/ana.webp',
+      has_image: true,
+      email_addresses: [{ id: 'em_1', email_address: 'Ana.Reyes@civictech.ph' }],
+    },
+    {
+      id: 'user_no_img',
+      first_name: 'No',
+      last_name: 'Photo',
+      image_url: 'https://img.clerk.com/default.png',
+      has_image: false,
+      email_addresses: [{ id: 'em_2', email_address: 'nophoto@civictech.ph' }],
+    },
+  ]);
+
+  assert.equal(lookupAuthorAvatar(map, 'ana.reyes@civictech.ph', 'Other Name'), 'https://img.clerk.com/ana.webp');
+  assert.equal(lookupAuthorAvatar(map, 'user_writer', ''), 'https://img.clerk.com/ana.webp');
+  assert.equal(lookupAuthorAvatar(map, '', 'Ana Reyes'), 'https://img.clerk.com/ana.webp');
+  assert.equal(lookupAuthorAvatar(map, 'nophoto@civictech.ph', 'No Photo'), '');
 });
