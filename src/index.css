@@ -396,6 +396,14 @@ a:hover .ph--photo img {
   color: var(--brand);
   font-size: 13px;
   font-weight: 700;
+  overflow: hidden;
+}
+
+.article-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 .article-avatar--lg {

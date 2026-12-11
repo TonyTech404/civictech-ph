@@ -1,3 +1,4 @@
+import { lookupAuthorAvatar, resolveAuthorAvatarMap } from '../_lib/authorAvatars';
 import { getClerkUser, verifyApiOrClerkRequest } from '../_lib/clerkAuth';
 
 interface D1PreparedStatement {
@@ -162,17 +163,19 @@ export async function onRequestGet({ request, env }: PagesContext) {
     if (row.status !== 'published' && !isStaffViewer) {
       return json({ ok: false, error: 'Article not found.' }, 404);
     }
+    const avatarMap = await resolveAuthorAvatarMap(env);
     const {
-      author_email: _privateEmail,
+      author_email: authorEmail,
       review_note: reviewNote,
       reviewed_at: reviewedAt,
       ...publicFields
     } = row;
+    const authorAvatar = lookupAuthorAvatar(avatarMap, authorEmail, row.author_name);
     return json({
       ok: true,
       article: isStaffViewer
-        ? { ...publicFields, review_note: reviewNote, reviewed_at: reviewedAt }
-        : publicFields,
+        ? { ...publicFields, author_avatar: authorAvatar, review_note: reviewNote, reviewed_at: reviewedAt }
+        : { ...publicFields, author_avatar: authorAvatar },
     });
   }
 
@@ -184,7 +187,7 @@ export async function onRequestGet({ request, env }: PagesContext) {
     }
     const stmt = canReviewQueue(user.role)
       ? env.DB.prepare(
-          `SELECT slug, category, kicker_en, kicker_fil, title_en, title_fil, deck_en, deck_fil,
+          `SELECT author_email, slug, category, kicker_en, kicker_fil, title_en, title_fil, deck_en, deck_fil,
                   body_en, body_fil, author_name, author_bio, photo_url, status, is_featured, is_long_read,
                   event_date, event_location, event_url, review_note, reviewed_by, reviewed_at, created_at, updated_at
            FROM articles
@@ -193,7 +196,7 @@ export async function onRequestGet({ request, env }: PagesContext) {
            LIMIT 100`
         )
       : env.DB.prepare(
-          `SELECT slug, category, kicker_en, kicker_fil, title_en, title_fil, deck_en, deck_fil,
+          `SELECT author_email, slug, category, kicker_en, kicker_fil, title_en, title_fil, deck_en, deck_fil,
                   body_en, body_fil, author_name, author_bio, photo_url, status, is_featured, is_long_read,
                   event_date, event_location, event_url, review_note, reviewed_by, reviewed_at, created_at, updated_at
            FROM articles
@@ -202,13 +205,20 @@ export async function onRequestGet({ request, env }: PagesContext) {
                     is_featured DESC, created_at DESC
            LIMIT 100`
         ).bind(user.email || user.userId);
-    const { results } = await stmt.all();
-    return json({ ok: true, articles: results });
+    const [{ results }, avatarMap] = await Promise.all([
+      stmt.all<Record<string, unknown>>(),
+      resolveAuthorAvatarMap(env),
+    ]);
+    const articles = results.map(({ author_email: authorEmail, ...rest }) => ({
+      ...rest,
+      author_avatar: lookupAuthorAvatar(avatarMap, authorEmail, rest.author_name),
+    }));
+    return json({ ok: true, articles });
   }
 
   const stmt = category
     ? env.DB.prepare(
-        `SELECT slug, category, kicker_en, kicker_fil, title_en, title_fil, deck_en, deck_fil,
+        `SELECT author_email, slug, category, kicker_en, kicker_fil, title_en, title_fil, deck_en, deck_fil,
                 body_en, body_fil, author_name, author_bio, photo_url, status, is_featured, is_long_read,
                 event_date, event_location, event_url, created_at
          FROM articles
@@ -217,7 +227,7 @@ export async function onRequestGet({ request, env }: PagesContext) {
          LIMIT 50`
       ).bind(category)
     : env.DB.prepare(
-        `SELECT slug, category, kicker_en, kicker_fil, title_en, title_fil, deck_en, deck_fil,
+        `SELECT author_email, slug, category, kicker_en, kicker_fil, title_en, title_fil, deck_en, deck_fil,
                 body_en, body_fil, author_name, author_bio, photo_url, status, is_featured, is_long_read,
                 event_date, event_location, event_url, created_at
          FROM articles
@@ -226,8 +236,15 @@ export async function onRequestGet({ request, env }: PagesContext) {
          LIMIT 50`
       );
 
-  const { results } = await stmt.all();
-  return json({ ok: true, articles: results });
+  const [{ results }, avatarMap] = await Promise.all([
+    stmt.all<Record<string, unknown>>(),
+    resolveAuthorAvatarMap(env),
+  ]);
+  const articles = results.map(({ author_email: authorEmail, ...rest }) => ({
+    ...rest,
+    author_avatar: lookupAuthorAvatar(avatarMap, authorEmail, rest.author_name),
+  }));
+  return json({ ok: true, articles });
 }
 
 export async function onRequestPost({ request, env }: PagesContext) {

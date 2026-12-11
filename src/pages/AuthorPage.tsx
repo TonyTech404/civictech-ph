@@ -50,6 +50,7 @@ export function AuthorPage({
   const [d1Stories, setD1Stories] = useState<CachedArticleItem[]>(
     () => readCachedD1Articles() ?? []
   );
+  const [avatarError, setAvatarError] = useState(false);
 
   useEffect(() => {
     fetch('/api/articles')
@@ -89,6 +90,12 @@ export function AuthorPage({
     (lang === 'en'
       ? 'Contributor reporting on Philippine civic technology, open data, and digital governance.'
       : 'Tagapag-ambag na nag-uulat tungkol sa civic technology, open data, at digital na pamamahala.');
+
+  const authorAvatar = matching.find((s) => s.authorAvatar)?.authorAvatar || '';
+
+  useEffect(() => {
+    setAvatarError(false);
+  }, [authorSlug, authorAvatar]);
 
   const initials = authorName
     .split(/\s+/)
@@ -154,9 +161,19 @@ export function AuthorPage({
                 alignItems: 'center',
                 justifyContent: 'center',
                 flex: 'none',
+                overflow: 'hidden',
               }}
             >
-              {initials || 'CT'}
+              {authorAvatar && !avatarError ? (
+                <img
+                  src={authorAvatar}
+                  alt=""
+                  onError={() => setAvatarError(true)}
+                  style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                />
+              ) : (
+                initials || 'CT'
+              )}
             </div>
             <div style={{ minWidth: 0, flex: '1 1 240px' }}>
               <p
