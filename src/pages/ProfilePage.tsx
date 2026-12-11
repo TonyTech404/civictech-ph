@@ -1,6 +1,6 @@
 import { renderNewsletterIssue } from '../lib/newsletterIssue';
 import { useAuth, useClerk, useUser } from '@clerk/react';
-import { useEffect, useState, type FormEvent, type MouseEvent } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent, type MouseEvent } from 'react';
 import { Footer } from '../components/Footer';
 import { SiteHeader } from '../components/SiteHeader';
 import { type CategorySlug } from '../data/articles';
@@ -12,6 +12,7 @@ import {
 } from '../data/articlesCache';
 import type { Lang } from '../data/i18n';
 import type { InfoPageSlug } from '../data/infoPages';
+import { optimizeImageToWebp } from '../lib/imageToWebp';
 
 const ACCENT = '#0A44BD';
 const HAS_CLERK = Boolean(import.meta.env.VITE_CLERK_PUBLISHABLE_KEY);
@@ -65,12 +66,17 @@ function ClerkProfileContent({
   const [bannersLoading, setBannersLoading] = useState(false);
   const [bannersSaving, setBannersSaving] = useState(false);
   const [bannersNotice, setBannersNotice] = useState<string | null>(null);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [avatarNotice, setAvatarNotice] = useState<{ text: string; isError: boolean } | null>(null);
+  const avatarInputRef = useRef<HTMLInputElement>(null);
 
   const isEn = lang === 'en';
   const role = String(
     (user?.publicMetadata as { role?: string } | undefined)?.role || ''
   ).toLowerCase();
   const canWrite = role === 'admin' || role === 'editor' || role === 'writer';
+  const isReviewer = role === 'reviewer';
+  const canUploadAvatar = canWrite || isReviewer;
   const canPublish = role === 'admin' || role === 'editor';
   const isAdmin = role === 'admin';
 
@@ -228,6 +234,38 @@ function ClerkProfileContent({
   const handleSignOut = async () => {
     await signOut();
     onBackHome();
+  };
+
+  const handleAvatarUpload = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file || !user || !canUploadAvatar) return;
+    setAvatarNotice(null);
+    setUploadingAvatar(true);
+    try {
+      const optimized = await optimizeImageToWebp(file);
+      const uploadFile = new File([optimized.blob], `avatar.${optimized.ext}`, {
+        type: optimized.mimeType,
+      });
+      await user.setProfileImage({ file: uploadFile });
+      await user.reload();
+      setAvatarNotice({
+        text: isEn ? 'Profile photo updated.' : 'Na-update ang larawan sa profile.',
+        isError: false,
+      });
+    } catch (err) {
+      setAvatarNotice({
+        text:
+          err instanceof Error
+            ? err.message
+            : isEn
+              ? 'Could not update profile photo.'
+              : 'Hindi ma-update ang larawan sa profile.',
+        isError: true,
+      });
+    } finally {
+      setUploadingAvatar(false);
+    }
   };
 
   const handleToggleNewsletter = async () => {
@@ -627,6 +665,7 @@ function ClerkProfileContent({
                       >
                         <option value="">reader</option>
                         <option value="writer">writer</option>
+                        <option value="reviewer">reviewer</option>
                         <option value="editor">editor</option>
                         <option value="admin">admin</option>
                       </select>
@@ -808,19 +847,56 @@ function ClerkProfileContent({
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 14, minWidth: 0 }}>
-          <img
-            src={user.imageUrl}
-            alt={displayName}
-            className="profile-avatar"
-            style={{
-              width: 60,
-              height: 60,
-              borderRadius: '50%',
-              objectFit: 'cover',
-              border: '1px solid #E5E5E5',
-              flex: 'none',
-            }}
-          />
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, flex: 'none' }}>
+            <img
+              src={user.imageUrl}
+              alt={displayName}
+              className="profile-avatar"
+              style={{
+                width: 60,
+                height: 60,
+                borderRadius: '50%',
+                objectFit: 'cover',
+                border: '1px solid #E5E5E5',
+                flex: 'none',
+              }}
+            />
+            {canUploadAvatar && (
+              <>
+                <input
+                  ref={avatarInputRef}
+                  type="file"
+                  accept="image/*"
+                  onChange={handleAvatarUpload}
+                  style={{ display: 'none' }}
+                />
+                <button
+                  type="button"
+                  disabled={uploadingAvatar}
+                  onClick={() => avatarInputRef.current?.click()}
+                  style={{
+                    padding: '2px 8px',
+                    border: '1px solid #D4D4D4',
+                    background: '#fff',
+                    color: '#111',
+                    fontFamily: 'inherit',
+                    fontSize: 11,
+                    fontWeight: 600,
+                    cursor: uploadingAvatar ? 'wait' : 'pointer',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {uploadingAvatar
+                    ? isEn
+                      ? 'Uploading…'
+                      : 'Ina-upload…'
+                    : isEn
+                      ? 'Change photo'
+                      : 'Palitan'}
+                </button>
+              </>
+            )}
+          </div>
           <div style={{ minWidth: 0 }}>
             <p
               style={{
@@ -863,6 +939,19 @@ function ClerkProfileContent({
                 </span>
               )}
             </p>
+            {avatarNotice && (
+              <p
+                role="status"
+                style={{
+                  margin: '6px 0 0',
+                  fontSize: 12,
+                  fontWeight: 600,
+                  color: avatarNotice.isError ? '#C62828' : ACCENT,
+                }}
+              >
+                {avatarNotice.text}
+              </p>
+            )}
           </div>
         </div>
 
@@ -886,7 +975,7 @@ function ClerkProfileContent({
         </button>
       </div>
 
-      <div className={canWrite || isAdmin ? 'profile-desktop-grid' : 'profile-reader-stack'} style={{ marginTop: 28 }}>
+      <div className={canWrite || isReviewer || isAdmin ? 'profile-desktop-grid' : 'profile-reader-stack'} style={{ marginTop: 28 }}>
         <div className="profile-col-account" style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
 
       {/* Newsletter (Cloudflare D1) */}
@@ -1232,8 +1321,66 @@ function ClerkProfileContent({
       </section>
         </div>
 
-        {(canWrite || isAdmin) && (
+        {(canWrite || isReviewer || isAdmin) && (
           <div className="profile-col-workspace" style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+            {isReviewer && (
+              <section
+                className="profile-section"
+                style={{
+                  padding: '20px 22px',
+                  border: '1px solid #E5E5E5',
+                  borderTop: `2px solid ${ACCENT}`,
+                  background: '#fff',
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  gap: 16,
+                }}
+              >
+                <div style={{ maxWidth: 420 }}>
+                  <h2
+                    style={{
+                      margin: '0 0 4px',
+                      fontFamily: 'var(--font-sans)',
+                      fontSize: 21,
+                      fontWeight: 500,
+                    }}
+                  >
+                    {isEn ? 'Editorial Review Queue' : 'Pila ng Pagre-review'}
+                  </h2>
+                  <p style={{ margin: 0, fontSize: 13, lineHeight: 1.5, color: '#555' }}>
+                    {isEn
+                      ? 'Inspect submitted stories, request changes, or tag articles as ready to publish.'
+                      : 'Suriin ang mga isinumiteng artikulo, humiling ng pagbabago, o i-tag bilang handa nang i-publish.'}
+                  </p>
+                </div>
+                <a
+                  href="/archive/pending"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    window.history.pushState(null, '', '/archive/pending');
+                    window.dispatchEvent(new PopStateEvent('popstate'));
+                    window.scrollTo({ top: 0 });
+                  }}
+                  className="profile-cta"
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    minHeight: 40,
+                    padding: '0 18px',
+                    background: ACCENT,
+                    color: '#fff',
+                    fontFamily: 'inherit',
+                    fontSize: 13,
+                    fontWeight: 600,
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {isEn ? 'Open review queue' : 'Buksan ang queue'}
+                </a>
+              </section>
+            )}
             {/* Newsroom Studio (admin / editor / writer) */}
             {canWrite && onOpenWrite && (
               <section

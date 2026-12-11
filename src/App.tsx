@@ -76,6 +76,7 @@ function getRouteFromPath(): RouteState {
   if (path === '/write') return { kind: 'write', tab: 'write' };
   if (path === '/archive') return { kind: 'write', tab: 'archive', filter: 'all' };
   if (path === '/archive/pending') return { kind: 'write', tab: 'archive', filter: 'pending_review' };
+  if (path === '/archive/ready') return { kind: 'write', tab: 'archive', filter: 'ready_to_publish' };
   if (path === '/archive/draft') return { kind: 'write', tab: 'archive', filter: 'draft' };
   if (path === '/archive/published') return { kind: 'write', tab: 'archive', filter: 'published' };
   if (path === '/contact') return { kind: 'contact' };
@@ -277,7 +278,9 @@ export function App({ onLanguageChange }: { onLanguageChange?: (lang: Lang) => v
         route.tab === 'archive'
           ? route.filter === 'pending_review'
             ? '/archive/pending'
-            : route.filter === 'draft'
+            : route.filter === 'ready_to_publish'
+              ? '/archive/ready'
+              : route.filter === 'draft'
               ? '/archive/draft'
               : route.filter === 'published'
                 ? '/archive/published'
@@ -390,7 +393,9 @@ export function App({ onLanguageChange }: { onLanguageChange?: (lang: Lang) => v
         targetPath =
           next.filter === 'pending_review'
             ? '/archive/pending'
-            : next.filter === 'draft'
+            : next.filter === 'ready_to_publish'
+              ? '/archive/ready'
+              : next.filter === 'draft'
               ? '/archive/draft'
               : next.filter === 'published'
                 ? '/archive/published'

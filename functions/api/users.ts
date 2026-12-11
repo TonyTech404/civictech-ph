@@ -35,7 +35,7 @@ function json(data: unknown, status = 200) {
   });
 }
 
-const VALID_ROLES = new Set(['', 'writer', 'editor', 'admin']);
+const VALID_ROLES = new Set(['', 'writer', 'reviewer', 'editor', 'admin']);
 
 export async function onRequestGet({ request, env }: PagesContext) {
   if (!env.CLERK_SECRET_KEY) {
@@ -117,7 +117,7 @@ export async function onRequestPatch({ request, env }: PagesContext) {
   const nextRole = String(body.role || '').trim().toLowerCase();
   if (!userId || !VALID_ROLES.has(nextRole)) {
     return json(
-      { ok: false, error: 'Valid userId and role (admin, editor, writer, or "") required.' },
+      { ok: false, error: 'Valid userId and role (admin, editor, reviewer, writer, or "") required.' },
       400
     );
   }
