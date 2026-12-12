@@ -180,6 +180,18 @@ function editorNotes(draft: Draft, reason: string): string {
     .slice(0, 2000);
 }
 
+/** How many of the newsroom's latest articles the pick step checks for stories already covered. */
+const COVERED_TITLES = 60;
+
+/** Titles of the newsroom's latest articles in any state (published, in review, drafts), newest first. */
+export async function coveredTitles(db: D1Database): Promise<string[]> {
+  const { results } = await db
+    .prepare(`SELECT title_en FROM articles WHERE title_en != '' ORDER BY created_at DESC, id DESC LIMIT ?`)
+    .bind(COVERED_TITLES)
+    .all<{ title_en: string }>();
+  return (results ?? []).map((r) => oneLine(r.title_en, 200)).filter(Boolean);
+}
+
 async function knownStoryIds(db: D1Database, ids: string[]): Promise<Set<string>> {
   const known = new Set<string>();
   for (let i = 0; i < ids.length; i += 50) {
@@ -228,7 +240,7 @@ export async function runNewsDesk(env: NewsDeskEnv, deps: NewsDeskDeps = {}): Pr
     const queue: { story: StorySummary; category: DeskCategory; reason: string; attempts: number }[] = [];
     if (fresh.length) {
       const byId = new Map(fresh.map((s) => [s.storyId, s]));
-      const picks = await drafter.pickStories(fresh, limit);
+      const picks = await drafter.pickStories(fresh, limit, await coveredTitles(db));
       const picked = new Set<string>();
       const overflow: { story: StorySummary; category: DeskCategory }[] = [];
       for (const p of picks) {

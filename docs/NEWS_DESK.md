@@ -35,6 +35,7 @@ Every 4 hours the Worker's cron trigger pulls recent story clusters from the pub
 ## How it avoids repeats and runaway cost
 
 - Every story the model has seen is stored in `news_desk_stories` (`drafted`, `skipped` or `failed`) and never sent again.
+- The pick step also gets the titles of the site's 60 newest articles in any state (published, in review, writers' drafts), and skips stories one of them already covers unless there is a clearly new development.
 - Sports, entertainment, crime and world stories are dropped before the model sees them.
 - At most `NEWS_DESK_MAX_DRAFTS` drafts per run. Extra on-beat picks wait for the next run. A failed draft is retried on later runs, up to 3 attempts within 2 days.
 - A run stops starting new drafts after 8 minutes, and each Claude call is capped at 90 seconds with one retry, so a run ends inside Cloudflare's 15-minute cron limit. Unstarted stories wait for the next run.

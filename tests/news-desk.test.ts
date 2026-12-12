@@ -69,13 +69,15 @@ const GOOD_DRAFT: Draft = {
 
 class FakeDrafter implements Drafter {
   pickCalls: StorySummary[][] = [];
+  coveredCalls: string[][] = [];
   draftCalls: string[] = [];
   constructor(
     private picks: StoryPick[],
     private draft: (story: StoryDetail) => Draft | Promise<Draft> = () => GOOD_DRAFT
   ) {}
-  async pickStories(candidates: StorySummary[]) {
+  async pickStories(candidates: StorySummary[], _maxPicks: number, covered: string[] = []) {
     this.pickCalls.push(candidates);
+    this.coveredCalls.push(covered);
     return this.picks;
   }
   async writeDraft(story: StoryDetail, _category: DeskCategory) {
@@ -282,6 +284,30 @@ test('body cleaning and source links', () => {
   assert.ok(network.some((a) => a.title === 'Star') && network.some((a) => a.title === 'Rap'));
 });
 
+test('the pick step sees the newsroom\'s latest titles, in any state, newest first', async () => {
+  await withDb(async (env) => {
+    const insert = env.DB.prepare(
+      `INSERT INTO articles (slug, category, kicker_en, title_en, deck_en, body_en, author_name, status, created_at)
+       VALUES (?, 'budget', 'k', ?, 'd', 'b', 'a', ?, datetime('now', ?))`
+    );
+    const rows = Array.from({ length: 64 }, (_, i) => insert.bind(`old-${i}`, `Old piece ${i}`, 'published', `-${100 + i} days`));
+    rows.push(insert.bind('bicam', 'Senate opens the bicam to the public', 'published', '-2 days'));
+    rows.push(insert.bind('pbc', 'Watchdog flags PBC red flags', 'pending_review', '-1 days'));
+    rows.push(insert.bind('wip', 'Writer draft on the 911 hotline', 'draft', '-0 days'));
+    await env.DB.batch(rows);
+
+    const drafter = new FakeDrafter([]);
+    await runNewsDesk(env, { fetch: biasdFetch(), drafter, now: NOW, log: quiet });
+    const covered = drafter.coveredCalls[0];
+    assert.equal(covered.length, 60, 'capped');
+    assert.deepEqual(covered.slice(0, 3), [
+      'Writer draft on the 911 hotline',
+      'Watchdog flags PBC red flags',
+      'Senate opens the bicam to the public',
+    ]);
+  });
+});
+
 test('Claude request shape: structured output, fallbacks, and refusal handling', async () => {
   const bodies: Record<string, unknown>[] = [];
   let reply: Record<string, unknown> = {};
@@ -297,7 +323,11 @@ test('Claude request shape: structured output, fallbacks, and refusal handling',
   });
 
   reply = message(JSON.stringify({ picks: [{ story_id: 'civic-1', category: 'tools', reason: 'r' }] }));
-  const picks = await drafter.pickStories([{ storyId: 'civic-1', headline: 'H', category: 'technology', outlets: [], outletCount: 1, lastSeenAt: '' }], 2);
+  const picks = await drafter.pickStories(
+    [{ storyId: 'civic-1', headline: 'H', category: 'technology', outlets: [], outletCount: 1, lastSeenAt: '' }],
+    2,
+    ['Senate opens the bicam to the public']
+  );
   assert.deepEqual(picks, [{ storyId: 'civic-1', category: 'tools', reason: 'r' }]);
   const sent = bodies[0] as { model: string; fallbacks: string; output_config: { effort: string; format: { type: string } }; thinking?: unknown };
   assert.equal(sent.model, 'claude-opus-5-5');
@@ -305,6 +335,8 @@ test('Claude request shape: structured output, fallbacks, and refusal handling',
   assert.equal(sent.output_config.effort, 'low');
   assert.equal(sent.output_config.format.type, 'json_schema');
   assert.equal(sent.thinking, undefined);
+  const userText = JSON.stringify((sent as unknown as { messages: unknown }).messages);
+  assert.match(userText, /already_covered[\s\S]*Senate opens the bicam to the public/, 'covered titles reach the model');
 
   reply = message('', 'refusal');
   await assert.rejects(
