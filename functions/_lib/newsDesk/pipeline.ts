@@ -154,7 +154,8 @@ export function buildArticleBody(draft: Draft, story: StoryDetail, outletNames: 
     '---',
     '## Sources',
     sources.join('\n'),
-    '*This brief was drafted with AI assistance from the reports listed above, found through [biasd.news](https://biasd.news), and checked by a CivicTech Journal editor before publication.*',
+    // RichBody shows an italic span as plain text, so the link must sit outside the italics to render as a link.
+    '*This brief was drafted with AI assistance from the reports listed above, found through* [biasd.news](https://biasd.news)*, and checked by a CivicTech Journal editor before publication.*',
   ].join('\n\n');
 }
 

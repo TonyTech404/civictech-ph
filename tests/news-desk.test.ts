@@ -156,6 +156,8 @@ test('drafts picked stories into the review queue, never publishes, and never re
     assert.match(article.body_en, /\(https:\/\/news\.example\.ph\/civic-1\/story%281%29\) \(Inquirer\)/);
     assert.doesNotMatch(article.body_en, /javascript:/);
     assert.match(article.body_en, /drafted with AI assistance/);
+    // The biasd.news link sits outside the italics; RichBody does not parse links inside *italic* text.
+    assert.match(article.body_en, /through\* \[biasd\.news\]\(https:\/\/biasd\.news\)\*, and checked/);
 
     const decisions = await env.DB.prepare('SELECT story_id, decision FROM news_desk_stories ORDER BY story_id').all<{ story_id: string; decision: string }>();
     assert.deepEqual(
