@@ -248,15 +248,19 @@ export function SeederPanel({ lang, getToken }: SeederPanelProps) {
         </div>
       </div>
 
-      {/* Category filter pills */}
+      {/* Category filter pills — single-line horizontally scrollable tabs */}
       <div
         role="tablist"
         aria-label={isEn ? 'Filter seeded topics by category' : 'Salain ang mga paksa ayon sa kategorya'}
         style={{
           display: 'flex',
-          flexWrap: 'wrap',
+          flexWrap: 'nowrap',
+          overflowX: 'auto',
+          WebkitOverflowScrolling: 'touch',
+          scrollbarWidth: 'thin',
           gap: 6,
-          marginBottom: 20,
+          paddingBottom: 6,
+          marginBottom: 18,
         }}
       >
         <button
@@ -265,6 +269,8 @@ export function SeederPanel({ lang, getToken }: SeederPanelProps) {
           aria-selected={selectedCategory === 'all'}
           onClick={() => setSelectedCategory('all')}
           style={{
+            flexShrink: 0,
+            whiteSpace: 'nowrap',
             minHeight: 34,
             padding: '0 12px',
             border: '1px solid #111',
@@ -289,6 +295,8 @@ export function SeederPanel({ lang, getToken }: SeederPanelProps) {
               aria-selected={active}
               onClick={() => setSelectedCategory(cat.slug)}
               style={{
+                flexShrink: 0,
+                whiteSpace: 'nowrap',
                 minHeight: 34,
                 padding: '0 12px',
                 border: '1px solid #D4D4D4',
