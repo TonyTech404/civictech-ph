@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState, type ChangeEvent, type FormEv
 import { Footer } from '../components/Footer';
 import { ArticleAuthorTransfer } from '../components/ArticleAuthorTransfer';
 import { BookmarksPanel } from '../components/BookmarksPanel';
+import { FrontPageGeneratorModal } from '../components/FrontPageGeneratorModal';
 import { MediaLibraryModal } from '../components/MediaLibraryModal';
 import { RichBody } from '../components/RichBody';
 import { SeederPanel } from '../components/SeederPanel';
@@ -114,6 +115,7 @@ function WriteStudio({
   const [bodyTab, setBodyTab] = useState<'write' | 'preview'>('write');
   const [archiveCategory, setArchiveCategory] = useState<string>('all');
   const [archiveStatus, setArchiveStatus] = useState<ArchiveFilter>(initialArchiveFilter);
+  const [showFrontPageModal, setShowFrontPageModal] = useState(false);
 
   useEffect(() => {
     setActiveTab(initialTab);
@@ -1486,41 +1488,74 @@ function WriteStudio({
               {isEn ? `Newsroom Archive (${articles.length})` : `Arkibo ng Newsroom (${articles.length})`}
             </h2>
             {articles.length > 0 && (
-              <select
-                aria-label={isEn ? 'Filter archive by category' : 'Salain ayon sa kategorya'}
-                value={archiveCategory}
-                onChange={(e) => setArchiveCategory(e.target.value)}
-                style={{
-                  minWidth: 220,
-                  minHeight: 38,
-                  padding: '0 10px',
-                  border: '1px solid #D4D4D4',
-                  background: '#fff',
-                  color: '#111',
-                  fontFamily: 'inherit',
-                  fontSize: 13,
-                  fontWeight: 500,
-                  cursor: 'pointer',
-                }}
-              >
-                <option value="all">
-                  {isEn ? `All categories (${articles.length})` : `Lahat ng kategorya (${articles.length})`}
-                </option>
-                {CATEGORIES.map((cat) => {
-                  const count = articles.filter((a) => a.category === cat.slug).length;
-                  if (count === 0) return null;
-                  return (
-                    <option key={cat.slug} value={cat.slug}>
-                      {cat.label[lang]} ({count})
-                    </option>
-                  );
-                })}
-              </select>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
+                <select
+                  aria-label={isEn ? 'Filter archive by category' : 'Salain ayon sa kategorya'}
+                  value={archiveCategory}
+                  onChange={(e) => setArchiveCategory(e.target.value)}
+                  style={{
+                    minWidth: 220,
+                    minHeight: 38,
+                    padding: '0 10px',
+                    border: '1px solid #D4D4D4',
+                    background: '#fff',
+                    color: '#111',
+                    fontFamily: 'inherit',
+                    fontSize: 13,
+                    fontWeight: 500,
+                    cursor: 'pointer',
+                  }}
+                >
+                  <option value="all">
+                    {isEn ? `All categories (${articles.length})` : `Lahat ng kategorya (${articles.length})`}
+                  </option>
+                  {CATEGORIES.map((cat) => {
+                    const count = articles.filter((a) => a.category === cat.slug).length;
+                    if (count === 0) return null;
+                    return (
+                      <option key={cat.slug} value={cat.slug}>
+                        {cat.label[lang]} ({count})
+                      </option>
+                    );
+                  })}
+                </select>
+                <button
+                  type="button"
+                  onClick={() => setShowFrontPageModal(true)}
+                  style={{
+                    minHeight: 38,
+                    padding: '0 14px',
+                    border: '1px solid #111',
+                    background: '#111',
+                    color: '#fff',
+                    fontFamily: 'inherit',
+                    fontSize: 12,
+                    fontWeight: 600,
+                    letterSpacing: '0.05em',
+                    textTransform: 'uppercase',
+                    cursor: 'pointer',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {isEn ? 'Generate Front Page' : 'Gawin ang Front Page'}
+                </button>
+              </div>
             )}
           </div>
 
           {articles.length > 0 && (
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 20 }}>
+            <div
+              style={{
+                display: 'flex',
+                flexWrap: 'nowrap',
+                overflowX: 'auto',
+                WebkitOverflowScrolling: 'touch',
+                scrollbarWidth: 'thin',
+                gap: 8,
+                paddingBottom: 6,
+                marginBottom: 18,
+              }}
+            >
               {(
                 [
                   { id: 'all', label: isEn ? 'All' : 'Lahat', count: articles.length },
@@ -1557,6 +1592,8 @@ function WriteStudio({
                       onRouteTabChange?.('archive', tab.id);
                     }}
                     style={{
+                      flexShrink: 0,
+                      whiteSpace: 'nowrap',
                       minHeight: 34,
                       padding: '0 12px',
                       border: selected
@@ -1850,6 +1887,18 @@ function WriteStudio({
             </div>
           )}
         </section>
+      )}
+
+      {showFrontPageModal && (
+        <FrontPageGeneratorModal
+          lang={lang}
+          articles={
+            archiveCategory === 'all'
+              ? articles
+              : articles.filter((a) => a.category === archiveCategory)
+          }
+          onClose={() => setShowFrontPageModal(false)}
+        />
       )}
 
       <MediaLibraryModal
