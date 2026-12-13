@@ -384,8 +384,8 @@ export function FrontPageGeneratorModal({ lang, articles, onClose }: FrontPageGe
         cursorY += 38;
       }
 
-      // Auto-fitted Lead Headline (never chopped!)
-      const fittedLead = fitHeadline(ctx, lead.title_en, innerW, 2, 46, 34);
+      // Auto-fitted Lead Headline (allow up to 3 lines if needed so full title never truncates)
+      const fittedLead = fitHeadline(ctx, lead.title_en, innerW, 3, 44, 28);
       ctx.fillStyle = '#111111';
       ctx.font = `700 ${fittedLead.fontPx}px Georgia, "Times New Roman", serif`;
       const leadLineH = Math.round(fittedLead.fontPx * 1.12);
@@ -489,7 +489,7 @@ export function FrontPageGeneratorModal({ lang, articles, onClose }: FrontPageGe
         ctx.font = '700 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
         ctx.fillText(catLabel(third.category), innerX, leftY);
         leftY += 24;
-        const fittedThird = fitHeadline(ctx, third.title_en, leftW, 2, 23, 18);
+        const fittedThird = fitHeadline(ctx, third.title_en, leftW, 3, 23, 18);
         ctx.fillStyle = '#111111';
         ctx.font = `700 ${fittedThird.fontPx}px Georgia, "Times New Roman", serif`;
         const thirdLineH = Math.round(fittedThird.fontPx * 1.15);
@@ -497,12 +497,33 @@ export function FrontPageGeneratorModal({ lang, articles, onClose }: FrontPageGe
           ctx.fillText(l, innerX, leftY);
           leftY += thirdLineH;
         }
+        const availLeftLines = Math.floor((bottomY - 16 - leftY) / 19);
+        if (availLeftLines >= 2) {
+          ctx.fillStyle = '#444444';
+          ctx.font = '700 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+          ctx.fillText(`BY ${(third.author_name || 'CIVICTECH NEWSROOM').toUpperCase()}`, innerX, leftY - 2);
+          leftY += 10;
+          const bodyLines = Math.min(5, Math.floor((bottomY - 16 - leftY) / 19));
+          if (bodyLines >= 2) {
+            drawDropCapParagraph(
+              ctx,
+              [third.deck_en, third.body_en].filter(Boolean).join(' '),
+              innerX,
+              leftY,
+              leftW,
+              15,
+              19,
+              bodyLines
+            );
+          }
+        }
       }
 
-      // Right column stacked stories
+      // Right column stacked stories — dynamically allocate excerpt lines to fill column cleanly
       let rightY = cursorY + 12;
-      for (const item of [side1, side2].filter(Boolean)) {
-        if (rightY > bottomY - 120) break;
+      const rightItems = [side1, side2].filter(Boolean);
+      rightItems.forEach((item, idx) => {
+        if (rightY > bottomY - 90) return;
         ctx.fillStyle = ACCENT;
         ctx.font = '700 12px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
         ctx.fillText(catLabel(item.category), rightX, rightY);
@@ -522,6 +543,11 @@ export function FrontPageGeneratorModal({ lang, articles, onClose }: FrontPageGe
         ctx.fillText(`BY ${(item.author_name || 'CIVICTECH NEWSROOM').toUpperCase()}`, rightX, rightY - 2);
         rightY += 10;
 
+        const isLast = idx === rightItems.length - 1;
+        const maxLinesHere = isLast
+          ? Math.max(3, Math.min(7, Math.floor((bottomY - 16 - rightY) / 19)))
+          : 5;
+
         drawDropCapParagraph(
           ctx,
           [item.deck_en, item.body_en].filter(Boolean).join(' '),
@@ -530,17 +556,19 @@ export function FrontPageGeneratorModal({ lang, articles, onClose }: FrontPageGe
           rightW,
           15,
           19,
-          3
+          maxLinesHere
         );
-        rightY += 72;
+        rightY += maxLinesHere * 19 + 16;
 
-        ctx.strokeStyle = '#D4D4D4';
-        ctx.beginPath();
-        ctx.moveTo(rightX, rightY);
-        ctx.lineTo(rightX + rightW, rightY);
-        ctx.stroke();
-        rightY += 20;
-      }
+        if (!isLast && rightY < bottomY - 90) {
+          ctx.strokeStyle = '#D4D4D4';
+          ctx.beginPath();
+          ctx.moveTo(rightX, rightY);
+          ctx.lineTo(rightX + rightW, rightY);
+          ctx.stroke();
+          rightY += 20;
+        }
+      });
 
       // Bottom broadsheet category strips
       ctx.strokeStyle = '#111111';
@@ -572,14 +600,27 @@ export function FrontPageGeneratorModal({ lang, articles, onClose }: FrontPageGe
         ctx.font = '700 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
         ctx.fillText(catLabel(item.category), bx + 12, by + 24);
 
-        const fittedBot = fitHeadline(ctx, item.title_en, textW, 3, 19, 15);
+        const fittedBot = fitHeadline(ctx, item.title_en, textW, 2, 18.5, 15);
         ctx.fillStyle = '#111111';
         ctx.font = `700 ${fittedBot.fontPx}px Georgia, "Times New Roman", serif`;
-        let ty = by + 48;
+        let ty = by + 46;
         const botLineH = Math.round(fittedBot.fontPx * 1.18);
         for (const l of fittedBot.lines) {
           ctx.fillText(l, bx + 12, ty);
           ty += botLineH;
+        }
+        const deckText = stripMarkdown(item.deck_en || item.body_en || '');
+        if (deckText && ty < by + 98) {
+          ctx.fillStyle = '#444444';
+          ctx.font = '400 12.5px Georgia, "Times New Roman", serif';
+          const availDeckLines = Math.min(2, Math.floor((by + 108 - ty) / 16));
+          if (availDeckLines > 0) {
+            const { lines: dLines } = wrapBodyLines(ctx, deckText, textW, availDeckLines);
+            for (const dl of dLines) {
+              ctx.fillText(dl, bx + 12, ty + 2);
+              ty += 16;
+            }
+          }
         }
       };
 
