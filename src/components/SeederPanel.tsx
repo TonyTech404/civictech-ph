@@ -56,22 +56,26 @@ export function SeederPanel({ lang, getToken }: SeederPanelProps) {
   const [fetchedAt, setFetchedAt] = useState<string>('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState<CategorySlug | 'all'>('all');
+  const [selectedCategory, setSelectedCategory] = useState<CategorySlug>(CATEGORIES[0].slug);
   const [searchQuery, setSearchQuery] = useState('');
 
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [storyDetails, setStoryDetails] = useState<Record<string, SeederStoryDetail>>({});
   const [loadingDetailId, setLoadingDetailId] = useState<string | null>(null);
   const [detailError, setDetailError] = useState<string>('');
+  const [bookmarkedIds, setBookmarkedIds] = useState<Set<string>>(() => new Set());
+  const [togglingBookmarkId, setTogglingBookmarkId] = useState<string | null>(null);
 
   const loadTopics = useCallback(async () => {
     setLoading(true);
     setError('');
     try {
       const token = await getToken();
-      const res = await fetch('/api/seeder', {
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-      });
+      const headers: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {};
+      const [res, bmRes] = await Promise.all([
+        fetch('/api/seeder', { headers }),
+        fetch('/api/bookmarks', { headers }).catch(() => null),
+      ]);
       const data = (await res.json()) as {
         ok?: boolean;
         error?: string;
@@ -84,11 +88,26 @@ export function SeederPanel({ lang, getToken }: SeederPanelProps) {
       if (!res.ok || !data.ok) {
         throw new Error(data.error || `HTTP ${res.status}`);
       }
-      setTopics(data.topics ?? []);
+      if (bmRes && bmRes.ok) {
+        const bmData = (await bmRes.json().catch(() => ({}))) as {
+          bookmarks?: Array<{ storyId?: string }>;
+        };
+        setBookmarkedIds(
+          new Set((bmData.bookmarks ?? []).map((b) => b.storyId).filter((id): id is string => Boolean(id)))
+        );
+      }
+      const loaded = data.topics ?? [];
+      setTopics(loaded);
       setOutletNames(data.outletNames ?? {});
       setScannedCount(data.scannedCount ?? 0);
       setRejectedCount(data.rejectedCount ?? 0);
       setFetchedAt(data.fetchedAt ?? '');
+      setSelectedCategory((current) => {
+        const hasCurrent = loaded.some((t) => t.matchedCategories.includes(current));
+        if (hasCurrent) return current;
+        const firstWithTopics = CATEGORIES.find((c) => loaded.some((t) => t.matchedCategories.includes(c.slug)));
+        return firstWithTopics ? firstWithTopics.slug : current;
+      });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to fetch topics from biasd.news.');
     } finally {
@@ -99,6 +118,47 @@ export function SeederPanel({ lang, getToken }: SeederPanelProps) {
   useEffect(() => {
     void loadTopics();
   }, [loadTopics]);
+
+  const handleToggleBookmark = async (topic: SeederTopic) => {
+    const isSaved = bookmarkedIds.has(topic.storyId);
+    setTogglingBookmarkId(topic.storyId);
+    try {
+      const token = await getToken();
+      const headers: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {};
+      const res = isSaved
+        ? await fetch(`/api/bookmarks?storyId=${encodeURIComponent(topic.storyId)}`, {
+            method: 'DELETE',
+            headers,
+          })
+        : await fetch('/api/bookmarks', {
+            method: 'POST',
+            headers: { ...headers, 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              storyId: topic.storyId,
+              headline: topic.headline,
+              category: selectedCategory,
+              outlets: topic.outlets,
+              outletCount: topic.outletCount,
+              lastSeenAt: topic.lastSeenAt,
+              reasons: topic.reasons,
+            }),
+          });
+      if (!res.ok) {
+        const data = (await res.json().catch(() => ({}))) as { error?: string };
+        throw new Error(data.error || `HTTP ${res.status}`);
+      }
+      setBookmarkedIds((prev) => {
+        const next = new Set(prev);
+        if (isSaved) next.delete(topic.storyId);
+        else next.add(topic.storyId);
+        return next;
+      });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not update bookmark.');
+    } finally {
+      setTogglingBookmarkId(null);
+    }
+  };
 
   const handleToggleSources = async (storyId: string) => {
     if (expandedId === storyId) {
@@ -136,7 +196,7 @@ export function SeederPanel({ lang, getToken }: SeederPanelProps) {
   };
 
   const categoryCounts = useMemo(() => {
-    const counts: Record<string, number> = { all: topics.length };
+    const counts: Record<string, number> = {};
     for (const cat of CATEGORIES) counts[cat.slug] = 0;
     for (const t of topics) {
       for (const c of t.matchedCategories) {
@@ -149,7 +209,7 @@ export function SeederPanel({ lang, getToken }: SeederPanelProps) {
   const visibleTopics = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return topics.filter((t) => {
-      if (selectedCategory !== 'all' && !t.matchedCategories.includes(selectedCategory)) {
+      if (!t.matchedCategories.includes(selectedCategory)) {
         return false;
       }
       if (q) {
@@ -159,11 +219,6 @@ export function SeederPanel({ lang, getToken }: SeederPanelProps) {
       return true;
     });
   }, [topics, selectedCategory, searchQuery]);
-
-  const categoryLabel = (slug: CategorySlug) => {
-    const meta = CATEGORIES.find((c) => c.slug === slug);
-    return meta ? meta.label[lang] : slug;
-  };
 
   return (
     <div style={{ maxWidth: 1100, margin: '0 auto', padding: '0 24px 72px' }}>
@@ -263,27 +318,6 @@ export function SeederPanel({ lang, getToken }: SeederPanelProps) {
           marginBottom: 18,
         }}
       >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={selectedCategory === 'all'}
-          onClick={() => setSelectedCategory('all')}
-          style={{
-            flexShrink: 0,
-            whiteSpace: 'nowrap',
-            minHeight: 34,
-            padding: '0 12px',
-            border: '1px solid #111',
-            background: selectedCategory === 'all' ? ACCENT : '#fff',
-            color: selectedCategory === 'all' ? '#fff' : '#111',
-            fontFamily: 'inherit',
-            fontSize: 12,
-            fontWeight: 600,
-            cursor: 'pointer',
-          }}
-        >
-          {isEn ? `All (${categoryCounts.all ?? 0})` : `Lahat (${categoryCounts.all ?? 0})`}
-        </button>
         {CATEGORIES.map((cat) => {
           const count = categoryCounts[cat.slug] ?? 0;
           const active = selectedCategory === cat.slug;
@@ -360,47 +394,11 @@ export function SeederPanel({ lang, getToken }: SeederPanelProps) {
                 <div
                   style={{
                     display: 'flex',
-                    flexWrap: 'wrap',
-                    justifyContent: 'space-between',
+                    justifyContent: 'flex-end',
                     alignItems: 'center',
-                    gap: 8,
-                    marginBottom: 8,
+                    marginBottom: 6,
                   }}
                 >
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
-                    <span
-                      style={{
-                        fontSize: 11,
-                        fontWeight: 700,
-                        letterSpacing: '0.06em',
-                        textTransform: 'uppercase',
-                        padding: '3px 8px',
-                        background: ACCENT,
-                        color: '#fff',
-                      }}
-                    >
-                      {categoryLabel(topic.category)}
-                    </span>
-                    {topic.matchedCategories
-                      .filter((c) => c !== topic.category)
-                      .map((c) => (
-                        <span
-                          key={c}
-                          style={{
-                            fontSize: 11,
-                            fontWeight: 600,
-                            padding: '2px 7px',
-                            border: '1px solid #D4D4D4',
-                            color: '#444',
-                          }}
-                        >
-                          {categoryLabel(c)}
-                        </span>
-                      ))}
-                    <span style={{ fontSize: 11, color: '#666' }}>
-                      {isEn ? `Score ${topic.score}` : `Puntos ${topic.score}`}
-                    </span>
-                  </div>
                   <span style={{ fontSize: 12, color: '#666' }}>
                     {formatRelativeTime(topic.lastSeenAt, isEn)} · {topic.outletCount}{' '}
                     {topic.outletCount === 1 ? 'outlet' : 'outlets'}
@@ -428,29 +426,55 @@ export function SeederPanel({ lang, getToken }: SeederPanelProps) {
                   <span style={{ fontSize: 12, color: '#666' }}>
                     {isEn ? 'Outlets:' : 'Mga outlet:'} {outletList || '—'}
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => void handleToggleSources(topic.storyId)}
-                    style={{
-                      minHeight: 32,
-                      padding: '0 12px',
-                      border: '1px solid #111',
-                      background: isExpanded ? '#111' : '#fff',
-                      color: isExpanded ? '#fff' : '#111',
-                      fontFamily: 'inherit',
-                      fontSize: 12,
-                      fontWeight: 600,
-                      cursor: 'pointer',
-                    }}
-                  >
-                    {isExpanded
-                      ? isEn
-                        ? 'Hide sources'
-                        : 'Itago ang mga source'
-                      : isEn
-                        ? 'Inspect sources'
-                        : 'Tingnan ang mga source'}
-                  </button>
+                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                    <button
+                      type="button"
+                      disabled={togglingBookmarkId === topic.storyId}
+                      onClick={() => void handleToggleBookmark(topic)}
+                      style={{
+                        minHeight: 32,
+                        padding: '0 12px',
+                        border: '1px solid #14415A',
+                        background: bookmarkedIds.has(topic.storyId) ? ACCENT : '#fff',
+                        color: bookmarkedIds.has(topic.storyId) ? '#fff' : ACCENT,
+                        fontFamily: 'inherit',
+                        fontSize: 12,
+                        fontWeight: 600,
+                        cursor: togglingBookmarkId === topic.storyId ? 'wait' : 'pointer',
+                      }}
+                    >
+                      {bookmarkedIds.has(topic.storyId)
+                        ? isEn
+                          ? 'Bookmarked'
+                          : 'Naka-bookmark'
+                        : isEn
+                          ? 'Bookmark'
+                          : 'I-bookmark'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void handleToggleSources(topic.storyId)}
+                      style={{
+                        minHeight: 32,
+                        padding: '0 12px',
+                        border: '1px solid #111',
+                        background: isExpanded ? '#111' : '#fff',
+                        color: isExpanded ? '#fff' : '#111',
+                        fontFamily: 'inherit',
+                        fontSize: 12,
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      {isExpanded
+                        ? isEn
+                          ? 'Hide sources'
+                          : 'Itago ang mga source'
+                        : isEn
+                          ? 'Inspect sources'
+                          : 'Tingnan ang mga source'}
+                    </button>
+                  </div>
                 </div>
 
                 {isExpanded && (
