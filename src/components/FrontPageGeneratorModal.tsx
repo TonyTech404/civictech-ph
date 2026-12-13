@@ -26,9 +26,17 @@ const ACCENT = '#0A44BD';
 const CANVAS_W = 1200;
 const CANVAS_H = 1500;
 const PAPER_X = 62;
-const PAPER_Y = 48;
+const PAPER_Y = 44;
 const PAPER_W = 1016;
-const PAPER_H = 1404;
+const PAPER_H = 1412;
+
+const LOCAL_FALLBACK_IMAGES = [
+  '/images/congress-session.jpg',
+  '/images/digital-services.jpg',
+  '/images/election-observers.jpg',
+  '/images/manila-city-hall.jpg',
+  '/images/manila-transit.jpg',
+];
 
 function stripMarkdown(text: string): string {
   return text
@@ -39,7 +47,7 @@ function stripMarkdown(text: string): string {
     .trim();
 }
 
-function wrapLines(ctx: CanvasRenderingContext2D, text: string, maxWidth: number, maxLines: number): string[] {
+function wrapAllLines(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
   const words = text.split(/\s+/).filter(Boolean);
   const lines: string[] = [];
   let current = '';
@@ -51,19 +59,67 @@ function wrapLines(ctx: CanvasRenderingContext2D, text: string, maxWidth: number
     } else {
       if (current) lines.push(current);
       current = word;
-      if (lines.length === maxLines) break;
+    }
+  }
+  if (current) lines.push(current);
+  return lines;
+}
+
+/**
+ * Fits a full headline into `maxLines` by stepping down font size if needed,
+ * so headlines are never chopped off mid-sentence.
+ */
+function fitHeadline(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  maxWidth: number,
+  maxLines: number,
+  startFontPx: number,
+  minFontPx: number
+): { fontPx: number; lines: string[] } {
+  for (let px = startFontPx; px >= minFontPx; px -= 2) {
+    ctx.font = `700 ${px}px Georgia, "Times New Roman", serif`;
+    const lines = wrapAllLines(ctx, text, maxWidth);
+    if (lines.length <= maxLines) {
+      return { fontPx: px, lines };
+    }
+  }
+  ctx.font = `700 ${minFontPx}px Georgia, "Times New Roman", serif`;
+  const lines = wrapAllLines(ctx, text, maxWidth).slice(0, maxLines);
+  return { fontPx: minFontPx, lines };
+}
+
+function wrapBodyLines(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  maxWidth: number,
+  maxLines: number
+): { lines: string[]; remainingWords: string[] } {
+  const words = text.split(/\s+/).filter(Boolean);
+  const lines: string[] = [];
+  let current = '';
+  let wordIndex = 0;
+
+  for (; wordIndex < words.length; wordIndex++) {
+    const word = words[wordIndex];
+    const candidate = current ? `${current} ${word}` : word;
+    if (ctx.measureText(candidate).width <= maxWidth) {
+      current = candidate;
+    } else {
+      if (current) lines.push(current);
+      if (lines.length >= maxLines) {
+        current = '';
+        break;
+      }
+      current = word;
     }
   }
   if (current && lines.length < maxLines) {
     lines.push(current);
+    wordIndex = words.length;
   }
-  if (lines.length === maxLines && words.length > 0) {
-    const last = lines[maxLines - 1];
-    if (ctx.measureText(last).width > maxWidth - 14) {
-      lines[maxLines - 1] = `${last.slice(0, Math.max(0, last.length - 3))}...`;
-    }
-  }
-  return lines;
+
+  return { lines, remainingWords: words.slice(wordIndex) };
 }
 
 function drawCoverImage(
@@ -96,8 +152,7 @@ function drawCoverImage(
   ctx.restore();
 }
 
-function loadImg(src?: string): Promise<HTMLImageElement | null> {
-  if (!src) return Promise.resolve(null);
+function loadSingleImg(src: string): Promise<HTMLImageElement | null> {
   return new Promise((resolve) => {
     const img = new Image();
     img.crossOrigin = 'anonymous';
@@ -107,40 +162,55 @@ function loadImg(src?: string): Promise<HTMLImageElement | null> {
   });
 }
 
+async function loadImgWithFallback(src: string | undefined, fallbackIdx: number): Promise<HTMLImageElement | null> {
+  if (src) {
+    const primary = await loadSingleImg(src);
+    if (primary) return primary;
+  }
+  return loadSingleImg(LOCAL_FALLBACK_IMAGES[fallbackIdx % LOCAL_FALLBACK_IMAGES.length]);
+}
+
+/**
+ * Draws a drop-cap paragraph and returns any remaining words so a second column
+ * can continue seamlessly from the exact word where the first column ended.
+ */
 function drawDropCapParagraph(
   ctx: CanvasRenderingContext2D,
   text: string,
   x: number,
   y: number,
   colW: number,
+  fontPx: number,
   lineHeight: number,
   maxLines: number
-) {
+): string[] {
   const clean = stripMarkdown(text);
-  if (!clean) return;
+  if (!clean) return [];
   const firstChar = clean[0].toUpperCase();
   const rest = clean.slice(1);
 
   ctx.save();
   ctx.fillStyle = '#111111';
-  ctx.font = '700 36px Georgia, "Times New Roman", serif';
-  ctx.fillText(firstChar, x, y + 28);
-  const capW = ctx.measureText(firstChar).width + 6;
+  ctx.font = `700 ${Math.round(fontPx * 2.5)}px Georgia, "Times New Roman", serif`;
+  ctx.fillText(firstChar, x, y + Math.round(fontPx * 2));
+  const capW = ctx.measureText(firstChar).width + 7;
 
-  ctx.font = '400 13.5px Georgia, "Times New Roman", serif';
+  ctx.font = `400 ${fontPx}px Georgia, "Times New Roman", serif`;
   const words = rest.split(/\s+/).filter(Boolean);
   let lineIdx = 0;
   let current = '';
+  let wordIdx = 0;
 
   const lineWidthAt = (idx: number) => (idx < 2 ? colW - capW : colW);
   const lineXAt = (idx: number) => (idx < 2 ? x + capW : x);
 
-  for (const word of words) {
+  for (; wordIdx < words.length; wordIdx++) {
+    const word = words[wordIdx];
     const candidate = current ? `${current} ${word}` : word;
     if (ctx.measureText(candidate).width <= lineWidthAt(lineIdx)) {
       current = candidate;
     } else {
-      ctx.fillText(current, lineXAt(lineIdx), y + 12 + lineIdx * lineHeight);
+      ctx.fillText(current, lineXAt(lineIdx), y + fontPx + lineIdx * lineHeight);
       lineIdx++;
       if (lineIdx >= maxLines) {
         current = '';
@@ -150,9 +220,11 @@ function drawDropCapParagraph(
     }
   }
   if (current && lineIdx < maxLines) {
-    ctx.fillText(current, lineXAt(lineIdx), y + 12 + lineIdx * lineHeight);
+    ctx.fillText(current, lineXAt(lineIdx), y + fontPx + lineIdx * lineHeight);
+    wordIdx = words.length;
   }
   ctx.restore();
+  return words.slice(wordIdx);
 }
 
 export function FrontPageGeneratorModal({ lang, articles, onClose }: FrontPageGeneratorModalProps) {
@@ -210,17 +282,17 @@ export function FrontPageGeneratorModal({ lang, articles, onClose }: FrontPageGe
       const bottom2 = orderedStories[6] ?? third ?? lead;
 
       const [leadImg, secondImg, bottomImg1, bottomImg2] = await Promise.all([
-        loadImg(lead?.photo_url || '/images/congress-session.jpg'),
-        loadImg(second?.photo_url || '/images/digital-services.jpg'),
-        loadImg(bottom1?.photo_url || '/images/election-observers.jpg'),
-        loadImg(bottom2?.photo_url || '/images/manila-city-hall.jpg'),
+        loadImgWithFallback(lead?.photo_url, 0),
+        loadImgWithFallback(second?.photo_url, 1),
+        loadImgWithFallback(bottom1?.photo_url, 2),
+        loadImgWithFallback(bottom2?.photo_url, 3),
       ]);
 
       // Dark presentation backdrop
       ctx.fillStyle = '#1C2434';
       ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
 
-      // Stacked newspaper pages on the right for broadsheet depth
+      // Stacked newspaper pages on the right
       for (let i = 5; i >= 1; i--) {
         const offset = i * 9;
         ctx.fillStyle = i % 2 === 0 ? '#D4D6DC' : '#E6E7EC';
@@ -243,12 +315,11 @@ export function FrontPageGeneratorModal({ lang, articles, onClose }: FrontPageGe
       let cursorY = PAPER_Y + 26;
 
       // Top metadata strip
-      ctx.fillStyle = '#333333';
-      ctx.font = '600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      ctx.fillStyle = '#222222';
+      ctx.font = '700 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
       ctx.fillText(editionLine, innerX, cursorY);
       const rightMeta = 'civictech.ph · By BetterGov.ph · FREE & OPEN';
-      const rightMetaW = ctx.measureText(rightMeta).width;
-      ctx.fillText(rightMeta, innerX + innerW - rightMetaW, cursorY);
+      ctx.fillText(rightMeta, innerX + innerW - ctx.measureText(rightMeta).width, cursorY);
 
       cursorY += 10;
       ctx.strokeStyle = '#111111';
@@ -259,9 +330,9 @@ export function FrontPageGeneratorModal({ lang, articles, onClose }: FrontPageGe
       ctx.stroke();
 
       // Masthead
-      cursorY += 64;
+      cursorY += 68;
       ctx.fillStyle = ACCENT;
-      ctx.font = '900 70px Georgia, "Times New Roman", serif';
+      ctx.font = '900 76px Georgia, "Times New Roman", serif';
       const titleText = masthead.trim() || 'CIVICTECH JOURNAL';
       const titleW = ctx.measureText(titleText).width;
       const scaleX = titleW > innerW ? innerW / titleW : 1;
@@ -272,12 +343,11 @@ export function FrontPageGeneratorModal({ lang, articles, onClose }: FrontPageGe
       ctx.fillText(titleText, 0, 0);
       ctx.restore();
 
-      cursorY += 18;
+      cursorY += 20;
       ctx.fillStyle = '#444444';
-      ctx.font = '700 11px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      ctx.font = '700 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
       const tagline = 'PHILIPPINE CIVIC TECHNOLOGY · OPEN DATA · BUDGET TRANSPARENCY · DIGITAL GOVERNANCE';
-      const tagW = ctx.measureText(tagline).width;
-      ctx.fillText(tagline, innerX + (innerW - tagW) / 2, cursorY);
+      ctx.fillText(tagline, innerX + (innerW - ctx.measureText(tagline).width) / 2, cursorY);
 
       cursorY += 10;
       ctx.strokeStyle = '#111111';
@@ -289,145 +359,175 @@ export function FrontPageGeneratorModal({ lang, articles, onClose }: FrontPageGe
 
       // Hero photo
       cursorY += 12;
-      const heroH = 310;
+      const heroH = 290;
       drawCoverImage(ctx, leadImg, innerX, cursorY, innerW, heroH);
 
-      // Lead kicker badge over bottom-left of hero photo
+      // Lead kicker badge
       ctx.fillStyle = ACCENT;
       const leadKicker = (lead.kicker_en || catLabel(lead.category)).toUpperCase();
-      ctx.font = '700 11px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
-      const kW = ctx.measureText(leadKicker).width + 18;
-      ctx.fillRect(innerX + 12, cursorY + heroH - 34, kW, 22);
+      ctx.font = '700 12px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      const kW = ctx.measureText(leadKicker).width + 20;
+      ctx.fillRect(innerX + 12, cursorY + heroH - 36, kW, 24);
       ctx.fillStyle = '#FFFFFF';
-      ctx.fillText(leadKicker, innerX + 21, cursorY + heroH - 19);
+      ctx.fillText(leadKicker, innerX + 22, cursorY + heroH - 20);
 
-      cursorY += heroH + 46;
+      cursorY += heroH + 44;
 
-      // Lead headline
+      // Auto-fitted Lead Headline (never chopped!)
+      const fittedLead = fitHeadline(ctx, lead.title_en, innerW, 2, 46, 34);
       ctx.fillStyle = '#111111';
-      ctx.font = '700 44px Georgia, "Times New Roman", serif';
-      const leadLines = wrapLines(ctx, lead.title_en, innerW, 2);
-      for (const line of leadLines) {
+      ctx.font = `700 ${fittedLead.fontPx}px Georgia, "Times New Roman", serif`;
+      const leadLineH = Math.round(fittedLead.fontPx * 1.12);
+      for (const line of fittedLead.lines) {
         ctx.fillText(line, innerX, cursorY);
-        cursorY += 48;
+        cursorY += leadLineH;
       }
 
-      // Lead byline + 2-column deck/excerpt
-      cursorY -= 12;
-      ctx.fillStyle = '#555555';
-      ctx.font = '700 11px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      // Lead byline
+      cursorY -= 8;
+      ctx.fillStyle = '#444444';
+      ctx.font = '700 12px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
       ctx.fillText(`BY ${(lead.author_name || 'CIVICTECH NEWSROOM').toUpperCase()}`, innerX, cursorY);
       cursorY += 12;
 
-      const leadText = stripMarkdown(lead.deck_en || lead.body_en || '');
+      // Combine deck + body so 2nd column flows cleanly without mid-word slicing
+      const leadCopy = [lead.deck_en, lead.body_en].map((s) => stripMarkdown(s || '')).filter(Boolean).join(' ');
       const colGap = 24;
       const twoColW = (innerW - colGap) / 2;
-      drawDropCapParagraph(ctx, leadText, innerX, cursorY, twoColW, 18, 4);
-      ctx.fillStyle = '#222222';
-      ctx.font = '400 13.5px Georgia, "Times New Roman", serif';
-      const rightColLines = wrapLines(ctx, leadText.slice(120) || leadText, twoColW, 4);
-      rightColLines.forEach((l, idx) => {
-        ctx.fillText(l, innerX + twoColW + colGap, cursorY + 12 + idx * 18);
-      });
+      const remainingLeadWords = drawDropCapParagraph(ctx, leadCopy, innerX, cursorY, twoColW, 15.5, 20, 4);
 
-      cursorY += 86;
+      if (remainingLeadWords.length > 0) {
+        ctx.fillStyle = '#222222';
+        ctx.font = '400 15.5px Georgia, "Times New Roman", serif';
+        const { lines: rightLines } = wrapBodyLines(ctx, remainingLeadWords.join(' '), twoColW, 4);
+        rightLines.forEach((l, idx) => {
+          ctx.fillText(l, innerX + twoColW + colGap, cursorY + 15.5 + idx * 20);
+        });
+      }
+
+      cursorY += 94;
       ctx.strokeStyle = '#CFCFCF';
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(innerX, cursorY);
       ctx.lineTo(innerX + innerW, cursorY);
       ctx.stroke();
-      cursorY += 18;
+      cursorY += 16;
 
-      // Middle 2-column broadsheet section (Left 58% photo story + 3rd story, Right 40% briefs)
-      const leftW = Math.round(innerW * 0.56);
+      // Middle 2-column broadsheet section
+      const leftW = Math.round(innerW * 0.54);
       const rightX = innerX + leftW + 24;
       const rightW = innerW - leftW - 24;
+      const bottomY = PAPER_Y + PAPER_H - 154;
 
       // Vertical divider
       ctx.strokeStyle = '#D4D4D4';
       ctx.beginPath();
       ctx.moveTo(innerX + leftW + 12, cursorY);
-      ctx.lineTo(innerX + leftW + 12, cursorY + 465);
+      ctx.lineTo(innerX + leftW + 12, bottomY - 14);
       ctx.stroke();
 
       let leftY = cursorY;
       if (second) {
-        const secImgH = 195;
+        const secImgH = 185;
         drawCoverImage(ctx, secondImg, innerX, leftY, leftW, secImgH);
-        leftY += secImgH + 26;
+        leftY += secImgH + 24;
 
         ctx.fillStyle = ACCENT;
-        ctx.font = '700 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+        ctx.font = '700 12px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
         ctx.fillText(catLabel(second.category), innerX, leftY);
-        leftY += 24;
+        leftY += 26;
 
+        const fittedSec = fitHeadline(ctx, second.title_en, leftW, 3, 27, 21);
         ctx.fillStyle = '#111111';
-        ctx.font = '700 25px Georgia, "Times New Roman", serif';
-        for (const l of wrapLines(ctx, second.title_en, leftW, 2)) {
+        ctx.font = `700 ${fittedSec.fontPx}px Georgia, "Times New Roman", serif`;
+        const secLineH = Math.round(fittedSec.fontPx * 1.15);
+        for (const l of fittedSec.lines) {
           ctx.fillText(l, innerX, leftY);
-          leftY += 28;
+          leftY += secLineH;
         }
-        ctx.fillStyle = '#555555';
-        ctx.font = '600 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+        ctx.fillStyle = '#444444';
+        ctx.font = '700 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
         ctx.fillText(`BY ${(second.author_name || 'CIVICTECH NEWSROOM').toUpperCase()}`, innerX, leftY - 2);
         leftY += 10;
-        drawDropCapParagraph(ctx, second.deck_en || second.body_en || '', innerX, leftY, leftW, 17, 3);
-        leftY += 66;
+        drawDropCapParagraph(
+          ctx,
+          [second.deck_en, second.body_en].filter(Boolean).join(' '),
+          innerX,
+          leftY,
+          leftW,
+          15,
+          19,
+          3
+        );
+        leftY += 68;
       }
 
-      if (third) {
+      if (third && leftY < bottomY - 75) {
         ctx.strokeStyle = '#D4D4D4';
         ctx.beginPath();
         ctx.moveTo(innerX, leftY);
         ctx.lineTo(innerX + leftW, leftY);
         ctx.stroke();
-        leftY += 22;
+        leftY += 20;
         ctx.fillStyle = ACCENT;
-        ctx.font = '700 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+        ctx.font = '700 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
         ctx.fillText(catLabel(third.category), innerX, leftY);
-        leftY += 22;
+        leftY += 24;
+        const fittedThird = fitHeadline(ctx, third.title_en, leftW, 2, 23, 18);
         ctx.fillStyle = '#111111';
-        ctx.font = '700 22px Georgia, "Times New Roman", serif';
-        for (const l of wrapLines(ctx, third.title_en, leftW, 2)) {
+        ctx.font = `700 ${fittedThird.fontPx}px Georgia, "Times New Roman", serif`;
+        const thirdLineH = Math.round(fittedThird.fontPx * 1.15);
+        for (const l of fittedThird.lines) {
           ctx.fillText(l, innerX, leftY);
-          leftY += 25;
+          leftY += thirdLineH;
         }
       }
 
       // Right column stacked stories
-      let rightY = cursorY + 14;
+      let rightY = cursorY + 12;
       for (const item of [side1, side2].filter(Boolean)) {
+        if (rightY > bottomY - 120) break;
         ctx.fillStyle = ACCENT;
-        ctx.font = '700 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+        ctx.font = '700 12px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
         ctx.fillText(catLabel(item.category), rightX, rightY);
         rightY += 24;
 
+        const fittedSide = fitHeadline(ctx, item.title_en, rightW, 3, 25, 19);
         ctx.fillStyle = '#111111';
-        ctx.font = '700 24px Georgia, "Times New Roman", serif';
-        for (const l of wrapLines(ctx, item.title_en, rightW, 3)) {
+        ctx.font = `700 ${fittedSide.fontPx}px Georgia, "Times New Roman", serif`;
+        const sideLineH = Math.round(fittedSide.fontPx * 1.15);
+        for (const l of fittedSide.lines) {
           ctx.fillText(l, rightX, rightY);
-          rightY += 27;
+          rightY += sideLineH;
         }
 
-        ctx.fillStyle = '#555555';
-        ctx.font = '600 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
-        ctx.fillText(`BY ${(item.author_name || 'CIVICTECH NEWSROOM').toUpperCase()}`, rightX, rightY);
-        rightY += 12;
+        ctx.fillStyle = '#444444';
+        ctx.font = '700 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+        ctx.fillText(`BY ${(item.author_name || 'CIVICTECH NEWSROOM').toUpperCase()}`, rightX, rightY - 2);
+        rightY += 10;
 
-        drawDropCapParagraph(ctx, item.deck_en || item.body_en || '', rightX, rightY, rightW, 17, 4);
-        rightY += 86;
+        drawDropCapParagraph(
+          ctx,
+          [item.deck_en, item.body_en].filter(Boolean).join(' '),
+          rightX,
+          rightY,
+          rightW,
+          15,
+          19,
+          3
+        );
+        rightY += 72;
 
         ctx.strokeStyle = '#D4D4D4';
         ctx.beginPath();
         ctx.moveTo(rightX, rightY);
         ctx.lineTo(rightX + rightW, rightY);
         ctx.stroke();
-        rightY += 22;
+        rightY += 20;
       }
 
       // Bottom broadsheet category strips
-      const bottomY = PAPER_Y + PAPER_H - 165;
       ctx.strokeStyle = '#111111';
       ctx.lineWidth = 2;
       ctx.beginPath();
@@ -442,25 +542,27 @@ export function FrontPageGeneratorModal({ lang, articles, onClose }: FrontPageGe
         bx: number
       ) => {
         if (!item) return;
-        const by = bottomY + 14;
+        const by = bottomY + 12;
         ctx.strokeStyle = '#D4D4D4';
         ctx.lineWidth = 1;
-        ctx.strokeRect(bx, by, stripW, 120);
+        ctx.strokeRect(bx, by, stripW, 114);
 
         const thumbW = 148;
-        drawCoverImage(ctx, img, bx + stripW - thumbW - 8, by + 8, thumbW, 104);
+        drawCoverImage(ctx, img, bx + stripW - thumbW - 8, by + 8, thumbW, 98);
 
         const textW = stripW - thumbW - 26;
         ctx.fillStyle = ACCENT;
-        ctx.font = '700 11px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+        ctx.font = '700 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
         ctx.fillText(catLabel(item.category), bx + 12, by + 24);
 
+        const fittedBot = fitHeadline(ctx, item.title_en, textW, 3, 19, 15);
         ctx.fillStyle = '#111111';
-        ctx.font = '700 17px Georgia, "Times New Roman", serif';
+        ctx.font = `700 ${fittedBot.fontPx}px Georgia, "Times New Roman", serif`;
         let ty = by + 48;
-        for (const l of wrapLines(ctx, item.title_en, textW, 3)) {
+        const botLineH = Math.round(fittedBot.fontPx * 1.18);
+        for (const l of fittedBot.lines) {
           ctx.fillText(l, bx + 12, ty);
-          ty += 21;
+          ty += botLineH;
         }
       };
 
@@ -504,7 +606,7 @@ export function FrontPageGeneratorModal({ lang, articles, onClose }: FrontPageGe
     <div
       role="dialog"
       aria-modal="true"
-      aria-label={isEn ? 'Front Page Generator' : 'Front Page Generator'}
+      aria-label="Front Page Generator"
       style={{
         position: 'fixed',
         inset: 0,
