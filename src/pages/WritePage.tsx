@@ -4,6 +4,7 @@ import { Footer } from '../components/Footer';
 import { ArticleAuthorTransfer } from '../components/ArticleAuthorTransfer';
 import { MediaLibraryModal } from '../components/MediaLibraryModal';
 import { RichBody } from '../components/RichBody';
+import { SeederPanel } from '../components/SeederPanel';
 import { SiteHeader } from '../components/SiteHeader';
 import { CATEGORIES, type CategorySlug } from '../data/articles';
 import { clearCachedD1Articles } from '../data/articlesCache';
@@ -37,7 +38,7 @@ interface D1ArticleRow {
   created_at: string;
 }
 
-export type WriteTab = 'write' | 'archive';
+export type WriteTab = 'write' | 'archive' | 'seeder';
 export type ArchiveFilter = 'all' | 'pending_review' | 'ready_to_publish' | 'draft' | 'published';
 
 interface WritePageProps {
@@ -202,10 +203,14 @@ function WriteStudio({
   const isAllowed = canCreateOrEdit || isReviewer;
 
   useEffect(() => {
-    if (isReviewer) {
+    setActiveTab(initialTab);
+  }, [initialTab]);
+
+  useEffect(() => {
+    if (isReviewer && activeTab === 'write') {
       setActiveTab('archive');
     }
-  }, [isReviewer]);
+  }, [isReviewer, activeTab]);
 
   useEffect(() => {
     if (!editingSlug && canReview) {
@@ -682,41 +687,43 @@ function WriteStudio({
               + {isEn ? 'New article' : 'Bagong artikulo'}
             </button>
           )}
-          {canCreateOrEdit && (
+          {isAllowed && (
             <div
               className="write-tabs"
               role="tablist"
               aria-label={isEn ? 'Newsroom mode' : 'Mode ng Newsroom'}
             >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'write'}
-              onClick={() => {
-                setActiveTab('write');
-                onRouteTabChange?.('write');
-              }}
-              style={{
-                minHeight: 40,
-                padding: '0 18px',
-                border: 'none',
-                background: activeTab === 'write' ? ACCENT : '#fff',
-                color: activeTab === 'write' ? '#fff' : '#111',
-                fontFamily: 'inherit',
-                fontSize: 13,
-                fontWeight: 600,
-                whiteSpace: 'nowrap',
-                cursor: 'pointer',
-              }}
-            >
-              {editingSlug
-                ? isEn
-                  ? 'Editor'
-                  : 'Editor'
-                : isEn
-                  ? 'Write'
-                  : 'Sumulat'}
-            </button>
+            {canCreateOrEdit && (
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'write'}
+                onClick={() => {
+                  setActiveTab('write');
+                  onRouteTabChange?.('write');
+                }}
+                style={{
+                  minHeight: 40,
+                  padding: '0 18px',
+                  border: 'none',
+                  background: activeTab === 'write' ? ACCENT : '#fff',
+                  color: activeTab === 'write' ? '#fff' : '#111',
+                  fontFamily: 'inherit',
+                  fontSize: 13,
+                  fontWeight: 600,
+                  whiteSpace: 'nowrap',
+                  cursor: 'pointer',
+                }}
+              >
+                {editingSlug
+                  ? isEn
+                    ? 'Editor'
+                    : 'Editor'
+                  : isEn
+                    ? 'Write'
+                    : 'Sumulat'}
+              </button>
+            )}
             <button
               type="button"
               role="tab"
@@ -730,7 +737,7 @@ function WriteStudio({
                 minHeight: 40,
                 padding: '0 18px',
                 border: 'none',
-                borderLeft: '1px solid #111',
+                borderLeft: canCreateOrEdit ? '1px solid #111' : 'none',
                 background: activeTab === 'archive' ? ACCENT : '#fff',
                 color: activeTab === 'archive' ? '#fff' : '#111',
                 fontFamily: 'inherit',
@@ -741,6 +748,31 @@ function WriteStudio({
               }}
             >
               {isEn ? `Archive (${articles.length})` : `Arkibo (${articles.length})`}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'seeder'}
+              disabled={transferringAuthor}
+              onClick={() => {
+                setActiveTab('seeder');
+                onRouteTabChange?.('seeder');
+              }}
+              style={{
+                minHeight: 40,
+                padding: '0 18px',
+                border: 'none',
+                borderLeft: '1px solid #111',
+                background: activeTab === 'seeder' ? ACCENT : '#fff',
+                color: activeTab === 'seeder' ? '#fff' : '#111',
+                fontFamily: 'inherit',
+                fontSize: 13,
+                fontWeight: 600,
+                whiteSpace: 'nowrap',
+                cursor: 'pointer',
+              }}
+            >
+              Seeder
             </button>
           </div>
           )}
@@ -1398,6 +1430,8 @@ function WriteStudio({
             )}
           </div>
         </form>
+      ) : activeTab === 'seeder' ? (
+        <SeederPanel lang={lang} getToken={getToken} />
       ) : (
         <section aria-label={isEn ? 'Newsroom Archive' : 'Arkibo ng Newsroom'}>
           <div

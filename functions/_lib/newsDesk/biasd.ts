@@ -14,6 +14,7 @@ export interface StorySummary {
   outlets: string[];
   outletCount: number;
   lastSeenAt: string;
+  entities?: string[];
 }
 
 export interface StoryArticle {
@@ -46,6 +47,7 @@ function toSummary(row: unknown): StorySummary | null {
   const headline = str(r.headline);
   if (!storyId || !headline) return null;
   const outlets = Array.isArray(r.outlet) ? r.outlet.map(str).filter(Boolean) : [];
+  const entities = Array.isArray(r.entity_label) ? r.entity_label.map(str).filter(Boolean) : [];
   return {
     storyId,
     headline,
@@ -53,6 +55,7 @@ function toSummary(row: unknown): StorySummary | null {
     outlets,
     outletCount: typeof r.outlet_count === 'number' ? r.outlet_count : outlets.length,
     lastSeenAt: str(r.last_seen_at),
+    ...(entities.length > 0 ? { entities } : {}),
   };
 }
 
@@ -68,6 +71,46 @@ export async function fetchRecentStories(fetchImpl: FetchLike, hours: number, no
       const seen = Date.parse(s.lastSeenAt);
       return Number.isFinite(seen) && seen >= cutoff;
     });
+}
+
+/**
+ * Paginates `story/recent` using `offset` until the full `hours` window (e.g. 48h)
+ * is covered or `maxPages` is reached, deduplicating by `storyId`.
+ */
+export async function fetchRecentStoriesWindow(
+  fetchImpl: FetchLike,
+  hours = 48,
+  now = Date.now(),
+  maxPages = 8
+): Promise<StorySummary[]> {
+  const cutoff = now - hours * 3_600_000;
+  const seenIds = new Set<string>();
+  const collected: StorySummary[] = [];
+
+  for (let page = 0; page < maxPages; page++) {
+    const offset = page * 100;
+    const data = (await getJson(fetchImpl, `${BIASD_API}/story/recent?limit=100&offset=${offset}`)) as { row?: unknown };
+    if (!Array.isArray(data?.row)) throw new Error('biasd.news story list had an unexpected shape.');
+    const rows = data.row.map(toSummary).filter((s): s is StorySummary => s !== null);
+    if (rows.length === 0) break;
+
+    let reachedCutoff = false;
+    for (const story of rows) {
+      const ts = Date.parse(story.lastSeenAt);
+      if (!Number.isFinite(ts) || ts < cutoff) {
+        reachedCutoff = true;
+        continue;
+      }
+      if (!seenIds.has(story.storyId)) {
+        seenIds.add(story.storyId);
+        collected.push(story);
+      }
+    }
+
+    if (reachedCutoff || data.row.length < 100) break;
+  }
+
+  return collected.sort((a, b) => Date.parse(b.lastSeenAt) - Date.parse(a.lastSeenAt));
 }
 
 /** Only http(s) links from the outlets are kept; anything else is dropped. */
