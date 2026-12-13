@@ -97,6 +97,18 @@ test('seeder filter strictly rejects off-beat noise, crime, sports, showbiz, wea
     story({ storyId: 'ok-noah', headline: 'Project NOAH open data portal adds real-time typhoon flood maps', category: 'technology' })
   );
   assert.equal(noah.accepted, true);
+
+  // Real Tagalog/English 2027 budget & Unified 911 stories
+  for (const [headline, expectedCat] of [
+    ['Budget talks to resume Sunday; lawmakers brace for contentious allocations', 'budget'],
+    ['P20.86B badyet sa El Nino igigiit ng Kamara; pagbabago sa budget ‘di insertions', 'budget'],
+    ['Pagbabago ng Kamara sa 2027 budget, mandato ng Konstitusyon at hindi ‘insertions’ — Rep. Rodriguez', 'budget'],
+    ['Samsung, NGA 911 sign deal to integrate rugged hardware into Unified 911', 'digital-services'],
+  ] as const) {
+    const res = evaluateStoryForSeeder(story({ storyId: `real-${expectedCat}`, headline, category: 'politics' }));
+    assert.equal(res.accepted, true, `Expected "${headline}" to be accepted`);
+    assert.equal(res.match.category, expectedCat);
+  }
 });
 
 test('fetchRecentStoriesWindow paginates up to 48 hours and deduplicates stories', async () => {

@@ -4698,6 +4698,51 @@
     "website": "https://pcij.org"
   },
   {
+    "slug": "peoples-budget-coalition",
+    "kind": "cso",
+    "title": "People's Budget Coalition",
+    "summary": "Nationwide coalition of civil society organizations, policy institutes, and youth advocates scrutinizing the national budget, flagging unvetted insertions, and campaigning for an Open Bicam.",
+    "status": "stable",
+    "sectors": [
+      "Transparency & Procurement",
+      "Elections & Governance"
+    ],
+    "legacySectors": [
+      "Transparency & Procurement",
+      "Elections & Governance"
+    ],
+    "tags": [
+      "National Budget",
+      "Open Bicam",
+      "Fiscal Accountability"
+    ],
+    "maintainers": [],
+    "dateAdded": "2026-12-13",
+    "website": "https://peoplesbudget.ph"
+  },
+  {
+    "slug": "qadena-foundation",
+    "kind": "cso",
+    "title": "Qadena Foundation",
+    "summary": "Philippine non-profit building open-source public layer-1 blockchain infrastructure for LGU transparency, verifiable public records, and fiscal accountability.",
+    "status": "beta",
+    "sectors": [
+      "Transparency & Procurement",
+      "Government Services"
+    ],
+    "legacySectors": [
+      "Transparency & Procurement",
+      "Government Services"
+    ],
+    "tags": [
+      "Open Source",
+      "Public Ledger",
+      "LGU Transparency"
+    ],
+    "maintainers": [],
+    "dateAdded": "2026-12-13"
+  },
+  {
     "slug": "right-to-know-right-now",
     "kind": "cso",
     "title": "Right to Know, Right Now! Coalition",
@@ -4721,6 +4766,29 @@
     "website": "https://www.foi.gov.ph"
   },
   {
+    "slug": "social-watch-philippines",
+    "kind": "cso",
+    "title": "Social Watch Philippines",
+    "summary": "Civil society network leading the Alternative Budget Initiative (ABI) to monitor public resource allocation, social development spending, and budget transparency.",
+    "status": "stable",
+    "sectors": [
+      "Transparency & Procurement",
+      "Social & Welfare"
+    ],
+    "legacySectors": [
+      "Transparency & Procurement",
+      "Social & Welfare"
+    ],
+    "tags": [
+      "Alternative Budget Initiative",
+      "Public Finance",
+      "Social Protection"
+    ],
+    "maintainers": [],
+    "dateAdded": "2026-12-13",
+    "website": "https://socialwatchphilippines.weebly.com"
+  },
+  {
     "slug": "vera-files",
     "kind": "cso",
     "title": "VERA Files",
@@ -4742,5 +4810,28 @@
     "maintainers": [],
     "dateAdded": "2026-11-27",
     "website": "https://verafiles.org"
+  },
+  {
+    "slug": "wesolve-foundation",
+    "kind": "cso",
+    "title": "WeSolve Foundation",
+    "summary": "Civil society organization advancing open government reforms, public finance innovation, and youth participation in budget oversight.",
+    "status": "stable",
+    "sectors": [
+      "Transparency & Procurement",
+      "Elections & Governance"
+    ],
+    "legacySectors": [
+      "Transparency & Procurement",
+      "Elections & Governance"
+    ],
+    "tags": [
+      "Open Government",
+      "Budget Oversight",
+      "Youth"
+    ],
+    "maintainers": [],
+    "dateAdded": "2026-12-13",
+    "website": "https://wesolve.ph"
   }
 ]
