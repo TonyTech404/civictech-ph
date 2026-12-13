@@ -4,6 +4,7 @@ import * as articles from '../functions/api/articles';
 import * as banners from '../functions/api/banners';
 import * as bookmarks from '../functions/api/bookmarks';
 import * as contact from '../functions/api/contact';
+import * as directory from '../functions/api/directory';
 import * as keys from '../functions/api/keys';
 import * as mcp from '../functions/api/mcp';
 import * as media from '../functions/api/media';
@@ -48,6 +49,7 @@ const routes: Record<string, Record<string, Handler>> = {
   '/api/banners': { GET: banners.onRequestGet, PUT: banners.onRequestPut },
   '/api/bookmarks': { GET: bookmarks.onRequestGet, POST: bookmarks.onRequestPost, DELETE: bookmarks.onRequestDelete },
   '/api/contact': { POST: contact.onRequestPost },
+  '/api/directory': { GET: directory.onRequestGet, POST: directory.onRequestPost, PATCH: directory.onRequestPatch, DELETE: directory.onRequestDelete },
   '/api/keys': { GET: keys.onRequestGet, POST: keys.onRequestPost, DELETE: keys.onRequestDelete },
   '/api/mcp': { GET: mcp.onRequestGet, POST: mcp.onRequestPost, OPTIONS: mcp.onRequestOptions },
   '/api/media': { GET: media.onRequestGet },

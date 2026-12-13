@@ -1,14 +1,18 @@
-import { useMemo, useState, type FormEvent, type MouseEvent } from 'react';
+import { useAuth, useUser } from '@clerk/react';
+import { useCallback, useEffect, useMemo, useState, type FormEvent, type MouseEvent } from 'react';
+import { DirectoryAdminPanel } from '../components/DirectoryAdminPanel';
 import { Footer } from '../components/Footer';
 import { SiteHeader } from '../components/SiteHeader';
+import { Turnstile } from '../components/Turnstile';
 import { type CategorySlug } from '../data/articles';
 import { DIRECTORY_ENTRIES } from '../data/directory';
 import { SECTOR_LABELS, TRANSLATIONS, type Lang } from '../data/i18n';
 import type { InfoPageSlug } from '../data/infoPages';
+import type { DirectoryEntry } from '../data/schema';
 import { SECTORS, type Sector } from '../data/sectors';
 
 const ACCENT = '#0A44BD';
-const GITHUB_NEW_ISSUE_URL = 'https://github.com/bettergovph/civictech-ph/issues/new';
+const HAS_CLERK = Boolean(import.meta.env.VITE_CLERK_PUBLISHABLE_KEY);
 
 interface SubmitPageProps {
   lang: Lang;
@@ -18,6 +22,20 @@ interface SubmitPageProps {
   onOpenSubmit: (hash?: string) => void;
   onOpenCategory: (slug: CategorySlug) => void;
   onOpenInfo: (slug: InfoPageSlug) => void;
+}
+
+function ClerkAuthBridge({
+  onAuthChange,
+}: {
+  onAuthChange: (info: { isSignedIn: boolean; role: string; getToken: () => Promise<string | null> }) => void;
+}) {
+  const { isSignedIn, getToken } = useAuth();
+  const { user } = useUser();
+  const role = String((user?.publicMetadata as { role?: string } | undefined)?.role || '').toLowerCase();
+  useEffect(() => {
+    onAuthChange({ isSignedIn: Boolean(isSignedIn), role, getToken });
+  }, [isSignedIn, role, getToken, onAuthChange]);
+  return null;
 }
 
 export function SubmitPage({
@@ -30,6 +48,16 @@ export function SubmitPage({
   onOpenInfo,
 }: SubmitPageProps) {
   const t = TRANSLATIONS[lang];
+  const isEn = lang === 'en';
+  const [authInfo, setAuthInfo] = useState<{
+    isSignedIn: boolean;
+    role: string;
+    getToken: () => Promise<string | null>;
+  }>({ isSignedIn: false, role: '', getToken: async () => null });
+  const isPrivileged = authInfo.role === 'admin' || authInfo.role === 'editor';
+  const [showDirectAddForm, setShowDirectAddForm] = useState(false);
+
+  const [entries, setEntries] = useState<DirectoryEntry[]>(DIRECTORY_ENTRIES);
   const [kind, setKind] = useState<'Civic Tech Project' | 'Civil Society Organization (CSO)'>(
     'Civic Tech Project'
   );
@@ -44,9 +72,16 @@ export function SubmitPage({
   const [tags, setTags] = useState('');
   const [maintainers, setMaintainers] = useState('');
 
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
+  const [updateTurnstileToken, setUpdateTurnstileToken] = useState('');
+  const [updateTurnstileResetKey, setUpdateTurnstileResetKey] = useState(0);
+  const [submittingCreate, setSubmittingCreate] = useState(false);
+  const [createResult, setCreateResult] = useState<{ text: string; isError?: boolean } | null>(null);
+
   const sortedEntries = useMemo(
-    () => [...DIRECTORY_ENTRIES].sort((a, b) => a.title.localeCompare(b.title)),
-    []
+    () => [...entries].sort((a, b) => a.title.localeCompare(b.title)),
+    [entries]
   );
   const [updateProject, setUpdateProject] = useState(sortedEntries[0]?.slug ?? '');
   const [updateStatus, setUpdateStatus] = useState<
@@ -56,44 +91,143 @@ export function SubmitPage({
   const [updateRepository, setUpdateRepository] = useState('');
   const [updateTitle, setUpdateTitle] = useState('');
   const [updateBody, setUpdateBody] = useState('');
+  const [submittingUpdate, setSubmittingUpdate] = useState(false);
+  const [updateResult, setUpdateResult] = useState<{ text: string; isError?: boolean } | null>(null);
+
+  const reloadDirectory = useCallback(async () => {
+    try {
+      const res = await fetch('/api/directory');
+      if (!res.ok) return;
+      const data = (await res.json()) as { ok?: boolean; entries?: DirectoryEntry[] };
+      if (data?.ok && Array.isArray(data.entries)) {
+        setEntries(data.entries);
+      }
+    } catch {
+      // keep fallback
+    }
+  }, []);
+
+  useEffect(() => {
+    void reloadDirectory();
+  }, [reloadDirectory]);
 
   const handleBackDirectory = (e: MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault();
     onBackDirectory();
   };
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    const params = new URLSearchParams();
-    params.set('template', 'submit-entry.yml');
-    params.set('title', `[Directory]: ${name.trim()}`);
-    params.set('kind', kind);
-    params.set('name', name.trim());
-    params.set('summary', summary.trim());
-    if (description.trim()) params.set('description', description.trim());
-    params.set('status', status);
-    params.set('sector', sector);
-    if (website.trim()) params.set('website', website.trim());
-    if (repository.trim()) params.set('repository', repository.trim());
-    if (license.trim()) params.set('license', license.trim());
-    if (tags.trim()) params.set('tags', tags.trim());
-    if (maintainers.trim()) params.set('maintainers', maintainers.trim());
-
-    window.open(`${GITHUB_NEW_ISSUE_URL}?${params.toString()}`, '_blank', 'noopener,noreferrer');
+    setSubmittingCreate(true);
+    setCreateResult(null);
+    try {
+      const token = authInfo.isSignedIn ? await authInfo.getToken() : null;
+      const res = await fetch('/api/directory', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({
+          action: 'create',
+          kind: kind.includes('CSO') ? 'cso' : 'project',
+          title: name.trim(),
+          summary: summary.trim(),
+          body: description.trim(),
+          status: status.toLowerCase(),
+          sectors: [sector],
+          website: website.trim(),
+          repoUrl: repository.trim(),
+          license: license.trim(),
+          tags: tags.trim(),
+          maintainers: maintainers.trim(),
+          turnstileToken,
+        }),
+      });
+      const data = (await res.json()) as { ok?: boolean; error?: string; mode?: string };
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || `HTTP ${res.status}`);
+      }
+      setName('');
+      setSummary('');
+      setDescription('');
+      setWebsite('');
+      setRepository('');
+      setLicense('');
+      setTags('');
+      setMaintainers('');
+      setTurnstileToken('');
+      setTurnstileResetKey((k) => k + 1);
+      setCreateResult({
+        text:
+          data.mode === 'direct'
+            ? isEn
+              ? 'Published directly to the Civic Tools & CSO directory.'
+              : 'Direktang nai-publish sa direktoryo ng Civic Tools & CSO.'
+            : isEn
+              ? 'Submitted! Your entry is now queued for admin approval.'
+              : 'Naipadala na! Nakapila ito para sa pag-apruba ng admin.',
+      });
+    } catch (err) {
+      setCreateResult({
+        text: err instanceof Error ? err.message : 'Submission failed.',
+        isError: true,
+      });
+    } finally {
+      setSubmittingCreate(false);
+    }
   };
 
-  const handleUpdateSubmit = (e: FormEvent) => {
+  const handleUpdateSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    const params = new URLSearchParams();
-    params.set('template', 'post-update.yml');
-    params.set('title', `Post an update: ${updateTitle.trim()}`);
-    params.set('project', updateProject);
-    params.set('status', updateStatus);
-    if (updateWebsite.trim()) params.set('website', updateWebsite.trim());
-    if (updateRepository.trim()) params.set('repository', updateRepository.trim());
-    params.set('body', updateBody.trim());
-
-    window.open(`${GITHUB_NEW_ISSUE_URL}?${params.toString()}`, '_blank', 'noopener,noreferrer');
+    setSubmittingUpdate(true);
+    setUpdateResult(null);
+    try {
+      const token = authInfo.isSignedIn ? await authInfo.getToken() : null;
+      const res = await fetch('/api/directory', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({
+          action: 'update',
+          targetSlug: updateProject,
+          status: updateStatus === 'No change' ? undefined : updateStatus.toLowerCase(),
+          website: updateWebsite.trim() || undefined,
+          repoUrl: updateRepository.trim() || undefined,
+          changeNote: `${updateTitle.trim() ? `${updateTitle.trim()}: ` : ''}${updateBody.trim()}`,
+          turnstileToken: updateTurnstileToken,
+        }),
+      });
+      const data = (await res.json()) as { ok?: boolean; error?: string; mode?: string };
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || `HTTP ${res.status}`);
+      }
+      setUpdateWebsite('');
+      setUpdateRepository('');
+      setUpdateTitle('');
+      setUpdateBody('');
+      setUpdateTurnstileToken('');
+      setUpdateTurnstileResetKey((k) => k + 1);
+      setUpdateResult({
+        text:
+          data.mode === 'direct'
+            ? isEn
+              ? 'Updated directly in the Civic Tools & CSO directory.'
+              : 'Direktang na-update sa direktoryo ng Civic Tools & CSO.'
+            : isEn
+              ? 'Change request submitted! It is now queued for admin approval.'
+              : 'Naipadala na ang kahilingan sa pagbabago para sa pag-apruba ng admin.',
+      });
+    } catch (err) {
+      setUpdateResult({
+        text: err instanceof Error ? err.message : 'Update request failed.',
+        isError: true,
+      });
+    } finally {
+      setSubmittingUpdate(false);
+    }
   };
 
   const inputStyle = {
@@ -119,6 +253,7 @@ export function SubmitPage({
 
   return (
     <div style={{ fontFamily: 'var(--font-sans)', color: '#111', background: '#fff' }}>
+      {HAS_CLERK && <ClerkAuthBridge onAuthChange={setAuthInfo} />}
       <SiteHeader
         lang={lang}
         onLangChange={onLangChange}
@@ -127,43 +262,85 @@ export function SubmitPage({
         onOpenCivicTools={onBackDirectory}
       />
 
-      <main id="main-content" className="directory-main" style={{ maxWidth: 760, margin: '0 auto', padding: '40px 24px 72px' }}>
+      <main id="main-content" className="directory-main" style={{ maxWidth: 1100, margin: '0 auto', padding: '40px 24px 72px' }}>
         <p style={{ margin: '0 0 20px', fontSize: 13 }}>
           <a href="/civictools" onClick={handleBackDirectory} style={{ color: ACCENT, fontWeight: 600 }}>
             {t.submit.backToDirectory}
           </a>
         </p>
 
-        <div className="category-desk-band" style={{ marginBottom: 28 }}>
-          <p
-            style={{
-              margin: '0 0 10px',
-              fontSize: 12,
-              fontWeight: 600,
-              letterSpacing: '0.12em',
-              textTransform: 'uppercase',
-              color: ACCENT,
-            }}
-          >
-            {t.submit.kicker}
-          </p>
-          <h1
-            className="directory-title"
-            style={{
-              margin: 0,
-              fontFamily: 'var(--font-sans)',
-              fontWeight: 600,
-              fontSize: 35,
-              lineHeight: 1.1,
-            }}
-          >
-            {t.submit.title}
-          </h1>
-          <p style={{ margin: '12px 0 0', fontSize: 16, lineHeight: 1.5, color: '#444' }}>
-            {t.submit.lead}
-          </p>
-          <p style={{ margin: '8px 0 0', fontSize: 13, color: '#666' }}>{t.submit.note}</p>
+        <div
+          className="category-desk-band"
+          style={{
+            marginBottom: 28,
+            display: 'flex',
+            flexWrap: 'wrap',
+            justifyContent: 'space-between',
+            alignItems: 'flex-start',
+            gap: 16,
+          }}
+        >
+          <div style={{ flex: '1 1 420px' }}>
+            <p
+              style={{
+                margin: '0 0 10px',
+                fontSize: 12,
+                fontWeight: 600,
+                letterSpacing: '0.12em',
+                textTransform: 'uppercase',
+                color: ACCENT,
+              }}
+            >
+              {t.submit.kicker}
+            </p>
+            <h1
+              className="directory-title"
+              style={{
+                margin: 0,
+                fontFamily: 'var(--font-sans)',
+                fontWeight: 600,
+                fontSize: 35,
+                lineHeight: 1.1,
+              }}
+            >
+              {t.submit.title}
+            </h1>
+            <p style={{ margin: '12px 0 0', fontSize: 16, lineHeight: 1.5, color: '#444' }}>
+              {t.submit.lead}
+            </p>
+          </div>
+          {isPrivileged && (
+            <button
+              type="button"
+              onClick={() => setShowDirectAddForm((v) => !v)}
+              style={{
+                background: '#fff',
+                color: '#111',
+                border: '1px solid #111',
+                padding: '0 16px',
+                minHeight: 42,
+                fontWeight: 600,
+                fontSize: 13,
+                cursor: 'pointer',
+                flexShrink: 0,
+              }}
+            >
+              + {isEn ? 'Add Tool / CSO' : 'Magdagdag ng Tool / CSO'}
+            </button>
+          )}
         </div>
+
+        {isPrivileged && (
+          <DirectoryAdminPanel
+            lang={lang}
+            role={authInfo.role}
+            getToken={authInfo.getToken}
+            editingEntry={null}
+            showCreateForm={showDirectAddForm}
+            onCloseForm={() => setShowDirectAddForm(false)}
+            onReloadDirectory={reloadDirectory}
+          />
+        )}
 
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
           <div
@@ -369,9 +546,31 @@ export function SubmitPage({
             />
           </div>
 
+          {!authInfo.isSignedIn && (
+            <div style={{ marginTop: 4 }}>
+              <Turnstile action="directory_submit" onToken={setTurnstileToken} resetKey={turnstileResetKey} />
+            </div>
+          )}
+
+          {createResult && (
+            <div
+              role="status"
+              style={{
+                padding: 12,
+                border: `1px solid ${createResult.isError ? '#991B1B' : ACCENT}`,
+                background: createResult.isError ? '#FEF2F2' : '#F0F5FF',
+                color: createResult.isError ? '#991B1B' : '#111',
+                fontSize: 13,
+              }}
+            >
+              {createResult.text}
+            </div>
+          )}
+
           <div style={{ paddingTop: 8 }}>
             <button
               type="submit"
+              disabled={submittingCreate}
               style={{
                 background: ACCENT,
                 color: '#fff',
@@ -379,10 +578,20 @@ export function SubmitPage({
                 padding: '0 22px',
                 minHeight: 46,
                 font: '600 14px var(--font-sans)',
-                cursor: 'pointer',
+                cursor: submittingCreate ? 'wait' : 'pointer',
               }}
             >
-              {t.submit.continueGithub}
+              {submittingCreate
+                ? isEn
+                  ? 'Submitting...'
+                  : 'Ipinapadala...'
+                : isPrivileged
+                  ? isEn
+                    ? 'Publish directly'
+                    : 'Direktang i-publish'
+                  : isEn
+                    ? 'Submit for admin approval'
+                    : 'Isumite para sa pag-apruba'}
             </button>
           </div>
         </form>
@@ -548,9 +757,31 @@ export function SubmitPage({
               />
             </div>
 
+            {!authInfo.isSignedIn && (
+              <div style={{ marginTop: 4 }}>
+                <Turnstile action="directory_submit" onToken={setUpdateTurnstileToken} resetKey={updateTurnstileResetKey} />
+              </div>
+            )}
+
+            {updateResult && (
+              <div
+                role="status"
+                style={{
+                  padding: 12,
+                  border: `1px solid ${updateResult.isError ? '#991B1B' : ACCENT}`,
+                  background: updateResult.isError ? '#FEF2F2' : '#F0F5FF',
+                  color: updateResult.isError ? '#991B1B' : '#111',
+                  fontSize: 13,
+                }}
+              >
+                {updateResult.text}
+              </div>
+            )}
+
             <div style={{ paddingTop: 4 }}>
               <button
                 type="submit"
+                disabled={submittingUpdate}
                 style={{
                   background: '#111',
                   color: '#fff',
@@ -558,10 +789,20 @@ export function SubmitPage({
                   padding: '0 22px',
                   minHeight: 46,
                   font: '600 14px var(--font-sans)',
-                  cursor: 'pointer',
+                  cursor: submittingUpdate ? 'wait' : 'pointer',
                 }}
               >
-                {t.submit.continueGithub}
+                {submittingUpdate
+                  ? isEn
+                    ? 'Submitting...'
+                    : 'Ipinapadala...'
+                  : isPrivileged
+                    ? isEn
+                      ? 'Apply update directly'
+                      : 'Direktang i-update'
+                    : isEn
+                      ? 'Request change (admin approval)'
+                      : 'Humiling ng pagbabago'}
               </button>
             </div>
           </form>

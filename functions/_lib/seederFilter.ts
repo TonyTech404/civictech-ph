@@ -110,7 +110,8 @@ const CATEGORY_RULES: Record<CivicTechCategory, ReadonlyArray<SignalRule>> = {
     { label: 'disclosure / dataset', weight: 2, pattern: /\b(dataset|data portal|public disclosure|open records|data pipeline|transparency dashboard)\b/i },
   ],
   budget: [
-    { label: 'GAA / bicam / national budget', weight: 3, pattern: /\b(general appropriations|gaa|bicam|bicameral|budget insertion|unprogrammed funds|national budget|confidential funds|intelligence funds|pork barrel)\b/i },
+    { label: 'GAA / bicam / national budget', weight: 3, pattern: /\b(general appropriations|gaa|bicam|bicameral|budget insertions?|20\d{2}\s+budget|budget talks|unprogrammed funds|national budget|confidential funds|intelligence funds|pork barrel)\b/i },
+    { label: 'badyet / budget insertions', weight: 3, pattern: /\b(badyet|budget)\b.*\b(insertions?|kamara|senado|kongreso|lawmakers|allocations?)\b/i },
     { label: 'COA / DBM / PhilGEPS', weight: 3, pattern: /\b(philgeps|commission on audit|coa|dbm|department of budget)\b.*\b(audit|budget|report|flag|findings|procurement|bidding|allotment|release|disallow)/i },
     { label: 'procurement / public spending', weight: 3, pattern: /\b(public spending|ghost project|national tax allotment|local budget|procurement transparency|government procurement)\b/i },
     { label: 'audit / bidding', weight: 2, pattern: /\b(coa audit|public bidding|government contract|budget transparency|dpwh.*(?:audit|bidding|ghost))\b/i },
@@ -126,7 +127,7 @@ const CATEGORY_RULES: Record<CivicTechCategory, ReadonlyArray<SignalRule>> = {
     { label: 'cybersecurity / digital policy', weight: 2, pattern: /\b(cybersecurity|digital governance|digitalization)\b.*\b(bill|law|act|policy|executive order|irr|regulation|senate|congress)\b/i },
   ],
   'digital-services': [
-    { label: 'eGovPH / PhilSys / .gov.ph', weight: 3, pattern: /\b(egovph|egov ph|egov app|e-gov|\.gov\.ph|philsys|national id|ephilid|digital id|e-travel|etravel)\b/i },
+    { label: 'eGovPH / PhilSys / .gov.ph', weight: 3, pattern: /\b(egovph|egov ph|egov app|e-gov|\.gov\.ph|philsys|national id|ephilid|digital id|e-travel|etravel|unified\s+911)\b/i },
     { label: 'agency digital portals', weight: 3, pattern: /\b(ltms|ebpls|ebirforms|orus|free wi-fi for all|passport appointment|online permit)\b/i },
     { label: 'DICT / gov portal service', weight: 3, pattern: /\b(dict|department of information and communications technology|lto|dfa|bir|sss|philhealth|pag-ibig)\b.*\b(portal|app|online|outage|digital|e-gov|system|service)\b/i },
     { label: 'e-government digitalization', weight: 2, pattern: /\b(e-government|government digitalization|digital public service|gov portal)\b/i },

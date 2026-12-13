@@ -1,4 +1,6 @@
-import { useEffect, useMemo, useState, type MouseEvent } from 'react';
+import { useAuth, useUser } from '@clerk/react';
+import { useCallback, useEffect, useMemo, useState, type MouseEvent } from 'react';
+import { DirectoryAdminPanel } from '../components/DirectoryAdminPanel';
 import { Footer } from '../components/Footer';
 import { SiteHeader } from '../components/SiteHeader';
 import { type CategorySlug } from '../data/articles';
@@ -10,12 +12,27 @@ import {
   TRANSLATIONS,
   type Lang,
 } from '../data/i18n';
-import type { EntryKind } from '../data/schema';
+import type { DirectoryEntry, EntryKind } from '../data/schema';
 import type { InfoPageSlug } from '../data/infoPages';
 import { SECTORS, type Sector } from '../data/sectors';
 
 const ACCENT = '#0A44BD';
 const PAGE_SIZE = 24;
+const HAS_CLERK = Boolean(import.meta.env.VITE_CLERK_PUBLISHABLE_KEY);
+
+function ClerkDirectoryAuthBridge({
+  onAuthChange,
+}: {
+  onAuthChange: (info: { role: string; getToken: () => Promise<string | null> }) => void;
+}) {
+  const { getToken } = useAuth();
+  const { user } = useUser();
+  const role = String((user?.publicMetadata as { role?: string } | undefined)?.role || '').toLowerCase();
+  useEffect(() => {
+    onAuthChange({ role, getToken });
+  }, [role, getToken, onAuthChange]);
+  return null;
+}
 
 interface DirectoryPageProps {
   lang: Lang;
@@ -35,6 +52,16 @@ export function DirectoryPage({
   onOpenInfo,
 }: DirectoryPageProps) {
   const t = TRANSLATIONS[lang];
+  const isEn = lang === 'en';
+  const [entries, setEntries] = useState<DirectoryEntry[]>(DIRECTORY_ENTRIES);
+  const [authInfo, setAuthInfo] = useState<{ role: string; getToken: () => Promise<string | null> }>({
+    role: '',
+    getToken: async () => null,
+  });
+  const isPrivileged = authInfo.role === 'admin' || authInfo.role === 'editor';
+  const [editingEntry, setEditingEntry] = useState<DirectoryEntry | null>(null);
+  const [deletingSlug, setDeletingSlug] = useState<string | null>(null);
+
   const [search, setSearch] = useState('');
   const [kindFilter, setKindFilter] = useState<EntryKind | 'all'>(() => {
     const k = new URLSearchParams(window.location.search).get('kind');
@@ -42,6 +69,42 @@ export function DirectoryPage({
   });
   const [sectorFilter, setSectorFilter] = useState<Sector | 'all'>('all');
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+
+  const reloadDirectory = useCallback(async () => {
+    try {
+      const res = await fetch('/api/directory');
+      if (!res.ok) return;
+      const data = (await res.json()) as { ok?: boolean; entries?: DirectoryEntry[] };
+      if (data.ok && Array.isArray(data.entries)) {
+        setEntries(data.entries);
+      }
+    } catch {
+      // keep static fallback
+    }
+  }, []);
+
+  useEffect(() => {
+    void reloadDirectory();
+  }, [reloadDirectory]);
+
+  const handleDeleteEntry = async (entry: DirectoryEntry) => {
+    if (!window.confirm(isEn ? `Delete "${entry.title}" from the directory?` : `Tanggalin ang "${entry.title}"?`)) {
+      return;
+    }
+    setDeletingSlug(entry.slug);
+    try {
+      const token = await authInfo.getToken();
+      const res = await fetch(`/api/directory?slug=${encodeURIComponent(entry.slug)}`, {
+        method: 'DELETE',
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      if (res.ok) {
+        await reloadDirectory();
+      }
+    } finally {
+      setDeletingSlug(null);
+    }
+  };
 
   useEffect(() => {
     const syncKindFromUrl = () => {
@@ -60,18 +123,18 @@ export function DirectoryPage({
   const sectorCounts = useMemo(() => {
     const map = new Map<Sector, number>();
     for (const s of SECTORS) map.set(s, 0);
-    for (const entry of DIRECTORY_ENTRIES) {
+    for (const entry of entries) {
       if (kindFilter !== 'all' && entry.kind !== kindFilter) continue;
       for (const s of entry.sectors) {
         map.set(s, (map.get(s) ?? 0) + 1);
       }
     }
     return map;
-  }, [kindFilter]);
+  }, [entries, kindFilter]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return DIRECTORY_ENTRIES.filter((entry) => {
+    return entries.filter((entry) => {
       if (kindFilter !== 'all' && entry.kind !== kindFilter) return false;
       if (sectorFilter !== 'all' && !entry.sectors.includes(sectorFilter)) return false;
       if (!q) return true;
@@ -91,14 +154,15 @@ export function DirectoryPage({
         entry.tags.some((tag) => tag.toLowerCase().includes(q))
       );
     });
-  }, [search, kindFilter, sectorFilter, lang]);
+  }, [entries, search, kindFilter, sectorFilter, lang]);
 
   const visibleEntries = filtered.slice(0, visibleCount);
-  const projectCount = DIRECTORY_ENTRIES.filter((e) => e.kind === 'project').length;
-  const csoCount = DIRECTORY_ENTRIES.filter((e) => e.kind === 'cso').length;
+  const projectCount = entries.filter((e) => e.kind === 'project').length;
+  const csoCount = entries.filter((e) => e.kind === 'cso').length;
 
   return (
     <div style={{ fontFamily: 'var(--font-sans)', color: '#111', background: '#fff' }}>
+      {HAS_CLERK && <ClerkDirectoryAuthBridge onAuthChange={setAuthInfo} />}
       <SiteHeader
         lang={lang}
         onLangChange={onLangChange}
@@ -154,7 +218,7 @@ export function DirectoryPage({
                 color: '#444',
               }}
             >
-              {DIRECTORY_ENTRIES.length} {t.directory.subtitleSuffix}
+              {entries.length} {t.directory.subtitleSuffix}
             </p>
           </div>
 
@@ -173,9 +237,23 @@ export function DirectoryPage({
               fontSize: 13,
             }}
           >
-            {t.directory.submitViaGithub}
+            {isEn ? 'Submit Tool or CSO' : 'Isumite ang Tool o CSO'}
           </a>
         </div>
+
+        {isPrivileged && editingEntry && (
+          <DirectoryAdminPanel
+            lang={lang}
+            role={authInfo.role}
+            getToken={authInfo.getToken}
+            editingEntry={editingEntry}
+            showCreateForm={false}
+            onCloseForm={() => {
+              setEditingEntry(null);
+            }}
+            onReloadDirectory={reloadDirectory}
+          />
+        )}
 
         {/* Inline Sentence Filter + Search */}
         <div
@@ -421,7 +499,45 @@ export function DirectoryPage({
                     >
                       {entry.owner || entry.maintainers[0] || 'BetterGov.ph'}
                     </span>
-                    <div style={{ display: 'flex', gap: 12, flexShrink: 0 }}>
+                    <div style={{ display: 'flex', gap: 12, flexShrink: 0, alignItems: 'center' }}>
+                      {isPrivileged && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditingEntry(entry);
+                              window.scrollTo({ top: 0, behavior: 'smooth' });
+                            }}
+                            style={{
+                              border: 'none',
+                              background: 'transparent',
+                              padding: 0,
+                              color: ACCENT,
+                              fontWeight: 600,
+                              fontSize: 12,
+                              cursor: 'pointer',
+                            }}
+                          >
+                            {isEn ? 'Edit' : 'I-edit'}
+                          </button>
+                          <button
+                            type="button"
+                            disabled={deletingSlug === entry.slug}
+                            onClick={() => void handleDeleteEntry(entry)}
+                            style={{
+                              border: 'none',
+                              background: 'transparent',
+                              padding: 0,
+                              color: '#991B1B',
+                              fontWeight: 600,
+                              fontSize: 12,
+                              cursor: deletingSlug === entry.slug ? 'wait' : 'pointer',
+                            }}
+                          >
+                            {deletingSlug === entry.slug ? '...' : isEn ? 'Delete' : 'Tanggalin'}
+                          </button>
+                        </>
+                      )}
                       {entry.repoUrl && (
                         <a
                           href={entry.repoUrl}

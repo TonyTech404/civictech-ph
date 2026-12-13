@@ -205,8 +205,8 @@ const en = {
   submit: {
     kicker: 'civictech.ph · Directory Submission',
     title: 'Submit a Project or CSO',
-    lead: 'Fill in what you know below. Clicking Continue on GitHub opens a pre-filled issue, and our automation creates a Pull Request for review.',
-    note: 'You need a free GitHub account to submit.',
+    lead: 'Fill in what you know below. Submissions and change requests are reviewed by an admin before appearing in the directory.',
+    note: 'No GitHub account required — submit directly here.',
     entryType: 'Entry Type',
     projectOption: 'Civic Tech Project',
     csoOption: 'Civil Society Organization (CSO)',
@@ -414,8 +414,8 @@ const fil: TranslationSchema = {
   submit: {
     kicker: 'civictech.ph · Pagsumite sa Direktoryo',
     title: 'Magsumite ng Proyekto o CSO',
-    lead: 'Punan ang mga detalye sa ibaba. Ang pag-click sa Magpatuloy sa GitHub ay magbubukas ng naka-handa nang issue, at gagawa ang aming automation ng Pull Request para masuri.',
-    note: 'Kailangan ng libreng GitHub account upang makapagsumite.',
+    lead: 'Punan ang mga detalye sa ibaba. Susuriin ng admin ang mga isinumite at hiling na pagbabago bago ito lumabas sa direktoryo.',
+    note: 'Hindi na kailangan ng GitHub account — direktang magsumite rito.',
     entryType: 'Uri ng Entri',
     projectOption: 'Civic Tech Project',
     csoOption: 'Civil Society Organization (CSO)',
