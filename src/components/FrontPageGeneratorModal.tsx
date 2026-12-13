@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CATEGORIES, type CategorySlug } from '../data/articles';
 import type { Lang } from '../data/i18n';
+import { parseVideoEmbed } from '../data/videoEmbed';
 
 export interface FrontPageArticle {
   slug: string;
@@ -11,6 +12,7 @@ export interface FrontPageArticle {
   body_en?: string;
   author_name: string;
   photo_url?: string;
+  event_url?: string;
   status: string;
   is_featured?: number;
   created_at: string;
@@ -144,7 +146,7 @@ function drawCoverImage(
   ctx.restore();
 }
 
-function loadRealImg(src?: string): Promise<HTMLImageElement | null> {
+function loadSingleImg(src?: string): Promise<HTMLImageElement | null> {
   if (!src || !src.trim()) return Promise.resolve(null);
   return new Promise((resolve) => {
     const img = new Image();
@@ -153,6 +155,22 @@ function loadRealImg(src?: string): Promise<HTMLImageElement | null> {
     img.onerror = () => resolve(null);
     img.src = src;
   });
+}
+
+async function loadArticleImage(article?: FrontPageArticle): Promise<HTMLImageElement | null> {
+  if (!article) return null;
+  if (article.photo_url) {
+    const direct = await loadSingleImg(article.photo_url);
+    if (direct) return direct;
+  }
+  const video = parseVideoEmbed(article.event_url || article.photo_url);
+  if (video?.thumbnailUrl) {
+    const maxRes = await loadSingleImg(video.thumbnailUrl);
+    if (maxRes) return maxRes;
+    const hq = await loadSingleImg(video.thumbnailUrl.replace('/maxresdefault.jpg', '/hqdefault.jpg'));
+    if (hq) return hq;
+  }
+  return null;
 }
 
 /**
@@ -267,10 +285,10 @@ export function FrontPageGeneratorModal({ lang, articles, onClose }: FrontPageGe
       const bottom2 = orderedStories[6] ?? third ?? lead;
 
       const [leadImg, secondImg, bottomImg1, bottomImg2] = await Promise.all([
-        loadRealImg(lead?.photo_url),
-        loadRealImg(second?.photo_url),
-        loadRealImg(bottom1?.photo_url),
-        loadRealImg(bottom2?.photo_url),
+        loadArticleImage(lead),
+        loadArticleImage(second),
+        loadArticleImage(bottom1),
+        loadArticleImage(bottom2),
       ]);
 
       // Dark presentation backdrop
