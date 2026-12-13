@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CATEGORIES, type CategorySlug } from '../data/articles';
 import type { Lang } from '../data/i18n';
+import { parseVideoEmbed } from '../data/videoEmbed';
 
 export interface FrontPageArticle {
   slug: string;
@@ -11,6 +12,7 @@ export interface FrontPageArticle {
   body_en?: string;
   author_name: string;
   photo_url?: string;
+  event_url?: string;
   status: string;
   is_featured?: number;
   created_at: string;
@@ -29,14 +31,6 @@ const PAPER_X = 62;
 const PAPER_Y = 44;
 const PAPER_W = 1016;
 const PAPER_H = 1412;
-
-const LOCAL_FALLBACK_IMAGES = [
-  '/images/congress-session.jpg',
-  '/images/digital-services.jpg',
-  '/images/election-observers.jpg',
-  '/images/manila-city-hall.jpg',
-  '/images/manila-transit.jpg',
-];
 
 function stripMarkdown(text: string): string {
   return text
@@ -152,22 +146,31 @@ function drawCoverImage(
   ctx.restore();
 }
 
-function loadSingleImg(src: string): Promise<HTMLImageElement | null> {
+function loadSingleImg(src?: string): Promise<HTMLImageElement | null> {
+  if (!src || !src.trim()) return Promise.resolve(null);
   return new Promise((resolve) => {
     const img = new Image();
     img.crossOrigin = 'anonymous';
-    img.onload = () => resolve(img);
+    img.onload = () => resolve(img.naturalWidth > 0 ? img : null);
     img.onerror = () => resolve(null);
     img.src = src;
   });
 }
 
-async function loadImgWithFallback(src: string | undefined, fallbackIdx: number): Promise<HTMLImageElement | null> {
-  if (src) {
-    const primary = await loadSingleImg(src);
-    if (primary) return primary;
+async function loadArticleImage(article?: FrontPageArticle): Promise<HTMLImageElement | null> {
+  if (!article) return null;
+  if (article.photo_url) {
+    const direct = await loadSingleImg(article.photo_url);
+    if (direct) return direct;
   }
-  return loadSingleImg(LOCAL_FALLBACK_IMAGES[fallbackIdx % LOCAL_FALLBACK_IMAGES.length]);
+  const video = parseVideoEmbed(article.event_url || article.photo_url);
+  if (video?.thumbnailUrl) {
+    const maxRes = await loadSingleImg(video.thumbnailUrl);
+    if (maxRes) return maxRes;
+    const hq = await loadSingleImg(video.thumbnailUrl.replace('/maxresdefault.jpg', '/hqdefault.jpg'));
+    if (hq) return hq;
+  }
+  return null;
 }
 
 /**
@@ -282,10 +285,10 @@ export function FrontPageGeneratorModal({ lang, articles, onClose }: FrontPageGe
       const bottom2 = orderedStories[6] ?? third ?? lead;
 
       const [leadImg, secondImg, bottomImg1, bottomImg2] = await Promise.all([
-        loadImgWithFallback(lead?.photo_url, 0),
-        loadImgWithFallback(second?.photo_url, 1),
-        loadImgWithFallback(bottom1?.photo_url, 2),
-        loadImgWithFallback(bottom2?.photo_url, 3),
+        loadArticleImage(lead),
+        loadArticleImage(second),
+        loadArticleImage(bottom1),
+        loadArticleImage(bottom2),
       ]);
 
       // Dark presentation backdrop
@@ -357,21 +360,29 @@ export function FrontPageGeneratorModal({ lang, articles, onClose }: FrontPageGe
       ctx.lineTo(innerX + innerW, cursorY);
       ctx.stroke();
 
-      // Hero photo
-      cursorY += 12;
-      const heroH = 290;
-      drawCoverImage(ctx, leadImg, innerX, cursorY, innerW, heroH);
+      // Hero photo (only if the lead article has a real loaded image)
+      if (leadImg) {
+        cursorY += 12;
+        const heroH = 290;
+        drawCoverImage(ctx, leadImg, innerX, cursorY, innerW, heroH);
 
-      // Lead kicker badge
-      ctx.fillStyle = ACCENT;
-      const leadKicker = (lead.kicker_en || catLabel(lead.category)).toUpperCase();
-      ctx.font = '700 12px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
-      const kW = ctx.measureText(leadKicker).width + 20;
-      ctx.fillRect(innerX + 12, cursorY + heroH - 36, kW, 24);
-      ctx.fillStyle = '#FFFFFF';
-      ctx.fillText(leadKicker, innerX + 22, cursorY + heroH - 20);
+        // Lead kicker badge
+        ctx.fillStyle = ACCENT;
+        const leadKicker = (lead.kicker_en || catLabel(lead.category)).toUpperCase();
+        ctx.font = '700 12px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+        const kW = ctx.measureText(leadKicker).width + 20;
+        ctx.fillRect(innerX + 12, cursorY + heroH - 36, kW, 24);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillText(leadKicker, innerX + 22, cursorY + heroH - 20);
 
-      cursorY += heroH + 44;
+        cursorY += heroH + 44;
+      } else {
+        cursorY += 28;
+        ctx.fillStyle = ACCENT;
+        ctx.font = '700 12px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+        ctx.fillText((lead.kicker_en || catLabel(lead.category)).toUpperCase(), innerX, cursorY);
+        cursorY += 38;
+      }
 
       // Auto-fitted Lead Headline (never chopped!)
       const fittedLead = fitHeadline(ctx, lead.title_en, innerW, 2, 46, 34);
@@ -429,9 +440,13 @@ export function FrontPageGeneratorModal({ lang, articles, onClose }: FrontPageGe
 
       let leftY = cursorY;
       if (second) {
-        const secImgH = 185;
-        drawCoverImage(ctx, secondImg, innerX, leftY, leftW, secImgH);
-        leftY += secImgH + 24;
+        if (secondImg) {
+          const secImgH = 185;
+          drawCoverImage(ctx, secondImg, innerX, leftY, leftW, secImgH);
+          leftY += secImgH + 24;
+        } else {
+          leftY += 12;
+        }
 
         ctx.fillStyle = ACCENT;
         ctx.font = '700 12px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
@@ -547,10 +562,12 @@ export function FrontPageGeneratorModal({ lang, articles, onClose }: FrontPageGe
         ctx.lineWidth = 1;
         ctx.strokeRect(bx, by, stripW, 114);
 
-        const thumbW = 148;
-        drawCoverImage(ctx, img, bx + stripW - thumbW - 8, by + 8, thumbW, 98);
+        const thumbW = img ? 148 : 0;
+        if (img) {
+          drawCoverImage(ctx, img, bx + stripW - thumbW - 8, by + 8, thumbW, 98);
+        }
 
-        const textW = stripW - thumbW - 26;
+        const textW = img ? stripW - thumbW - 26 : stripW - 24;
         ctx.fillStyle = ACCENT;
         ctx.font = '700 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
         ctx.fillText(catLabel(item.category), bx + 12, by + 24);
