@@ -9,6 +9,7 @@ import * as media from '../functions/api/media';
 import * as newsletter from '../functions/api/newsletter';
 import * as newsletterSend from '../functions/api/newsletter/send';
 import * as unsubscribe from '../functions/api/newsletter/unsubscribe';
+import * as seeder from '../functions/api/seeder';
 import * as uploadImage from '../functions/api/upload-image';
 import * as users from '../functions/api/users';
 import { onRequestGet as articlePage } from '../functions/article/[slug]';
@@ -52,6 +53,7 @@ const routes: Record<string, Record<string, Handler>> = {
   '/api/newsletter/send': { GET: newsletterSend.onRequestGet, POST: newsletterSend.onRequestPost },
   '/api/newsletter/confirm': { GET: newsletterConfirm.onRequestGet, POST: newsletterConfirm.onRequestPost },
   '/api/newsletter/unsubscribe': { GET: unsubscribe.onRequestGet, POST: unsubscribe.onRequestPost },
+  '/api/seeder': { GET: seeder.onRequestGet },
   '/api/upload-image': { POST: uploadImage.onRequestPost },
   '/api/users': { GET: users.onRequestGet, PATCH: users.onRequestPatch },
 };

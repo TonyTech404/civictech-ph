@@ -74,6 +74,7 @@ function getRouteFromPath(): RouteState {
   if (path === '/profile/banners') return { kind: 'profile', section: 'banners' };
   if (path === '/profile/newsletter') return { kind: 'profile', section: 'newsletter' };
   if (path === '/write') return { kind: 'write', tab: 'write' };
+  if (path === '/seeder') return { kind: 'write', tab: 'seeder' };
   if (path === '/archive') return { kind: 'write', tab: 'archive', filter: 'all' };
   if (path === '/archive/pending') return { kind: 'write', tab: 'archive', filter: 'pending_review' };
   if (path === '/archive/ready') return { kind: 'write', tab: 'archive', filter: 'ready_to_publish' };
@@ -275,29 +276,35 @@ export function App({ onLanguageChange }: { onLanguageChange?: (lang: Lang) => v
     }
     if (route.kind === 'write') {
       const archivePath =
-        route.tab === 'archive'
-          ? route.filter === 'pending_review'
-            ? '/archive/pending'
-            : route.filter === 'ready_to_publish'
-              ? '/archive/ready'
-              : route.filter === 'draft'
-              ? '/archive/draft'
-              : route.filter === 'published'
-                ? '/archive/published'
-                : '/archive'
-          : '/write';
+        route.tab === 'seeder'
+          ? '/seeder'
+          : route.tab === 'archive'
+            ? route.filter === 'pending_review'
+              ? '/archive/pending'
+              : route.filter === 'ready_to_publish'
+                ? '/archive/ready'
+                : route.filter === 'draft'
+                ? '/archive/draft'
+                : route.filter === 'published'
+                  ? '/archive/published'
+                  : '/archive'
+            : '/write';
       applyDocumentSeo(
         {
           path: archivePath,
           title: {
             en:
-              route.tab === 'archive'
-                ? 'Newsroom Archive — CivicTech Journal'
-                : 'Newsroom Studio — CivicTech Journal',
+              route.tab === 'seeder'
+                ? 'Topic Seeder — CivicTech Journal'
+                : route.tab === 'archive'
+                  ? 'Newsroom Archive — CivicTech Journal'
+                  : 'Newsroom Studio — CivicTech Journal',
             fil:
-              route.tab === 'archive'
-                ? 'Arkibo ng Newsroom — CivicTech Journal'
-                : 'Newsroom Studio — CivicTech Journal',
+              route.tab === 'seeder'
+                ? 'Topic Seeder — CivicTech Journal'
+                : route.tab === 'archive'
+                  ? 'Arkibo ng Newsroom — CivicTech Journal'
+                  : 'Newsroom Studio — CivicTech Journal',
           },
           description: {
             en: 'Publish and manage CivicTech Journal by BetterGov.ph articles.',
@@ -389,7 +396,9 @@ export function App({ onLanguageChange }: { onLanguageChange?: (lang: Lang) => v
       targetPath = next.section ? `/profile/${next.section}` : '/profile';
     }
     else if (next.kind === 'write') {
-      if (next.tab === 'archive') {
+      if (next.tab === 'seeder') {
+        targetPath = '/seeder';
+      } else if (next.tab === 'archive') {
         targetPath =
           next.filter === 'pending_review'
             ? '/archive/pending'
