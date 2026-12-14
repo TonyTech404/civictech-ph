@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { CATEGORIES, type CategorySlug } from '../data/articles';
+import type { CategorySlug } from '../data/articles';
 import type { Lang } from '../data/i18n';
 import { parseVideoEmbed } from '../data/videoEmbed';
 
@@ -475,9 +475,6 @@ export function FrontPageGeneratorModal({ lang, articles, onClose }: FrontPageGe
     return [lead, ...prioritized.filter((a) => a.slug !== lead.slug)].slice(0, 7);
   }, [prioritized, leadSlug]);
 
-  const catLabel = (slug: CategorySlug) =>
-    CATEGORIES.find((c) => c.slug === slug)?.label.en.toUpperCase() ?? slug.toUpperCase();
-
   const renderCanvas = useCallback(async () => {
     const canvas = canvasRef.current;
     if (!canvas || orderedStories.length === 0) return;
@@ -575,23 +572,9 @@ export function FrontPageGeneratorModal({ lang, articles, onClose }: FrontPageGe
         cursorY += 12;
         const heroH = 290;
         drawCoverImage(ctx, leadImg, innerX, cursorY, innerW, heroH);
-
-        // Lead kicker badge
-        ctx.fillStyle = ACCENT;
-        const leadKicker = (lead.kicker_en || catLabel(lead.category)).toUpperCase();
-        ctx.font = '700 12px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
-        const kW = ctx.measureText(leadKicker).width + 20;
-        ctx.fillRect(innerX + 12, cursorY + heroH - 36, kW, 24);
-        ctx.fillStyle = '#FFFFFF';
-        ctx.fillText(leadKicker, innerX + 22, cursorY + heroH - 20);
-
-        cursorY += heroH + 44;
+        cursorY += heroH + 42;
       } else {
-        cursorY += 28;
-        ctx.fillStyle = ACCENT;
-        ctx.font = '700 12px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
-        ctx.fillText((lead.kicker_en || catLabel(lead.category)).toUpperCase(), innerX, cursorY);
-        cursorY += 38;
+        cursorY += 36;
       }
 
       // Auto-fitted Lead Headline (allow up to 3 lines if needed so full title never truncates)
@@ -673,15 +656,10 @@ export function FrontPageGeneratorModal({ lang, articles, onClose }: FrontPageGe
         if (secondImg) {
           const secImgH = 185;
           drawCoverImage(ctx, secondImg, innerX, leftY, leftW, secImgH);
-          leftY += secImgH + 24;
+          leftY += secImgH + 28;
         } else {
-          leftY += 12;
+          leftY += 24;
         }
-
-        ctx.fillStyle = ACCENT;
-        ctx.font = '700 12px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
-        ctx.fillText(catLabel(second.category), innerX, leftY);
-        leftY += 26;
 
         const fittedSec = fitHeadline(ctx, second.title_en, leftW, 3, 27, 21);
         ctx.fillStyle = '#111111';
@@ -715,11 +693,7 @@ export function FrontPageGeneratorModal({ lang, articles, onClose }: FrontPageGe
         ctx.moveTo(innerX, leftY);
         ctx.lineTo(innerX + leftW, leftY);
         ctx.stroke();
-        leftY += 20;
-        ctx.fillStyle = ACCENT;
-        ctx.font = '700 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
-        ctx.fillText(catLabel(third.category), innerX, leftY);
-        leftY += 24;
+        leftY += 26;
         const fittedThird = fitHeadline(ctx, third.title_en, leftW, 3, 23, 18);
         ctx.fillStyle = '#111111';
         ctx.font = `700 ${fittedThird.fontPx}px Georgia, "Times New Roman", serif`;
@@ -752,14 +726,10 @@ export function FrontPageGeneratorModal({ lang, articles, onClose }: FrontPageGe
       }
 
       // Right column stacked stories — dynamically allocate excerpt lines to fill column cleanly
-      let rightY = cursorY + 12;
+      let rightY = cursorY + 24;
       const rightItems = [side1, side2].filter(Boolean);
       rightItems.forEach((item, idx) => {
         if (rightY > bottomY - 90) return;
-        ctx.fillStyle = ACCENT;
-        ctx.font = '700 12px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
-        ctx.fillText(catLabel(item.category), rightX, rightY);
-        rightY += 24;
 
         const fittedSide = fitHeadline(ctx, item.title_en, rightW, 3, 25, 19);
         ctx.fillStyle = '#111111';
@@ -777,8 +747,8 @@ export function FrontPageGeneratorModal({ lang, articles, onClose }: FrontPageGe
 
         const isLast = idx === rightItems.length - 1;
         const maxLinesHere = isLast
-          ? Math.max(3, Math.min(7, Math.floor((bottomY - 16 - rightY) / 19)))
-          : 5;
+          ? Math.max(3, Math.min(8, Math.floor((bottomY - 16 - rightY) / 19)))
+          : 6;
 
         drawDropCapParagraph(
           ctx,
@@ -829,14 +799,11 @@ export function FrontPageGeneratorModal({ lang, articles, onClose }: FrontPageGe
         }
 
         const textW = img ? stripW - thumbW - 26 : stripW - 24;
-        ctx.fillStyle = ACCENT;
-        ctx.font = '700 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
-        ctx.fillText(catLabel(item.category), bx + 12, by + 24);
 
         const fittedBot = fitHeadline(ctx, item.title_en, textW, 2, 18, 12.5);
         ctx.fillStyle = '#111111';
         ctx.font = `700 ${fittedBot.fontPx}px Georgia, "Times New Roman", serif`;
-        let ty = by + 44;
+        let ty = by + 28;
         const botLineH = Math.round(fittedBot.fontPx * 1.18);
         for (const l of fittedBot.lines) {
           ctx.fillText(l, bx + 12, ty);
@@ -847,7 +814,7 @@ export function FrontPageGeneratorModal({ lang, articles, onClose }: FrontPageGe
         if (deckText && ty < by + 98) {
           ctx.fillStyle = '#444444';
           ctx.font = '400 12.5px Georgia, "Times New Roman", serif';
-          const availDeckLines = Math.min(2, Math.floor((by + 108 - ty) / 16));
+          const availDeckLines = Math.min(3, Math.floor((by + 108 - ty) / 16));
           if (availDeckLines > 0) {
             const { lines: rawDeckLines, remainingWords: deckOverflow } = wrapBodyLines(
               ctx,
