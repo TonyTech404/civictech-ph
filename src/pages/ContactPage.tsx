@@ -235,14 +235,20 @@ export function ContactPage({
                   </p>
                 )}
 
-                <div>
-                  <Turnstile action="contact" onToken={setTurnstileToken} resetKey={verificationReset} />
+                <div
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    gap: 14,
+                  }}
+                >
                   <button
                     type="submit"
                     disabled={sending || !turnstileToken}
                     style={{
                       minHeight: 44,
-                      padding: '0 24px',
+                      padding: '0 28px',
                       border: 'none',
                       background: ACCENT,
                       color: '#fff',
@@ -261,6 +267,9 @@ export function ContactPage({
                         ? 'Send message'
                         : 'Ipadala ang mensahe'}
                   </button>
+                  <div style={{ display: 'flex', justifyContent: 'center', width: '100%' }}>
+                    <Turnstile action="contact" onToken={setTurnstileToken} resetKey={verificationReset} />
+                  </div>
                 </div>
               </form>
             )}
