@@ -46,8 +46,8 @@ export function Turnstile({ action, onToken, resetKey = 0 }: { action: 'contact'
     }).catch(() => { if (!canceled) setFailed(true); });
     return () => { canceled = true; if (widget !== undefined) api?.remove(widget); };
   }, [action, resetKey, retry]);
-  return <div style={{ maxWidth: 520, margin: '12px auto', width: '100%', textAlign: 'left' }}>
-    <div ref={container} />
+  return <div style={{ maxWidth: 520, margin: '12px auto', width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
+    <div ref={container} style={{ width: '100%', display: 'flex', justifyContent: 'center' }} />
     {failed && <p role="alert" style={{ fontSize: 13 }}>Verification could not load. <button type="button" onClick={() => setRetry(value => value + 1)}>Try again</button></p>}
   </div>;
 }

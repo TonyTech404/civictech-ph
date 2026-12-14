@@ -85,7 +85,7 @@ export function HomePage({
   const allEventStories = feedStories.filter((s) => s.category === 'events');
   const videoStories = allVideoStories.slice(0, 3);
   const eventStories = allEventStories.slice(0, 3);
-  const moreVideoStories = allVideoStories.slice(3, 5);
+  const moreVideoStories = allVideoStories.slice(3, 7);
   const moreEventStories = allEventStories.slice(3, 6);
   const opinionStories = feedStories.filter((s) => s.category === 'opinion').slice(0, 3);
 
@@ -778,7 +778,8 @@ export function HomePage({
                   style={{
                     display: 'grid',
                     gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 240px), 1fr))',
-                    gap: 28,
+                    rowGap: 18,
+                    columnGap: 24,
                   }}
                 >
                   {moreVideoStories.map((story) => (
@@ -819,45 +820,36 @@ export function HomePage({
                       </div>
                       <p
                         style={{
-                          margin: '12px 0 6px',
+                          margin: '9px 0 4px',
                           fontSize: 11,
                           fontWeight: 600,
-                          letterSpacing: '0.12em',
+                          letterSpacing: '0.1em',
                           textTransform: 'uppercase',
                           color: ACCENT,
                         }}
                       >
                         {story.kicker[lang]}
+                        <span style={{ color: '#666', fontWeight: 500, letterSpacing: '0.02em' }}>
+                          {' · '}
+                          {story.date[lang]}
+                        </span>
                       </p>
                       <h3
                         className="story-title"
                         style={{
                           margin: 0,
                           fontFamily: 'var(--font-sans)',
-                          fontSize: 18,
+                          fontSize: 16,
                           lineHeight: 1.24,
                           fontWeight: 700,
-                        }}
-                      >
-                        {story.title[lang]}
-                      </h3>
-                      <p
-                        style={{
-                          margin: '8px 0 0',
-                          fontSize: 14,
-                          lineHeight: 1.48,
-                          color: '#555',
                           display: '-webkit-box',
                           WebkitLineClamp: 2,
                           WebkitBoxOrient: 'vertical',
                           overflow: 'hidden',
                         }}
                       >
-                        {story.deck[lang]}
-                      </p>
-                      <p style={{ margin: '8px 0 0', fontSize: 12, color: '#666' }}>
-                        {story.date[lang]}
-                      </p>
+                        {story.title[lang]}
+                      </h3>
                     </a>
                   ))}
                 </div>
