@@ -27,13 +27,11 @@ function ClerkArticleSlugFetcher({
   articleSlug,
   setD1Article,
   setD1Status,
-  setReviewedBy,
   setLoading,
 }: {
   articleSlug: string;
   setD1Article: (article: CachedArticleItem) => void;
   setD1Status: (status: string) => void;
-  setReviewedBy: (reviewer: string) => void;
   setLoading: (loading: boolean) => void;
 }) {
   const { isLoaded, isSignedIn, getToken } = useAuth();
@@ -49,12 +47,11 @@ function ClerkArticleSlugFetcher({
         });
         const data = (res.ok ? await res.json() : null) as {
           ok?: boolean;
-          article?: (D1ApiArticle & { status?: string; reviewed_by?: string }) | null;
+          article?: (D1ApiArticle & { status?: string }) | null;
         } | null;
         if (!ignore && data?.article) {
           setD1Article(mapD1RowToArticle(data.article));
           setD1Status(data.article.status || 'published');
-          setReviewedBy((data.article.reviewed_by || '').trim());
         }
       } catch {
         // ignore in local Vite dev
@@ -65,7 +62,7 @@ function ClerkArticleSlugFetcher({
     return () => {
       ignore = true;
     };
-  }, [articleSlug, isLoaded, isSignedIn, getToken, setD1Article, setD1Status, setReviewedBy, setLoading]);
+  }, [articleSlug, isLoaded, isSignedIn, getToken, setD1Article, setD1Status, setLoading]);
 
   return null;
 }
@@ -150,7 +147,6 @@ export function ArticlePage({
     () => readCachedD1Articles()?.find((a) => a.slug === articleSlug) ?? null
   );
   const [d1Status, setD1Status] = useState<string | null>(null);
-  const [reviewedBy, setReviewedBy] = useState<string>('');
   const [d1List, setD1List] = useState<CachedArticleItem[]>(() => readCachedD1Articles() ?? []);
   const [loading, setLoading] = useState<boolean>(() => !staticArticle && !d1Article);
   const [readProgress, setReadProgress] = useState(0);
@@ -180,7 +176,6 @@ export function ArticlePage({
     const cached = readCachedD1Articles()?.find((a) => a.slug === articleSlug) ?? null;
     setD1Article(cached);
     setD1Status(null);
-    setReviewedBy('');
     setLoading(!staticArticle && !cached);
 
     if (HAS_CLERK) {
@@ -191,13 +186,12 @@ export function ArticlePage({
 
     fetch(`/api/articles?slug=${encodeURIComponent(articleSlug)}`)
       .then((r) => (r.ok ? r.json() : null))
-      .then((data: { ok?: boolean; article?: (D1ApiArticle & { status?: string; reviewed_by?: string }) | null } | null) => {
+      .then((data: { ok?: boolean; article?: (D1ApiArticle & { status?: string }) | null } | null) => {
         if (ignore) return;
         const a = data?.article;
         if (a) {
           setD1Article(mapD1RowToArticle(a));
           setD1Status(a.status || 'published');
-          setReviewedBy((a.reviewed_by || '').trim());
         }
       })
       .catch(() => {
@@ -263,7 +257,6 @@ export function ArticlePage({
       articleSlug={articleSlug}
       setD1Article={setD1Article}
       setD1Status={setD1Status}
-      setReviewedBy={setReviewedBy}
       setLoading={setLoading}
     />
   ) : null;
@@ -742,34 +735,6 @@ export function ArticlePage({
                   <p>{t.article.p5}</p>
                 </>
               )}
-
-              <footer
-                style={{
-                  marginTop: 36,
-                  paddingTop: 18,
-                  borderTop: '1px solid #E5E5E5',
-                  fontFamily: 'var(--font-sans)',
-                  fontSize: 13,
-                  lineHeight: 1.6,
-                  color: '#555',
-                  display: 'flex',
-                  flexWrap: 'wrap',
-                  gap: '6px 16px',
-                }}
-              >
-                <span>
-                  <strong style={{ color: '#111' }}>{lang === 'en' ? 'Author:' : 'May-akda:'}</strong>{' '}
-                  {article.author[lang]}
-                </span>
-                {reviewedBy && (
-                  <span>
-                    <strong style={{ color: '#111' }}>
-                      {lang === 'en' ? 'Reviewed by:' : 'Sinuri ni:'}
-                    </strong>{' '}
-                    {reviewedBy}
-                  </span>
-                )}
-              </footer>
             </div>
 
             <aside
@@ -847,8 +812,8 @@ export function ArticlePage({
                   {showsBudgetCta
                     ? t.article.exploreDesc
                     : lang === 'en'
-                      ? 'Explore 217 civic technology projects and civil society organizations across the Philippines.'
-                      : 'Tuklasin ang 217 proyekto ng civic technology at mga CSO sa buong Pilipinas.'}
+                      ? 'Explore civic technology projects and civil society organizations across the Philippines.'
+                      : 'Tuklasin ang mga proyekto ng civic technology at mga CSO sa buong Pilipinas.'}
                 </p>
                 <a href="/civictools" onClick={handleOpenCivicTools} className="article-cta-link">
                   {showsBudgetCta

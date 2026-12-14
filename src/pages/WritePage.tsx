@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState, type ChangeEvent, type FormEv
 import { Footer } from '../components/Footer';
 import { ArticleAuthorTransfer } from '../components/ArticleAuthorTransfer';
 import { BookmarksPanel } from '../components/BookmarksPanel';
+import { DataBlockBuilderModal, type BuilderMode } from '../components/DataBlockBuilderModal';
 import { FrontPageGeneratorModal } from '../components/FrontPageGeneratorModal';
 import { MediaLibraryModal } from '../components/MediaLibraryModal';
 import { RichBody } from '../components/RichBody';
@@ -116,6 +117,7 @@ function WriteStudio({
   const [archiveCategory, setArchiveCategory] = useState<string>('all');
   const [archiveStatus, setArchiveStatus] = useState<ArchiveFilter>(initialArchiveFilter);
   const [showFrontPageModal, setShowFrontPageModal] = useState(false);
+  const [dataBuilderMode, setDataBuilderMode] = useState<BuilderMode | null>(null);
 
   useEffect(() => {
     setActiveTab(initialTab);
@@ -1224,6 +1226,9 @@ function WriteStudio({
                   { label: 'Quote', action: () => insertFormat('\n\n> ', '', 'Key takeaway or quote') },
                   { label: '• List', action: () => insertFormat('\n\n- ', '', 'List item') },
                   { label: '1. List', action: () => insertFormat('\n\n1. ', '', 'List item') },
+                  { label: 'Divider', action: () => insertFormat('\n\n---\n\n', '', '') },
+                  { label: 'Table', action: () => setDataBuilderMode('table') },
+                  { label: 'Chart', action: () => setDataBuilderMode('chart') },
                 ].map((btn) => (
                   <button
                     key={btn.label}
@@ -1887,6 +1892,15 @@ function WriteStudio({
             </div>
           )}
         </section>
+      )}
+
+      {dataBuilderMode && (
+        <DataBlockBuilderModal
+          mode={dataBuilderMode}
+          lang={lang}
+          onInsert={(md) => insertFormat(md, '', '')}
+          onClose={() => setDataBuilderMode(null)}
+        />
       )}
 
       {showFrontPageModal && (

@@ -1,6 +1,293 @@
 import { Fragment, type ReactNode } from 'react';
 
 const ACCENT = '#0A44BD';
+const CHART_PALETTE = ['#0A44BD', '#14415A', '#2563EB', '#0EA5E9', '#D97706', '#64748B', '#059669', '#7C3AED'];
+
+type TableAlign = 'left' | 'center' | 'right';
+
+interface ParsedTable {
+  headers: string[];
+  alignments: TableAlign[];
+  rows: string[][];
+}
+
+function splitTableRow(line: string): string[] {
+  const trimmed = line.trim().replace(/^\|/, '').replace(/\|$/, '');
+  return trimmed.split('|').map((cell) => cell.trim());
+}
+
+function parseMarkdownTable(lines: string[]): ParsedTable | null {
+  if (lines.length < 2) return null;
+  if (!lines.every((l) => l.includes('|'))) return null;
+  const sepCells = splitTableRow(lines[1]);
+  if (sepCells.length === 0 || !sepCells.every((c) => /^:?-{3,}:?$/.test(c))) return null;
+
+  const headers = splitTableRow(lines[0]);
+  if (headers.length !== sepCells.length) return null;
+
+  const alignments: TableAlign[] = sepCells.map((c) => {
+    if (c.startsWith(':') && c.endsWith(':')) return 'center';
+    if (c.endsWith(':')) return 'right';
+    return 'left';
+  });
+
+  const rows = lines.slice(2).map((l) => {
+    const cells = splitTableRow(l);
+    return headers.map((_, i) => cells[i] ?? '');
+  });
+
+  return { headers, alignments, rows };
+}
+
+export type ChartType = 'bar' | 'line' | 'pie';
+
+export interface ParsedChart {
+  type: ChartType;
+  title: string;
+  unit: string;
+  items: Array<{ label: string; value: number }>;
+}
+
+export function parseChartBlock(block: string): ParsedChart | null {
+  const match = block.match(/^```chart\s*\n([\s\S]*?)\n```$/i);
+  if (!match) return null;
+
+  let type: ChartType = 'bar';
+  let title = '';
+  let unit = '';
+  const items: Array<{ label: string; value: number }> = [];
+
+  for (const rawLine of match[1].split('\n')) {
+    const line = rawLine.trim();
+    if (!line) continue;
+    const colonIdx = line.indexOf(':');
+    if (colonIdx === -1) continue;
+    const key = line.slice(0, colonIdx).trim();
+    const val = line.slice(colonIdx + 1).trim();
+    const lowerKey = key.toLowerCase();
+
+    if (lowerKey === 'type' && (val === 'bar' || val === 'line' || val === 'pie')) {
+      type = val;
+    } else if (lowerKey === 'title') {
+      title = val;
+    } else if (lowerKey === 'unit') {
+      unit = val;
+    } else {
+      const num = Number(val.replace(/[,₱$%\s]/g, ''));
+      if (key && Number.isFinite(num)) {
+        items.push({ label: key, value: num });
+      }
+    }
+  }
+
+  return items.length > 0 ? { type, title, unit, items } : null;
+}
+
+function formatChartValue(value: number, unit: string): string {
+  const formatted = Number.isInteger(value)
+    ? value.toLocaleString('en-US')
+    : value.toLocaleString('en-US', { maximumFractionDigits: 2 });
+  if (!unit) return formatted;
+  if (unit === '%' || unit.startsWith(' ')) return `${formatted}${unit}`;
+  if (/^[₱$]/.test(unit)) return `${unit}${formatted}`;
+  return `${formatted} ${unit}`;
+}
+
+function ChartFigure({ chart }: { chart: ParsedChart }) {
+  const maxVal = Math.max(...chart.items.map((d) => Math.abs(d.value)), 1);
+
+  if (chart.type === 'pie') {
+    const total = chart.items.reduce((sum, d) => sum + Math.max(0, d.value), 0) || 1;
+    const cx = 130;
+    const cy = 120;
+    const r = 88;
+    const innerR = 46;
+    let angle = -Math.PI / 2;
+
+    const slices = chart.items.map((item, idx) => {
+      const val = Math.max(0, item.value);
+      const frac = val / total;
+      const start = angle;
+      const end = start + frac * Math.PI * 2;
+      angle = end;
+      const largeArc = frac > 0.5 ? 1 : 0;
+      const x1 = cx + r * Math.cos(start);
+      const y1 = cy + r * Math.sin(start);
+      const x2 = cx + r * Math.cos(end);
+      const y2 = cy + r * Math.sin(end);
+      const ix1 = cx + innerR * Math.cos(end);
+      const iy1 = cy + innerR * Math.sin(end);
+      const ix2 = cx + innerR * Math.cos(start);
+      const iy2 = cy + innerR * Math.sin(start);
+      const d =
+        frac >= 0.9999
+          ? `M ${cx} ${cy - r} A ${r} ${r} 0 1 1 ${cx - 0.01} ${cy - r} Z`
+          : `M ${x1} ${y1} A ${r} ${r} 0 ${largeArc} 1 ${x2} ${y2} L ${ix1} ${iy1} A ${innerR} ${innerR} 0 ${largeArc} 0 ${ix2} ${iy2} Z`;
+      return {
+        ...item,
+        pct: Math.round(frac * 1000) / 10,
+        color: CHART_PALETTE[idx % CHART_PALETTE.length],
+        d,
+      };
+    });
+
+    return (
+      <figure
+        style={{
+          margin: '28px 0',
+          padding: '20px',
+          border: '1px solid #E5E5E5',
+          background: '#FAFAFA',
+          fontFamily: 'var(--font-sans)',
+        }}
+      >
+        {chart.title && (
+          <figcaption style={{ fontSize: 15, fontWeight: 700, color: '#111', marginBottom: 14 }}>
+            {chart.title}
+          </figcaption>
+        )}
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 24 }}>
+          <svg
+            role="img"
+            aria-label={chart.title || 'Pie chart'}
+            viewBox="0 0 260 240"
+            style={{ width: 220, height: 204, flexShrink: 0 }}
+          >
+            {slices.map((s, i) => (
+              <path key={i} d={s.d} fill={s.color} stroke="#FAFAFA" strokeWidth="2" />
+            ))}
+          </svg>
+          <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 8, flex: '1 1 200px' }}>
+            {slices.map((s, i) => (
+              <li key={i} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: '#222' }}>
+                <span style={{ width: 12, height: 12, background: s.color, display: 'inline-block', flexShrink: 0 }} />
+                <span style={{ fontWeight: 600 }}>{s.label}:</span>
+                <span>
+                  {formatChartValue(s.value, chart.unit)} ({s.pct}%)
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </figure>
+    );
+  }
+
+  if (chart.type === 'line') {
+    const w = 640;
+    const h = 280;
+    const padL = 52;
+    const padR = 24;
+    const padT = 24;
+    const padB = 46;
+    const plotW = w - padL - padR;
+    const plotH = h - padT - padB;
+    const count = chart.items.length;
+
+    const points = chart.items.map((item, idx) => {
+      const x = count === 1 ? padL + plotW / 2 : padL + (idx / (count - 1)) * plotW;
+      const y = padT + plotH - (Math.max(0, item.value) / maxVal) * plotH;
+      return { ...item, x, y };
+    });
+
+    const polyPoints = points.map((p) => `${p.x},${p.y}`).join(' ');
+    const areaPoints = `${padL},${padT + plotH} ${polyPoints} ${points[points.length - 1].x},${padT + plotH}`;
+
+    return (
+      <figure
+        style={{
+          margin: '28px 0',
+          padding: '20px',
+          border: '1px solid #E5E5E5',
+          background: '#FAFAFA',
+          fontFamily: 'var(--font-sans)',
+        }}
+      >
+        {chart.title && (
+          <figcaption style={{ fontSize: 15, fontWeight: 700, color: '#111', marginBottom: 12 }}>
+            {chart.title}
+          </figcaption>
+        )}
+        <svg
+          role="img"
+          aria-label={chart.title || 'Line chart'}
+          viewBox={`0 0 ${w} ${h}`}
+          style={{ width: '100%', height: 'auto', display: 'block' }}
+        >
+          {[0, 0.25, 0.5, 0.75, 1].map((t) => {
+            const gy = padT + plotH * (1 - t);
+            return (
+              <g key={t}>
+                <line x1={padL} y1={gy} x2={w - padR} y2={gy} stroke="#E5E5E5" strokeWidth="1" />
+                <text x={padL - 8} y={gy + 4} textAnchor="end" fontSize="11" fill="#666">
+                  {Math.round(maxVal * t * 10) / 10}
+                </text>
+              </g>
+            );
+          })}
+          {points.length > 1 && <polygon points={areaPoints} fill="rgba(10, 68, 189, 0.08)" />}
+          {points.length > 1 && (
+            <polyline fill="none" stroke={ACCENT} strokeWidth="2.5" points={polyPoints} />
+          )}
+          {points.map((p, i) => (
+            <g key={i}>
+              <circle cx={p.x} cy={p.y} r="4.5" fill={ACCENT} stroke="#fff" strokeWidth="1.5" />
+              <text x={p.x} y={p.y - 10} textAnchor="middle" fontSize="11" fontWeight="600" fill="#111">
+                {formatChartValue(p.value, chart.unit)}
+              </text>
+              <text x={p.x} y={h - 14} textAnchor="middle" fontSize="11" fill="#444">
+                {p.label.length > 14 ? `${p.label.slice(0, 12)}…` : p.label}
+              </text>
+            </g>
+          ))}
+        </svg>
+      </figure>
+    );
+  }
+
+  // Horizontal bar chart (works cleanly for long Philippine agency/category labels)
+  return (
+    <figure
+      style={{
+        margin: '28px 0',
+        padding: '20px',
+        border: '1px solid #E5E5E5',
+        background: '#FAFAFA',
+        fontFamily: 'var(--font-sans)',
+      }}
+    >
+      {chart.title && (
+        <figcaption style={{ fontSize: 15, fontWeight: 700, color: '#111', marginBottom: 14 }}>
+          {chart.title}
+        </figcaption>
+      )}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+        {chart.items.map((item, idx) => {
+          const pct = Math.max(2, Math.round((Math.max(0, item.value) / maxVal) * 100));
+          return (
+            <div key={idx}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, marginBottom: 4, gap: 8 }}>
+                <span style={{ fontWeight: 600, color: '#111' }}>{item.label}</span>
+                <span style={{ fontWeight: 700, color: ACCENT, whiteSpace: 'nowrap' }}>
+                  {formatChartValue(item.value, chart.unit)}
+                </span>
+              </div>
+              <div style={{ width: '100%', height: 14, background: '#E5E7EB' }}>
+                <div
+                  style={{
+                    width: `${pct}%`,
+                    height: '100%',
+                    background: CHART_PALETTE[idx % CHART_PALETTE.length],
+                  }}
+                />
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </figure>
+  );
+}
 
 function isSafeUrl(raw: string): boolean {
   const trimmed = raw.trim();
@@ -178,8 +465,85 @@ export function RichBody({ blocks, dropCap = false }: RichBodyProps) {
           );
         }
 
-        // Blockquote (> ...)
+        // Chart block (```chart ... ```)
+        const chart = parseChartBlock(block);
+        if (chart) {
+          return <ChartFigure key={idx} chart={chart} />;
+        }
+
+        // Markdown pipe table
         const lines = block.split('\n');
+        const table = parseMarkdownTable(lines);
+        if (table) {
+          return (
+            <div
+              key={idx}
+              style={{
+                margin: '28px 0',
+                overflowX: 'auto',
+                border: '1px solid #E5E5E5',
+                fontFamily: 'var(--font-sans)',
+              }}
+            >
+              <table
+                style={{
+                  width: '100%',
+                  borderCollapse: 'collapse',
+                  fontSize: 14,
+                  lineHeight: 1.5,
+                }}
+              >
+                <thead>
+                  <tr style={{ background: '#F4F6FA', borderBottom: '2px solid #111' }}>
+                    {table.headers.map((h, hIdx) => (
+                      <th
+                        key={hIdx}
+                        style={{
+                          padding: '10px 14px',
+                          textAlign: table.alignments[hIdx] ?? 'left',
+                          fontWeight: 700,
+                          fontSize: 12,
+                          letterSpacing: '0.04em',
+                          textTransform: 'uppercase',
+                          color: '#111',
+                          whiteSpace: 'nowrap',
+                        }}
+                      >
+                        {renderInline(h)}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {table.rows.map((row, rIdx) => (
+                    <tr
+                      key={rIdx}
+                      style={{
+                        background: rIdx % 2 === 1 ? '#FAFAFA' : '#fff',
+                        borderBottom: rIdx < table.rows.length - 1 ? '1px solid #E5E5E5' : 'none',
+                      }}
+                    >
+                      {row.map((cell, cIdx) => (
+                        <td
+                          key={cIdx}
+                          style={{
+                            padding: '10px 14px',
+                            textAlign: table.alignments[cIdx] ?? 'left',
+                            color: '#222',
+                          }}
+                        >
+                          {renderInline(cell)}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          );
+        }
+
+        // Blockquote (> ...)
         if (lines.every((l) => l.trim().startsWith('> '))) {
           const quoteText = lines.map((l) => l.trim().slice(2)).join(' ');
           return (
