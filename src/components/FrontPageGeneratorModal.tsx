@@ -699,7 +699,7 @@ export function FrontPageGeneratorModal({ lang, articles, onClose }: FrontPageGe
           3,
           true
         );
-        leftY += 60;
+        leftY += 66;
       }
 
       if (third && leftY < bottomY - 75) {
@@ -708,7 +708,7 @@ export function FrontPageGeneratorModal({ lang, articles, onClose }: FrontPageGe
         ctx.moveTo(innerX, leftY);
         ctx.lineTo(innerX + leftW, leftY);
         ctx.stroke();
-        leftY += 26;
+        leftY += 34;
         const fittedThird = fitHeadline(ctx, third.title_en, leftW, 3, 23, 17);
         ctx.fillStyle = '#111111';
         ctx.font = `700 ${fittedThird.fontPx}px Georgia, "Times New Roman", serif`;
@@ -717,13 +717,13 @@ export function FrontPageGeneratorModal({ lang, articles, onClose }: FrontPageGe
           ctx.fillText(l, innerX, leftY);
           leftY += thirdLineH;
         }
-        const availLeftLines = Math.floor((bottomY - 16 - leftY) / 19);
+        const availLeftLines = Math.floor((bottomY - 10 - leftY) / 19);
         if (availLeftLines >= 2) {
           ctx.fillStyle = '#444444';
           ctx.font = '700 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
           ctx.fillText(`BY ${(third.author_name || 'CIVICTECH NEWSROOM').toUpperCase()}`, innerX, leftY - 2);
           leftY += 10;
-          const bodyLines = Math.min(5, Math.floor((bottomY - 16 - leftY) / 19));
+          const bodyLines = Math.min(5, Math.floor((bottomY - 10 - leftY) / 19));
           if (bodyLines >= 2) {
             drawDropCapParagraph(
               ctx,
