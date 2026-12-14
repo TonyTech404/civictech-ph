@@ -419,14 +419,14 @@ export function SeederPanel({ lang, getToken }: SeederPanelProps) {
                     display: 'flex',
                     flexWrap: 'wrap',
                     justifyContent: 'space-between',
-                    alignItems: 'center',
-                    gap: 10,
+                    alignItems: 'flex-end',
+                    gap: 12,
                   }}
                 >
-                  <span style={{ fontSize: 12, color: '#666' }}>
+                  <span style={{ fontSize: 12, color: '#666', flex: '1 1 260px', minWidth: 0 }}>
                     {isEn ? 'Outlets:' : 'Mga outlet:'} {outletList || '—'}
                   </span>
-                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginLeft: 'auto', flexShrink: 0 }}>
                     <button
                       type="button"
                       disabled={togglingBookmarkId === topic.storyId}
@@ -471,7 +471,7 @@ export function SeederPanel({ lang, getToken }: SeederPanelProps) {
                           ? 'Hide sources'
                           : 'Itago ang mga source'
                         : isEn
-                          ? 'Inspect sources'
+                          ? 'Sources'
                           : 'Tingnan ang mga source'}
                     </button>
                   </div>
