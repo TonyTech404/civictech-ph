@@ -11,6 +11,7 @@ import {
   filterStoriesForSeeder,
   type CivicTechCategory,
 } from '../_lib/seederFilter';
+import { fetchFreeRssStoriesWindow, normalizeHeadlineKey } from '../_lib/seederRss';
 
 export interface SeederEnv {
   DB?: D1Database;
@@ -84,11 +85,32 @@ export async function handleSeederGet(
   }
 
   try {
-    const [stories, outletNames] = await Promise.all([
+    const [biasdStoriesRes, outletNamesRes, rssStoriesRes] = await Promise.allSettled([
       fetchRecentStoriesWindow(fetchImpl, WINDOW_HOURS, now),
       fetchOutletNames(fetchImpl),
+      fetchFreeRssStoriesWindow(fetchImpl, WINDOW_HOURS, now),
     ]);
-    const filtered = filterStoriesForSeeder(stories, category);
+
+    if (biasdStoriesRes.status === 'rejected' && rssStoriesRes.status === 'rejected') {
+      throw biasdStoriesRes.reason instanceof Error
+        ? biasdStoriesRes.reason
+        : new Error('Failed to fetch seeder feeds.');
+    }
+
+    const biasdStories = biasdStoriesRes.status === 'fulfilled' ? biasdStoriesRes.value : [];
+    const outletNames = outletNamesRes.status === 'fulfilled' ? outletNamesRes.value : {};
+    const rssStories = rssStoriesRes.status === 'fulfilled' ? rssStoriesRes.value : [];
+
+    const seenHeadlines = new Set(biasdStories.map((s) => normalizeHeadlineKey(s.headline)));
+    const uniqueRssStories = rssStories.filter((s) => {
+      const key = normalizeHeadlineKey(s.headline);
+      if (!key || seenHeadlines.has(key)) return false;
+      seenHeadlines.add(key);
+      return true;
+    });
+
+    const combinedStories = [...biasdStories, ...uniqueRssStories];
+    const filtered = filterStoriesForSeeder(combinedStories, category);
     return json({
       ok: true,
       windowHours: WINDOW_HOURS,
