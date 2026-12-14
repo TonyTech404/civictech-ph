@@ -88,8 +88,12 @@ function formatChartValue(value: number, unit: string): string {
     ? value.toLocaleString('en-US')
     : value.toLocaleString('en-US', { maximumFractionDigits: 2 });
   if (!unit) return formatted;
+  const currencyWithSuffix = unit.match(/^([₱$])([A-Za-z]+)$/);
+  if (currencyWithSuffix) {
+    return `${currencyWithSuffix[1]}${formatted}${currencyWithSuffix[2]}`;
+  }
   if (unit === '%' || unit.startsWith(' ')) return `${formatted}${unit}`;
-  if (/^[₱$]/.test(unit)) return `${unit}${formatted}`;
+  if (/^[₱$]$/.test(unit)) return `${unit}${formatted}`;
   return `${formatted} ${unit}`;
 }
 
@@ -142,11 +146,11 @@ function ChartFigure({ chart }: { chart: ParsedChart }) {
         }}
       >
         {chart.title && (
-          <figcaption style={{ fontSize: 15, fontWeight: 700, color: '#111', marginBottom: 14 }}>
+          <figcaption style={{ fontSize: 15, fontWeight: 700, color: '#111', marginBottom: 16, textAlign: 'center' }}>
             {chart.title}
           </figcaption>
         )}
-        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 24 }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: 24 }}>
           <svg
             role="img"
             aria-label={chart.title || 'Pie chart'}
@@ -157,12 +161,23 @@ function ChartFigure({ chart }: { chart: ParsedChart }) {
               <path key={i} d={s.d} fill={s.color} stroke="#FAFAFA" strokeWidth="2" />
             ))}
           </svg>
-          <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 8, flex: '1 1 200px' }}>
+          <ul
+            style={{
+              listStyle: 'none',
+              margin: 0,
+              padding: 0,
+              display: 'grid',
+              gridTemplateColumns: '12px auto auto',
+              columnGap: 10,
+              rowGap: 8,
+              alignItems: 'center',
+            }}
+          >
             {slices.map((s, i) => (
-              <li key={i} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: '#222' }}>
-                <span style={{ width: 12, height: 12, background: s.color, display: 'inline-block', flexShrink: 0 }} />
-                <span style={{ fontWeight: 600 }}>{s.label}:</span>
-                <span>
+              <li key={i} style={{ display: 'contents', fontSize: 13, color: '#222' }}>
+                <span style={{ width: 12, height: 12, background: s.color, display: 'inline-block' }} />
+                <span style={{ fontWeight: 600, textAlign: 'left' }}>{s.label}:</span>
+                <span style={{ textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
                   {formatChartValue(s.value, chart.unit)} ({s.pct}%)
                 </span>
               </li>
@@ -204,7 +219,7 @@ function ChartFigure({ chart }: { chart: ParsedChart }) {
         }}
       >
         {chart.title && (
-          <figcaption style={{ fontSize: 15, fontWeight: 700, color: '#111', marginBottom: 12 }}>
+          <figcaption style={{ fontSize: 15, fontWeight: 700, color: '#111', marginBottom: 12, textAlign: 'center' }}>
             {chart.title}
           </figcaption>
         )}
@@ -257,7 +272,7 @@ function ChartFigure({ chart }: { chart: ParsedChart }) {
       }}
     >
       {chart.title && (
-        <figcaption style={{ fontSize: 15, fontWeight: 700, color: '#111', marginBottom: 14 }}>
+        <figcaption style={{ fontSize: 15, fontWeight: 700, color: '#111', marginBottom: 14, textAlign: 'center' }}>
           {chart.title}
         </figcaption>
       )}
