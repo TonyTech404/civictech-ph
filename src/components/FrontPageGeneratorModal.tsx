@@ -134,6 +134,19 @@ function formatBroadsheetHeadline(raw: string): string {
 }
 
 const JUMP_LINE_TEXT = 'Full story at civictech.ph';
+const DANGLING_TAIL_WORDS = new Set([
+  'a', 'an', 'and', 'as', 'at', 'but', 'by', 'for', 'from', 'her', 'his', 'in',
+  'into', 'is', 'its', 'of', 'on', 'or', 'per', 'that', 'the', 'their', 'this',
+  'to', 'via', 'was', 'were', 'with',
+]);
+
+function stripDanglingTail(words: string[], minLen = 2) {
+  while (words.length > minLen) {
+    const cleanTail = words[words.length - 1].replace(/[^A-Za-z0-9₱]/g, '').toLowerCase();
+    if (!DANGLING_TAIL_WORDS.has(cleanTail)) break;
+    words.pop();
+  }
+}
 
 function trimLinesToSentenceBoundary(
   ctx: CanvasRenderingContext2D,
@@ -160,8 +173,9 @@ function trimLinesToSentenceBoundary(
 
   let trimmedWords = cutIdx >= 0 ? words.slice(0, cutIdx + 1) : words.slice();
   if (cutIdx < 0) {
-    // No sentence boundary in range — trim trailing incomplete word(s) cleanly with ellipsis
+    // No sentence boundary in range — trim trailing incomplete/dangling word(s) cleanly with ellipsis
     if (trimmedWords.length > 3) trimmedWords.pop();
+    stripDanglingTail(trimmedWords, 3);
     trimmedWords[trimmedWords.length - 1] = `${trimmedWords[trimmedWords.length - 1].replace(/[,:;—–-]+$/, '')}…`;
   }
 
@@ -185,6 +199,7 @@ function trimLinesToSentenceBoundary(
     const lastWords = rewrapped[lastIdx].split(/\s+/).filter(Boolean);
     if (lastWords.length <= 2) break;
     lastWords.pop();
+    stripDanglingTail(lastWords, 2);
     const tail = lastWords[lastWords.length - 1].replace(/[,:;—–-]+$/, '');
     lastWords[lastWords.length - 1] = /[.!?…]["”’)]?$/.test(tail) ? tail : `${tail}…`;
     rewrapped[lastIdx] = lastWords.join(' ');
@@ -348,9 +363,9 @@ function drawDropCapParagraph(
   lineHeight: number,
   maxLines: number,
   singleColumnJump = false
-): string[] {
+): { remaining: string[]; linesRendered: number } {
   const clean = stripMarkdown(text);
-  if (!clean) return [];
+  if (!clean) return { remaining: [], linesRendered: 0 };
   const firstChar = clean[0].toUpperCase();
   const rest = clean.slice(1);
 
@@ -437,7 +452,7 @@ function drawDropCapParagraph(
   });
 
   ctx.restore();
-  return remaining;
+  return { remaining, linesRendered: renderLines.length };
 }
 
 export function FrontPageGeneratorModal({ lang, articles, onClose }: FrontPageGeneratorModalProps) {
@@ -598,7 +613,7 @@ export function FrontPageGeneratorModal({ lang, articles, onClose }: FrontPageGe
       const leadCopy = [lead.deck_en, lead.body_en].map((s) => stripMarkdown(s || '')).filter(Boolean).join(' ');
       const colGap = 24;
       const twoColW = (innerW - colGap) / 2;
-      const remainingLeadWords = drawDropCapParagraph(ctx, leadCopy, innerX, cursorY, twoColW, 15.5, 20, 4);
+      const { remaining: remainingLeadWords } = drawDropCapParagraph(ctx, leadCopy, innerX, cursorY, twoColW, 15.5, 20, 4);
 
       if (remainingLeadWords.length > 0) {
         ctx.fillStyle = '#222222';
@@ -684,7 +699,7 @@ export function FrontPageGeneratorModal({ lang, articles, onClose }: FrontPageGe
           3,
           true
         );
-        leftY += 62;
+        leftY += 60;
       }
 
       if (third && leftY < bottomY - 75) {
@@ -693,7 +708,7 @@ export function FrontPageGeneratorModal({ lang, articles, onClose }: FrontPageGe
         ctx.moveTo(innerX, leftY);
         ctx.lineTo(innerX + leftW, leftY);
         ctx.stroke();
-        leftY += 20;
+        leftY += 26;
         const fittedThird = fitHeadline(ctx, third.title_en, leftW, 3, 23, 17);
         ctx.fillStyle = '#111111';
         ctx.font = `700 ${fittedThird.fontPx}px Georgia, "Times New Roman", serif`;
@@ -750,7 +765,7 @@ export function FrontPageGeneratorModal({ lang, articles, onClose }: FrontPageGe
           ? Math.max(3, Math.floor((bottomY - 14 - rightY) / 19))
           : 6;
 
-        drawDropCapParagraph(
+        const { linesRendered } = drawDropCapParagraph(
           ctx,
           [item.deck_en, item.body_en].filter(Boolean).join(' '),
           rightX,
@@ -761,7 +776,7 @@ export function FrontPageGeneratorModal({ lang, articles, onClose }: FrontPageGe
           maxLinesHere,
           true
         );
-        rightY += maxLinesHere * 19 + 16;
+        rightY += linesRendered * 19 + 12;
 
         if (!isLast && rightY < bottomY - 90) {
           ctx.strokeStyle = '#D4D4D4';
@@ -769,7 +784,7 @@ export function FrontPageGeneratorModal({ lang, articles, onClose }: FrontPageGe
           ctx.moveTo(rightX, rightY);
           ctx.lineTo(rightX + rightW, rightY);
           ctx.stroke();
-          rightY += 20;
+          rightY += 24;
         }
       });
 
@@ -800,7 +815,7 @@ export function FrontPageGeneratorModal({ lang, articles, onClose }: FrontPageGe
 
         const textW = img ? stripW - thumbW - 26 : stripW - 24;
 
-        const fittedBot = fitHeadline(ctx, item.title_en, textW, 2, 18, 12.5);
+        const fittedBot = fitHeadline(ctx, item.title_en, textW, 3, 17.5, 12.5);
         ctx.fillStyle = '#111111';
         ctx.font = `700 ${fittedBot.fontPx}px Georgia, "Times New Roman", serif`;
         let ty = by + 28;
