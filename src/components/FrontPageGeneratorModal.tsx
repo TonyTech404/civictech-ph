@@ -148,7 +148,7 @@ function trimLinesToSentenceBoundary(
   }
 
   const words = lines.join(' ').split(/\s+/).filter(Boolean);
-  const minKeep = Math.max(5, Math.floor(words.length * 0.4));
+  const minKeep = Math.max(5, Math.floor(words.length * 0.68));
   let cutIdx = -1;
   for (let i = words.length - 1; i >= minKeep; i--) {
     const w = words[i];
@@ -654,14 +654,14 @@ export function FrontPageGeneratorModal({ lang, articles, onClose }: FrontPageGe
       let leftY = cursorY;
       if (second) {
         if (secondImg) {
-          const secImgH = 185;
+          const secImgH = 164;
           drawCoverImage(ctx, secondImg, innerX, leftY, leftW, secImgH);
-          leftY += secImgH + 28;
+          leftY += secImgH + 22;
         } else {
-          leftY += 24;
+          leftY += 18;
         }
 
-        const fittedSec = fitHeadline(ctx, second.title_en, leftW, 3, 27, 21);
+        const fittedSec = fitHeadline(ctx, second.title_en, leftW, 3, 27, 20);
         ctx.fillStyle = '#111111';
         ctx.font = `700 ${fittedSec.fontPx}px Georgia, "Times New Roman", serif`;
         const secLineH = Math.round(fittedSec.fontPx * 1.15);
@@ -684,7 +684,7 @@ export function FrontPageGeneratorModal({ lang, articles, onClose }: FrontPageGe
           3,
           true
         );
-        leftY += 68;
+        leftY += 62;
       }
 
       if (third && leftY < bottomY - 75) {
@@ -693,8 +693,8 @@ export function FrontPageGeneratorModal({ lang, articles, onClose }: FrontPageGe
         ctx.moveTo(innerX, leftY);
         ctx.lineTo(innerX + leftW, leftY);
         ctx.stroke();
-        leftY += 26;
-        const fittedThird = fitHeadline(ctx, third.title_en, leftW, 3, 23, 18);
+        leftY += 20;
+        const fittedThird = fitHeadline(ctx, third.title_en, leftW, 3, 23, 17);
         ctx.fillStyle = '#111111';
         ctx.font = `700 ${fittedThird.fontPx}px Georgia, "Times New Roman", serif`;
         const thirdLineH = Math.round(fittedThird.fontPx * 1.15);
@@ -726,12 +726,12 @@ export function FrontPageGeneratorModal({ lang, articles, onClose }: FrontPageGe
       }
 
       // Right column stacked stories — dynamically allocate excerpt lines to fill column cleanly
-      let rightY = cursorY + 24;
+      let rightY = cursorY + 18;
       const rightItems = [side1, side2].filter(Boolean);
       rightItems.forEach((item, idx) => {
         if (rightY > bottomY - 90) return;
 
-        const fittedSide = fitHeadline(ctx, item.title_en, rightW, 3, 25, 19);
+        const fittedSide = fitHeadline(ctx, item.title_en, rightW, 3, 25, 17);
         ctx.fillStyle = '#111111';
         ctx.font = `700 ${fittedSide.fontPx}px Georgia, "Times New Roman", serif`;
         const sideLineH = Math.round(fittedSide.fontPx * 1.15);
@@ -747,7 +747,7 @@ export function FrontPageGeneratorModal({ lang, articles, onClose }: FrontPageGe
 
         const isLast = idx === rightItems.length - 1;
         const maxLinesHere = isLast
-          ? Math.max(3, Math.min(8, Math.floor((bottomY - 16 - rightY) / 19)))
+          ? Math.max(3, Math.floor((bottomY - 14 - rightY) / 19))
           : 6;
 
         drawDropCapParagraph(
@@ -814,7 +814,7 @@ export function FrontPageGeneratorModal({ lang, articles, onClose }: FrontPageGe
         if (deckText && ty < by + 98) {
           ctx.fillStyle = '#444444';
           ctx.font = '400 12.5px Georgia, "Times New Roman", serif';
-          const availDeckLines = Math.min(3, Math.floor((by + 108 - ty) / 16));
+          const availDeckLines = Math.min(4, Math.floor((by + 110 - ty) / 16));
           if (availDeckLines > 0) {
             const { lines: rawDeckLines, remainingWords: deckOverflow } = wrapBodyLines(
               ctx,
