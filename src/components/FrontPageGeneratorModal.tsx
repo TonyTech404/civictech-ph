@@ -59,18 +59,170 @@ function wrapAllLines(ctx: CanvasRenderingContext2D, text: string, maxWidth: num
   return lines;
 }
 
+const MINOR_HEADLINE_WORDS = new Set([
+  'a', 'an', 'and', 'as', 'at', 'but', 'by', 'for', 'from', 'if', 'in', 'into',
+  'nor', 'of', 'on', 'or', 'per', 'the', 'to', 'via', 'vs', 'with',
+]);
+
+const ACRONYM_MAP: Record<string, string> = {
+  bicam: 'Bicam',
+  ph: 'PH',
+  doh: 'DOH',
+  dpwh: 'DPWH',
+  dbm: 'DBM',
+  dict: 'DICT',
+  dotr: 'DOTr',
+  dswd: 'DSWD',
+  deped: 'DepEd',
+  philhealth: 'PhilHealth',
+  lgu: 'LGU',
+  lgus: 'LGUs',
+  cso: 'CSO',
+  csos: 'CSOs',
+  ngo: 'NGO',
+  ngos: 'NGOs',
+  picc: 'PICC',
+  pbc: 'PBC',
+  coa: 'COA',
+  ogp: 'OGP',
+  foi: 'FOI',
+  ai: 'AI',
+  op: 'OP',
+  ovp: 'OVP',
+  nep: 'NEP',
+  gab: 'GAB',
+  gaa: 'GAA',
+  map: 'MAP',
+  maifip: 'MAIFIP',
+  nfa: 'NFA',
+  up: 'UP',
+};
+
+function formatBroadsheetHeadline(raw: string): string {
+  const words = raw.trim().split(/\s+/).filter(Boolean);
+  return words
+    .map((word, idx) => {
+      const m = word.match(/^([^A-Za-z0-9₱]*)(.*?)([^A-Za-z0-9]*)$/);
+      if (!m) return word;
+      const [, leadPunct, core, trailPunct] = m;
+      if (!core) return word;
+      const lower = core.toLowerCase();
+      if (ACRONYM_MAP[lower]) {
+        return `${leadPunct}${ACRONYM_MAP[lower]}${trailPunct}`;
+      }
+      const isFirstOrLast = idx === 0 || idx === words.length - 1;
+      if (!isFirstOrLast && MINOR_HEADLINE_WORDS.has(lower)) {
+        return `${leadPunct}${lower}${trailPunct}`;
+      }
+      // Preserve intentional mixed/uppercase tokens (e.g. ₱40.3B, 7.2-km, eGovPH, 2027)
+      if (/[0-9₱]/.test(core) || (/[A-Z]/.test(core.slice(1)) && /[a-z]/.test(core))) {
+        return word;
+      }
+      if (core.includes('-')) {
+        const parts = core.split('-').map((p, pIdx) => {
+          const pl = p.toLowerCase();
+          if (ACRONYM_MAP[pl]) return ACRONYM_MAP[pl];
+          if (pIdx > 0 && MINOR_HEADLINE_WORDS.has(pl)) return pl;
+          if (/^[0-9]+$/.test(p) || p === 'km') return p;
+          return p.charAt(0).toUpperCase() + p.slice(1).toLowerCase();
+        });
+        return `${leadPunct}${parts.join('-')}${trailPunct}`;
+      }
+      return `${leadPunct}${core.charAt(0).toUpperCase()}${core.slice(1)}${trailPunct}`;
+    })
+    .join(' ');
+}
+
+const JUMP_LINE_TEXT = 'Full story at civictech.ph';
+
+function trimLinesToSentenceBoundary(
+  ctx: CanvasRenderingContext2D,
+  lines: string[],
+  hasOverflow: boolean,
+  maxWidth: number,
+  fontPx: number,
+  withJumpLine: boolean
+): { lines: string[]; jumpOnLastLine: boolean } {
+  if (!hasOverflow || lines.length === 0) {
+    return { lines, jumpOnLastLine: false };
+  }
+
+  const words = lines.join(' ').split(/\s+/).filter(Boolean);
+  const minKeep = Math.max(5, Math.floor(words.length * 0.4));
+  let cutIdx = -1;
+  for (let i = words.length - 1; i >= minKeep; i--) {
+    const w = words[i];
+    if (/[.!?]["”’)]?$/.test(w) && !/^(Mr|Mrs|Ms|Dr|No|St|Sen|Rep|Jan|Feb|Mar|Apr|Aug|Sept|Oct|Nov|Dec)\.$/i.test(w)) {
+      cutIdx = i;
+      break;
+    }
+  }
+
+  let trimmedWords = cutIdx >= 0 ? words.slice(0, cutIdx + 1) : words.slice();
+  if (cutIdx < 0) {
+    // No sentence boundary in range — trim trailing incomplete word(s) cleanly with ellipsis
+    if (trimmedWords.length > 3) trimmedWords.pop();
+    trimmedWords[trimmedWords.length - 1] = `${trimmedWords[trimmedWords.length - 1].replace(/[,:;—–-]+$/, '')}…`;
+  }
+
+  ctx.font = `400 ${fontPx}px Georgia, "Times New Roman", serif`;
+  let rewrapped = wrapAllLines(ctx, trimmedWords.join(' '), maxWidth);
+  if (rewrapped.length > lines.length) {
+    rewrapped = rewrapped.slice(0, lines.length);
+  }
+
+  if (!withJumpLine || rewrapped.length === 0) {
+    return { lines: rewrapped, jumpOnLastLine: false };
+  }
+
+  // Ensure space for the italic jump line at the end of the final line
+  const lastIdx = rewrapped.length - 1;
+  ctx.font = `italic 400 ${fontPx}px Georgia, "Times New Roman", serif`;
+  const jumpW = ctx.measureText(` ${JUMP_LINE_TEXT}`).width;
+  ctx.font = `400 ${fontPx}px Georgia, "Times New Roman", serif`;
+
+  while (rewrapped[lastIdx] && ctx.measureText(rewrapped[lastIdx]).width + jumpW > maxWidth) {
+    const lastWords = rewrapped[lastIdx].split(/\s+/).filter(Boolean);
+    if (lastWords.length <= 2) break;
+    lastWords.pop();
+    const tail = lastWords[lastWords.length - 1].replace(/[,:;—–-]+$/, '');
+    lastWords[lastWords.length - 1] = /[.!?…]["”’)]?$/.test(tail) ? tail : `${tail}…`;
+    rewrapped[lastIdx] = lastWords.join(' ');
+  }
+
+  const fitsInline = ctx.measureText(rewrapped[lastIdx]).width + jumpW <= maxWidth;
+  return { lines: rewrapped, jumpOnLastLine: fitsInline };
+}
+
+function drawJumpSuffix(
+  ctx: CanvasRenderingContext2D,
+  lineText: string,
+  lineX: number,
+  baselineY: number,
+  fontPx: number
+) {
+  ctx.save();
+  ctx.font = `400 ${fontPx}px Georgia, "Times New Roman", serif`;
+  const textW = ctx.measureText(lineText).width;
+  ctx.fillStyle = '#444444';
+  ctx.font = `italic 400 ${fontPx}px Georgia, "Times New Roman", serif`;
+  ctx.fillText(` ${JUMP_LINE_TEXT}`, lineX + textW, baselineY);
+  ctx.restore();
+}
+
 /**
  * Fits a full headline into `maxLines` by stepping down font size if needed,
  * so headlines are never chopped off mid-sentence.
  */
 function fitHeadline(
   ctx: CanvasRenderingContext2D,
-  text: string,
+  rawText: string,
   maxWidth: number,
   maxLines: number,
   startFontPx: number,
   minFontPx: number
 ): { fontPx: number; lines: string[] } {
+  const text = formatBroadsheetHeadline(rawText);
   for (let px = startFontPx; px >= minFontPx; px -= 2) {
     ctx.font = `700 ${px}px Georgia, "Times New Roman", serif`;
     const lines = wrapAllLines(ctx, text, maxWidth);
@@ -79,7 +231,16 @@ function fitHeadline(
     }
   }
   ctx.font = `700 ${minFontPx}px Georgia, "Times New Roman", serif`;
-  const lines = wrapAllLines(ctx, text, maxWidth).slice(0, maxLines);
+  const allLines = wrapAllLines(ctx, text, maxWidth);
+  const lines = allLines.slice(0, maxLines);
+  if (allLines.length > maxLines && lines.length > 0) {
+    const lastIdx = lines.length - 1;
+    const words = lines[lastIdx].split(/\s+/).filter(Boolean);
+    while (words.length > 1 && ctx.measureText(`${words.join(' ')}…`).width > maxWidth) {
+      words.pop();
+    }
+    lines[lastIdx] = `${words.join(' ').replace(/[,:;—–-]+$/, '')}…`;
+  }
   return { fontPx: minFontPx, lines };
 }
 
@@ -185,7 +346,8 @@ function drawDropCapParagraph(
   colW: number,
   fontPx: number,
   lineHeight: number,
-  maxLines: number
+  maxLines: number,
+  singleColumnJump = false
 ): string[] {
   const clean = stripMarkdown(text);
   if (!clean) return [];
@@ -196,13 +358,16 @@ function drawDropCapParagraph(
   ctx.fillStyle = '#111111';
   ctx.font = `700 ${Math.round(fontPx * 2.5)}px Georgia, "Times New Roman", serif`;
   ctx.fillText(firstChar, x, y + Math.round(fontPx * 2));
-  const capW = ctx.measureText(firstChar).width + 7;
+  const narrowGapChars = new Set(['A', 'L', 'T', 'V', 'W', 'Y']);
+  const capPad = narrowGapChars.has(firstChar) ? 2 : 4;
+  const capW = ctx.measureText(firstChar).width + capPad;
 
   ctx.font = `400 ${fontPx}px Georgia, "Times New Roman", serif`;
   const words = rest.split(/\s+/).filter(Boolean);
   let lineIdx = 0;
   let current = '';
   let wordIdx = 0;
+  const fittedLines: string[] = [];
 
   const lineWidthAt = (idx: number) => (idx < 2 ? colW - capW : colW);
   const lineXAt = (idx: number) => (idx < 2 ? x + capW : x);
@@ -213,7 +378,7 @@ function drawDropCapParagraph(
     if (ctx.measureText(candidate).width <= lineWidthAt(lineIdx)) {
       current = candidate;
     } else {
-      ctx.fillText(current, lineXAt(lineIdx), y + fontPx + lineIdx * lineHeight);
+      fittedLines.push(current);
       lineIdx++;
       if (lineIdx >= maxLines) {
         current = '';
@@ -223,11 +388,56 @@ function drawDropCapParagraph(
     }
   }
   if (current && lineIdx < maxLines) {
-    ctx.fillText(current, lineXAt(lineIdx), y + fontPx + lineIdx * lineHeight);
+    fittedLines.push(current);
     wordIdx = words.length;
   }
+
+  const remaining = words.slice(wordIdx);
+  let renderLines = fittedLines;
+  let jumpOnLastLine = false;
+
+  if (singleColumnJump && remaining.length > 0) {
+    if (fittedLines.length > 2) {
+      // Keep lines 0..1 next to the drop cap fixed; cleanly sentence-trim lines 2+
+      const bodyPrefix = fittedLines.slice(0, 2);
+      const tailTrim = trimLinesToSentenceBoundary(
+        ctx,
+        fittedLines.slice(2),
+        true,
+        colW,
+        fontPx,
+        true
+      );
+      renderLines = [...bodyPrefix, ...tailTrim.lines];
+      jumpOnLastLine = tailTrim.jumpOnLastLine;
+    } else if (fittedLines.length > 0) {
+      const lastIdx = fittedLines.length - 1;
+      const tailTrim = trimLinesToSentenceBoundary(
+        ctx,
+        [fittedLines[lastIdx]],
+        true,
+        lineWidthAt(lastIdx),
+        fontPx,
+        true
+      );
+      renderLines = [...fittedLines.slice(0, lastIdx), ...tailTrim.lines];
+      jumpOnLastLine = tailTrim.jumpOnLastLine;
+    }
+  }
+
+  renderLines.forEach((line, idx) => {
+    const bx = lineXAt(idx);
+    const by = y + fontPx + idx * lineHeight;
+    ctx.fillStyle = '#111111';
+    ctx.font = `400 ${fontPx}px Georgia, "Times New Roman", serif`;
+    ctx.fillText(line, bx, by);
+    if (jumpOnLastLine && idx === renderLines.length - 1) {
+      drawJumpSuffix(ctx, line, bx, by, fontPx);
+    }
+  });
+
   ctx.restore();
-  return words.slice(wordIdx);
+  return remaining;
 }
 
 export function FrontPageGeneratorModal({ lang, articles, onClose }: FrontPageGeneratorModalProps) {
@@ -410,9 +620,29 @@ export function FrontPageGeneratorModal({ lang, articles, onClose }: FrontPageGe
       if (remainingLeadWords.length > 0) {
         ctx.fillStyle = '#222222';
         ctx.font = '400 15.5px Georgia, "Times New Roman", serif';
-        const { lines: rightLines } = wrapBodyLines(ctx, remainingLeadWords.join(' '), twoColW, 4);
-        rightLines.forEach((l, idx) => {
-          ctx.fillText(l, innerX + twoColW + colGap, cursorY + 15.5 + idx * 20);
+        const { lines: rawRightLines, remainingWords: leadOverflow } = wrapBodyLines(
+          ctx,
+          remainingLeadWords.join(' '),
+          twoColW,
+          4
+        );
+        const trimmedLead = trimLinesToSentenceBoundary(
+          ctx,
+          rawRightLines,
+          leadOverflow.length > 0,
+          twoColW,
+          15.5,
+          true
+        );
+        trimmedLead.lines.forEach((l, idx) => {
+          const lx = innerX + twoColW + colGap;
+          const ly = cursorY + 15.5 + idx * 20;
+          ctx.fillStyle = '#222222';
+          ctx.font = '400 15.5px Georgia, "Times New Roman", serif';
+          ctx.fillText(l, lx, ly);
+          if (trimmedLead.jumpOnLastLine && idx === trimmedLead.lines.length - 1) {
+            drawJumpSuffix(ctx, l, lx, ly, 15.5);
+          }
         });
       }
 
@@ -473,7 +703,8 @@ export function FrontPageGeneratorModal({ lang, articles, onClose }: FrontPageGe
           leftW,
           15,
           19,
-          3
+          3,
+          true
         );
         leftY += 68;
       }
@@ -513,7 +744,8 @@ export function FrontPageGeneratorModal({ lang, articles, onClose }: FrontPageGe
               leftW,
               15,
               19,
-              bodyLines
+              bodyLines,
+              true
             );
           }
         }
@@ -556,7 +788,8 @@ export function FrontPageGeneratorModal({ lang, articles, onClose }: FrontPageGe
           rightW,
           15,
           19,
-          maxLinesHere
+          maxLinesHere,
+          true
         );
         rightY += maxLinesHere * 19 + 16;
 
@@ -600,24 +833,38 @@ export function FrontPageGeneratorModal({ lang, articles, onClose }: FrontPageGe
         ctx.font = '700 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
         ctx.fillText(catLabel(item.category), bx + 12, by + 24);
 
-        const fittedBot = fitHeadline(ctx, item.title_en, textW, 2, 18.5, 15);
+        const fittedBot = fitHeadline(ctx, item.title_en, textW, 2, 18, 12.5);
         ctx.fillStyle = '#111111';
         ctx.font = `700 ${fittedBot.fontPx}px Georgia, "Times New Roman", serif`;
-        let ty = by + 46;
+        let ty = by + 44;
         const botLineH = Math.round(fittedBot.fontPx * 1.18);
         for (const l of fittedBot.lines) {
           ctx.fillText(l, bx + 12, ty);
           ty += botLineH;
         }
+        ty += 4;
         const deckText = stripMarkdown(item.deck_en || item.body_en || '');
         if (deckText && ty < by + 98) {
           ctx.fillStyle = '#444444';
           ctx.font = '400 12.5px Georgia, "Times New Roman", serif';
           const availDeckLines = Math.min(2, Math.floor((by + 108 - ty) / 16));
           if (availDeckLines > 0) {
-            const { lines: dLines } = wrapBodyLines(ctx, deckText, textW, availDeckLines);
-            for (const dl of dLines) {
-              ctx.fillText(dl, bx + 12, ty + 2);
+            const { lines: rawDeckLines, remainingWords: deckOverflow } = wrapBodyLines(
+              ctx,
+              deckText,
+              textW,
+              availDeckLines
+            );
+            const trimmedDeck = trimLinesToSentenceBoundary(
+              ctx,
+              rawDeckLines,
+              deckOverflow.length > 0,
+              textW,
+              12.5,
+              false
+            );
+            for (const dl of trimmedDeck.lines) {
+              ctx.fillText(dl, bx + 12, ty);
               ty += 16;
             }
           }
