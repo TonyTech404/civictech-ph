@@ -14,6 +14,7 @@ interface SeederTopic {
   matchedCategories: CategorySlug[];
   score: number;
   reasons: string[];
+  articles?: SeederStoryArticle[];
 }
 
 interface SeederStoryArticle {
@@ -168,6 +169,19 @@ export function SeederPanel({ lang, getToken }: SeederPanelProps) {
     setExpandedId(storyId);
     setDetailError('');
     if (storyDetails[storyId]) return;
+
+    const inlineTopic = topics.find((t) => t.storyId === storyId);
+    if (inlineTopic?.articles && inlineTopic.articles.length > 0) {
+      setStoryDetails((prev) => ({
+        ...prev,
+        [storyId]: {
+          storyId,
+          headline: inlineTopic.headline,
+          articles: inlineTopic.articles!,
+        },
+      }));
+      return;
+    }
 
     setLoadingDetailId(storyId);
     try {

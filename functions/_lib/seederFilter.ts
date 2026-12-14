@@ -1,4 +1,4 @@
-import type { StorySummary } from './newsDesk/biasd';
+import type { StoryArticle, StorySummary } from './newsDesk/biasd';
 
 export const CIVICTECH_CATEGORIES = [
   'open-data',
@@ -27,6 +27,7 @@ export interface SeederTopicMatch {
   matchedCategories: CivicTechCategory[];
   score: number;
   reasons: string[];
+  articles?: StoryArticle[];
 }
 
 export type SeederEvaluation =
@@ -139,7 +140,7 @@ const CATEGORY_RULES: Record<CivicTechCategory, ReadonlyArray<SignalRule>> = {
     { label: 'field manual / digital guide', weight: 2, pattern: /\b(field manual|transparency tool|citizen dashboard)\b/i },
   ],
   community: [
-    { label: 'BetterGov / PH-OGP / civic coalition', weight: 3, pattern: /\b(bettergov|open government partnership|ph-ogp|seal of good local governance|sglg)\b/i },
+    { label: 'BetterGov / PH-OGP / civic coalition', weight: 3, pattern: /\b(bettergov|open government partnership|ph-ogp|seal of good local governance|sglg|people'?s budget coalition|open bicam task force)\b/i },
     { label: 'grassroots / barangay transparency', weight: 2, pattern: /\b(barangay|lgu|civil society|volunteer|grassroots)\b.*\b(transparency|open data|digital|budget|watchdog|accountability)\b/i },
   ],
   opinion: [
@@ -156,9 +157,12 @@ const CATEGORY_RULES: Record<CivicTechCategory, ReadonlyArray<SignalRule>> = {
 /** Format-only categories must NEVER pass without a real civic-tech/governance anchor. */
 const FORMAT_ONLY_CATEGORIES = new Set<CivicTechCategory>(['opinion', 'videos', 'events']);
 
-/** Philippine public-sector / civic anchor required for borderline multi-signal matches. */
+/** Philippine public-sector, civic, or local institutional anchor required for ALL stories. */
 const PH_CIVIC_ANCHOR_RE =
-  /\b(philippines|philippine|pinoy|gov\.ph|dict|coa|dbm|comelec|psa|npc|arta|dilg|dpwh|congress|senate|bicam|lgu|barangay|philgeps|philsys|egov|foi|citizen|public sector|government)\b/i;
+  /\b(philippines|philippine|pinoy|pilipinas|manila|quezon city|makati|pasay|pasig|cebu|davao|iloilo|baguio|picc|malacanang|malacañang|gov\.ph|dict|coa|dbm|comelec|psa|npc|arta|dilg|dpwh|doh|deped|dswd|dotr|bir|sss|gsis|pag-ibig|philhealth|congress|senate|kamara|senado|kongreso|lawmakers|bicam|bicameral|gaa|lgu|barangay|philgeps|philsys|egovph|egov|efoi|konektadong pinoy|unified\s+911|bettergov|pcij|rappler|inquirer|philstar|gma news|abs-cbn|one news|manila bulletin|manila times|businessworld|vera files|badyet|ayuda|maifip|tupad|aics|sglg|ppcrv|namfrel|kontra daya|project noah|hazardhunter|bisto|miru)\b/i;
+
+const FOREIGN_COUNTRY_RE =
+  /\b(united states|u\.s\.|britain|uk\b|london|canada|ottawa|australia|canberra|japan|tokyo|china|beijing|india|new delhi|singapore|malaysia|kuala lumpur|indonesia|jakarta|thailand|bangkok|vietnam|hanoi|south korea|seoul|france|paris|germany|berlin|finland|sweden|norway|european union|brussels|nairobi|kenya|nigeria|brazil)\b/i;
 
 export function evaluateStoryForSeeder(story: StorySummary): SeederEvaluation {
   const biasdCat = (story.category || '').trim().toLowerCase();
@@ -176,6 +180,11 @@ export function evaluateStoryForSeeder(story: StorySummary): SeederEvaluation {
       }
       return { accepted: false, rejectionReason: `blocked by ${rule.label}` };
     }
+  }
+
+  // Strictly Philippines-only: reject foreign-country topics unless explicitly tied to the Philippines.
+  if (FOREIGN_COUNTRY_RE.test(text) && !/\b(philippines|philippine|pinoy|pilipinas)\b/i.test(text)) {
+    return { accepted: false, rejectionReason: 'blocked non-Philippine topic' };
   }
 
   const categoryScores = new Map<CivicTechCategory, { score: number; labels: string[] }>();
@@ -198,19 +207,12 @@ export function evaluateStoryForSeeder(story: StorySummary): SeederEvaluation {
     }
   }
 
-  // Strict threshold: must have at least one strong core civic-tech/governance match (score >= 3),
-  // OR >= 3 across core categories WITH a Philippine civic/public-sector anchor.
+  // Strict threshold: must have >= 3 score across core categories AND a Philippine anchor.
   if (totalCoreScore < 3) {
     return { accepted: false, rejectionReason: 'insufficient CivicTech PH domain relevance' };
   }
   if (!PH_CIVIC_ANCHOR_RE.test(text)) {
-    // Allow if a single core category has a strong anchor (>= 3) since those anchors are already PH/civic-specific.
-    const hasStrongAnchor = [...categoryScores.entries()].some(
-      ([cat, info]) => !FORMAT_ONLY_CATEGORIES.has(cat) && info.score >= 3
-    );
-    if (!hasStrongAnchor) {
-      return { accepted: false, rejectionReason: 'missing Philippine civic/public-sector anchor' };
-    }
+    return { accepted: false, rejectionReason: 'missing Philippine civic/public-sector anchor' };
   }
 
   // Determine primary category:
@@ -234,6 +236,8 @@ export function evaluateStoryForSeeder(story: StorySummary): SeederEvaluation {
     .sort((a, b) => b[1].score - a[1].score)
     .map(([cat, v]) => `${cat}: ${v.labels.join(', ')}`);
 
+  const inlineArticles = (story as StorySummary & { articles?: StoryArticle[] }).articles;
+
   return {
     accepted: true,
     match: {
@@ -248,6 +252,7 @@ export function evaluateStoryForSeeder(story: StorySummary): SeederEvaluation {
       matchedCategories,
       score: totalScore,
       reasons,
+      ...(Array.isArray(inlineArticles) && inlineArticles.length > 0 ? { articles: inlineArticles } : {}),
     },
   };
 }

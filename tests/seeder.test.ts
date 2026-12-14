@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { fetchRecentStoriesWindow, type StorySummary } from '../functions/_lib/newsDesk/biasd';
 import { evaluateStoryForSeeder, filterStoriesForSeeder } from '../functions/_lib/seederFilter';
+import { parseFeedXml } from '../functions/_lib/seederRss';
 import { getPlatformProxy } from 'wrangler';
 import { handleBookmarksDelete, handleBookmarksGet, handleBookmarksPost } from '../functions/api/bookmarks';
 import { handleSeederGet } from '../functions/api/seeder';
@@ -295,5 +296,81 @@ test('GET/POST/DELETE /api/bookmarks enforces staff roles and persists bookmarks
     assert.equal(afterDelBody.bookmarks.some((b) => b.storyId === 'bm-story-1'), false);
   } finally {
     await platform.dispose();
+  }
+});
+
+test('seederRss parses Google News PH & YouTube feeds with strict PH relevance and 48h cutoff', () => {
+  const cutoffMs = NOW - 48 * 3_600_000;
+  const gnewsXml = `<?xml version="1.0" encoding="UTF-8"?>
+  <rss version="2.0"><channel>
+    <item>
+      <title>DICT expands eGovPH app for PhilSys digital ID verification - Philippine Daily Inquirer</title>
+      <link>https://news.google.com/rss/articles/1</link>
+      <pubDate>${new Date(NOW - 4 * 3_600_000).toUTCString()}</pubDate>
+      <source url="https://inquirer.net">Philippine Daily Inquirer</source>
+    </item>
+    <item>
+      <title>Open data portal launched in Finland for municipal transit - Tech Europe</title>
+      <link>https://news.google.com/rss/articles/2</link>
+      <pubDate>${new Date(NOW - 3 * 3_600_000).toUTCString()}</pubDate>
+      <source url="https://techeurope.example">Tech Europe</source>
+    </item>
+    <item>
+      <title>Old PhilGEPS procurement update - BusinessWorld</title>
+      <link>https://news.google.com/rss/articles/3</link>
+      <pubDate>${new Date(NOW - 72 * 3_600_000).toUTCString()}</pubDate>
+    </item>
+  </channel></rss>`;
+
+  const gnewsItems = parseFeedXml(
+    gnewsXml,
+    { id: 'gnews-ds', label: 'GNews', url: 'https://news.google.com/rss', kind: 'google-news' },
+    cutoffMs
+  );
+  assert.equal(gnewsItems.length, 1);
+  assert.equal(gnewsItems[0].headline, 'DICT expands eGovPH app for PhilSys digital ID verification');
+  assert.equal(gnewsItems[0].outlets[0], 'Philippine Daily Inquirer');
+  const gnewsEval = evaluateStoryForSeeder(gnewsItems[0]);
+  assert.equal(gnewsEval.accepted, true);
+  if (gnewsEval.accepted) {
+    assert.equal(gnewsEval.match.category, 'digital-services');
+    assert.equal(gnewsEval.match.articles?.length, 1);
+  }
+
+  const ytXml = `<?xml version="1.0" encoding="UTF-8"?>
+  <feed xmlns:media="http://search.yahoo.com/mrss/">
+    <entry>
+      <title>Budget watchdog flags ₱51.2-B Senate infrastructure additions in 2027 budget</title>
+      <link rel="alternate" href="https://www.youtube.com/watch?v=3sqvF8XsnR8"/>
+      <published>${new Date(NOW - 2 * 3_600_000).toISOString()}</published>
+      <media:description>Public finance specialist Zy-za Nadine Suzara flags bicameral budget issues.</media:description>
+    </entry>
+    <entry>
+      <title>UAAP basketball finals highlights and MVP interview</title>
+      <link rel="alternate" href="https://www.youtube.com/watch?v=uaap123"/>
+      <published>${new Date(NOW - 2 * 3_600_000).toISOString()}</published>
+    </entry>
+  </feed>`;
+
+  const ytItems = parseFeedXml(
+    ytXml,
+    { id: 'yt-onenewsph', label: 'One News PH', url: 'https://youtube.com/feeds/videos.xml', kind: 'atom-youtube', defaultOutlet: 'One News PH' },
+    cutoffMs
+  );
+  assert.equal(ytItems.length, 2);
+  const ytFiltered = filterStoriesForSeeder(ytItems, 'all');
+  assert.equal(ytFiltered.topics.length, 1);
+  assert.equal(ytFiltered.topics[0].category, 'videos');
+  assert.equal(ytFiltered.rejectedCount, 1);
+
+  // Strictly reject foreign civic-tech / open-data / budget stories
+  const foreignSamples = [
+    story({ storyId: 'f1', headline: 'UK Freedom of Information ruling forces council disclosure', category: 'politics' }),
+    story({ storyId: 'f2', headline: 'Japan national budget approved for 2027 defense spending', category: 'politics' }),
+    story({ storyId: 'f3', headline: 'Open source civic tech app launched in London for transit', category: 'technology' }),
+    story({ storyId: 'f4', headline: 'Open contracting portal launched in Nairobi for public spending', category: 'technology' }),
+  ];
+  for (const fs of foreignSamples) {
+    assert.equal(evaluateStoryForSeeder(fs).accepted, false, `Expected foreign story "${fs.headline}" to be rejected`);
   }
 });
