@@ -259,7 +259,7 @@ export function HomePage({
           </article>
 
           <aside
-            aria-label={t.home.topStories}
+            aria-label={lang === 'en' ? 'Latest Stories' : 'Mga Pinakabagong Balita'}
             className="home-top-rail"
             style={{
               flex: '1 1 320px',
@@ -279,7 +279,7 @@ export function HomePage({
                 paddingBottom: 10,
               }}
             >
-              {t.home.topStories}
+              {lang === 'en' ? 'Latest Stories' : 'Mga Pinakabagong Balita'}
             </p>
             {topStories.map((story, idx) => (
               <a
@@ -361,7 +361,7 @@ export function HomePage({
                 textTransform: 'uppercase',
               }}
             >
-              {lang === 'en' ? 'Latest Articles' : 'Mga Pinakabagong Artikulo'}
+              {t.home.topStories}
             </h2>
             <a href="/category" onClick={handleOpenAll} className="section-more-link"
                 style={{ fontSize: 13, fontWeight: 600, color: ACCENT }}>
