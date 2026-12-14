@@ -774,14 +774,7 @@ export function HomePage({
                     {t.home.viewAll}
                   </a>
                 </div>
-                <div
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))',
-                    rowGap: 18,
-                    columnGap: 24,
-                  }}
-                >
+                <div className="videos-2x2-grid">
                   {moreVideoStories.map((story) => (
                     <a
                       key={story.slug}

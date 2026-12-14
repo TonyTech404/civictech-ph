@@ -747,6 +747,13 @@ a:hover .ph--photo img {
   gap: 28px;
 }
 
+.videos-2x2-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  row-gap: 18px;
+  column-gap: 24px;
+}
+
 @media (max-width: 1099px) {
   .article-related-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -754,7 +761,8 @@ a:hover .ph--photo img {
 }
 
 @media (max-width: 599px) {
-  .article-related-grid {
+  .article-related-grid,
+  .videos-2x2-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 }
