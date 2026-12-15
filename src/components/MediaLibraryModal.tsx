@@ -114,7 +114,7 @@ export function MediaLibraryModal({
       style={{
         position: 'fixed',
         inset: 0,
-        zIndex: 1000,
+        zIndex: 1010,
         background: 'rgba(17, 17, 17, 0.58)',
         display: 'flex',
         alignItems: 'center',

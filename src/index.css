@@ -214,12 +214,75 @@ a:hover .ph--photo img {
 }
 
 .rich-quote {
+  position: relative;
   margin: 28px 0;
-  padding: 16px 20px;
-  border-left: 3px solid #0A44BD;
-  background: #F4F6FA;
+  padding: 18px 22px 18px 46px;
+  border-left: 4px solid var(--brand);
+  background: #f6f8fc;
+  color: var(--ink);
+}
+
+.rich-quote::before {
+  content: '“';
+  position: absolute;
+  left: 16px;
+  top: 14px;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 32px;
+  line-height: 1;
+  font-weight: 700;
+  color: var(--brand);
+  user-select: none;
+}
+
+.rich-quote .rich-quote-text {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.48;
+  font-weight: 500;
   font-style: italic;
-  color: #1A1A1A;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.rich-quote-cite {
+  margin-top: 10px;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  font-style: normal;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.rich-figure {
+  margin: 32px 0;
+}
+
+.rich-figure-frame {
+  overflow: hidden;
+  background: #f0f2f5;
+  border: 1px solid var(--rule);
+}
+
+.rich-figure-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 560px;
+  object-fit: cover;
+}
+
+.rich-figure figcaption {
+  margin-top: 10px;
+  padding-left: 12px;
+  border-left: 2px solid var(--brand);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-style: italic;
+  line-height: 1.5;
+  color: var(--ink-3);
 }
 
 .rich-list {

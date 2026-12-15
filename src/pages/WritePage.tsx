@@ -5,6 +5,7 @@ import { ArticleAuthorTransfer } from '../components/ArticleAuthorTransfer';
 import { BookmarksPanel } from '../components/BookmarksPanel';
 import { DataBlockBuilderModal, type BuilderMode } from '../components/DataBlockBuilderModal';
 import { FrontPageGeneratorModal } from '../components/FrontPageGeneratorModal';
+import { InlineImageModal } from '../components/InlineImageModal';
 import { MediaLibraryModal } from '../components/MediaLibraryModal';
 import { RichBody } from '../components/RichBody';
 import { SeederPanel } from '../components/SeederPanel';
@@ -112,6 +113,9 @@ function WriteStudio({
   const [uploadingImage, setUploadingImage] = useState(false);
   const [uploadNote, setUploadNote] = useState<string | null>(null);
   const [mediaOpen, setMediaOpen] = useState(false);
+  const [mediaTarget, setMediaTarget] = useState<'cover' | 'inline'>('cover');
+  const [showInlineImageModal, setShowInlineImageModal] = useState(false);
+  const [inlineImageUrl, setInlineImageUrl] = useState('');
   const [activeTab, setActiveTab] = useState<WriteTab>(initialTab);
   const [bodyTab, setBodyTab] = useState<'write' | 'preview'>('write');
   const [archiveCategory, setArchiveCategory] = useState<string>('all');
@@ -996,7 +1000,10 @@ function WriteStudio({
                     </button>
                     <button
                       type="button"
-                      onClick={() => setMediaOpen(true)}
+                      onClick={() => {
+                        setMediaTarget('cover');
+                        setMediaOpen(true);
+                      }}
                       style={{
                         flex: 'none',
                         padding: '0 14px',
@@ -1227,6 +1234,13 @@ function WriteStudio({
                   { label: '• List', action: () => insertFormat('\n\n- ', '', 'List item') },
                   { label: '1. List', action: () => insertFormat('\n\n1. ', '', 'List item') },
                   { label: 'Divider', action: () => insertFormat('\n\n---\n\n', '', '') },
+                  {
+                    label: 'Photo',
+                    action: () => {
+                      setInlineImageUrl('');
+                      setShowInlineImageModal(true);
+                    },
+                  },
                   { label: 'Table', action: () => setDataBuilderMode('table') },
                   { label: 'Chart', action: () => setDataBuilderMode('chart') },
                 ].map((btn) => (
@@ -1261,7 +1275,7 @@ function WriteStudio({
                 onChange={(e) => setContent(e.target.value)}
                 placeholder={
                   isEn
-                    ? 'Write your story here… Use ## for subheadings, **bold**, [links](https://...), > quotes, and - bullet lists.'
+                    ? 'Write your story here… Use ## for subheadings, **bold**, [links](https://...), ![caption](url) for photos, > quotes (with optional > — Source), and - bullet lists.'
                     : 'Isulat ang artikulo rito…'
                 }
                 style={{ ...inputStyle, minHeight: 240, resize: 'vertical', lineHeight: 1.6 }}
@@ -1903,6 +1917,21 @@ function WriteStudio({
         />
       )}
 
+      {showInlineImageModal && (
+        <InlineImageModal
+          lang={lang}
+          imageUrl={inlineImageUrl}
+          onImageUrlChange={setInlineImageUrl}
+          getToken={getToken}
+          onOpenLibrary={() => {
+            setMediaTarget('inline');
+            setMediaOpen(true);
+          }}
+          onInsert={(md) => insertFormat(md, '', '')}
+          onClose={() => setShowInlineImageModal(false)}
+        />
+      )}
+
       {showFrontPageModal && (
         <FrontPageGeneratorModal
           lang={lang}
@@ -1918,11 +1947,15 @@ function WriteStudio({
       <MediaLibraryModal
         open={mediaOpen}
         lang={lang}
-        currentUrl={photoUrl}
+        currentUrl={mediaTarget === 'inline' ? inlineImageUrl : photoUrl}
         getToken={getToken}
         onSelect={(url, label) => {
-          setPhotoUrl(url);
-          setUploadNote(isEn ? `Selected "${label}" from library.` : `Napili ang "${label}" mula sa library.`);
+          if (mediaTarget === 'inline') {
+            setInlineImageUrl(url);
+          } else {
+            setPhotoUrl(url);
+            setUploadNote(isEn ? `Selected "${label}" from library.` : `Napili ang "${label}" mula sa library.`);
+          }
         }}
         onClose={() => setMediaOpen(false)}
       />
