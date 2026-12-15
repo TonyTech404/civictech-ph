@@ -311,6 +311,30 @@ function isSafeUrl(raw: string): boolean {
   return /^https?:\/\//i.test(trimmed);
 }
 
+function isSafeImageUrl(raw: string): boolean {
+  const trimmed = raw.trim();
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//')) return true;
+  return /^https?:\/\//i.test(trimmed);
+}
+
+interface ParsedImage {
+  url: string;
+  alt: string;
+  caption: string;
+}
+
+export function parseImageBlock(block: string): ParsedImage | null {
+  const match = block.trim().match(/^!\[([^\]]*)\]\(([^\s)]+)(?:\s+"([^"]*)")?\)$/);
+  if (!match) return null;
+  const rawAlt = (match[1] ?? '').trim();
+  const url = (match[2] ?? '').trim();
+  const rawTitle = (match[3] ?? '').trim();
+  if (!isSafeImageUrl(url)) return null;
+  const caption = rawTitle || rawAlt;
+  const alt = rawAlt || rawTitle || 'Article photo';
+  return { url, alt, caption };
+}
+
 function renderLinkNode(key: number, href: string, label: string, breakWord = false): ReactNode {
   const external = /^https?:\/\//i.test(href);
   return (
@@ -486,6 +510,19 @@ export function RichBody({ blocks, dropCap = false }: RichBodyProps) {
           return <ChartFigure key={idx} chart={chart} />;
         }
 
+        // Inline photo with caption (![caption](url) or ![alt](url "caption"))
+        const image = parseImageBlock(block);
+        if (image) {
+          return (
+            <figure key={idx} className="rich-figure">
+              <div className="rich-figure-frame">
+                <img src={image.url} alt={image.alt} loading="lazy" />
+              </div>
+              {image.caption && <figcaption>{renderInline(image.caption)}</figcaption>}
+            </figure>
+          );
+        }
+
         // Markdown pipe table
         const lines = block.split('\n');
         const table = parseMarkdownTable(lines);
@@ -559,11 +596,17 @@ export function RichBody({ blocks, dropCap = false }: RichBodyProps) {
         }
 
         // Blockquote (> ...)
-        if (lines.every((l) => l.trim().startsWith('> '))) {
-          const quoteText = lines.map((l) => l.trim().slice(2)).join(' ');
+        if (lines.every((l) => l.trim().startsWith('>'))) {
+          const stripped = lines.map((l) => l.trim().replace(/^>\s?/, ''));
+          let cite = '';
+          if (stripped.length > 1 && /^(?:—|--)\s*\S/.test(stripped[stripped.length - 1])) {
+            cite = stripped.pop()!.replace(/^(?:—|--)\s*/, '').trim();
+          }
+          const quoteText = stripped.filter(Boolean).join(' ');
           return (
             <blockquote key={idx} className="rich-quote">
-              {renderInline(quoteText)}
+              <p className="rich-quote-text">{renderInline(quoteText)}</p>
+              {cite && <footer className="rich-quote-cite">— {renderInline(cite)}</footer>}
             </blockquote>
           );
         }
