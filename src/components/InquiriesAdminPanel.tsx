@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { Lang } from '../data/i18n';
+import { AdminCardActions, type StatusOption } from './AdminCardActions';
 
 const ACCENT = '#0A44BD';
 
@@ -27,6 +28,13 @@ const STATUS_BADGE: Record<InquiryStatus, { bg: string; fg: string; label: strin
   resolved: { bg: '#DCFCE7', fg: '#166534', label: 'Resolved' },
   archived: { bg: '#F3F4F6', fg: '#4B5563', label: 'Archived' },
 };
+
+const INQUIRY_STATUS_OPTIONS: readonly StatusOption<InquiryStatus>[] = [
+  { value: 'new', label: 'New' },
+  { value: 'replied', label: 'Replied' },
+  { value: 'resolved', label: 'Resolved' },
+  { value: 'archived', label: 'Archived' },
+];
 
 function csvCell(val: unknown): string {
   const s = String(val ?? '');
@@ -310,47 +318,16 @@ export function InquiriesAdminPanel({ lang, getToken }: InquiriesAdminPanelProps
                     </div>
                   </div>
 
-                  <div className="volunteers-card-actions">
-                    <select
-                      aria-label={`Status for ${item.name}`}
-                      value={item.status}
-                      disabled={savingId === item.id}
-                      onChange={(e) =>
-                        void updateInquiryStatus(item.id, e.target.value as InquiryStatus)
-                      }
-                      style={{
-                        minHeight: 32,
-                        padding: '0 8px',
-                        border: '1px solid #D4D4D4',
-                        background: '#fff',
-                        fontSize: 12,
-                        fontWeight: 600,
-                        cursor: 'pointer',
-                      }}
-                    >
-                      <option value="new">New</option>
-                      <option value="replied">Replied</option>
-                      <option value="resolved">Resolved</option>
-                      <option value="archived">Archived</option>
-                    </select>
-                    <button
-                      type="button"
-                      disabled={savingId === item.id}
-                      onClick={() => void deleteInquiry(item)}
-                      style={{
-                        minHeight: 32,
-                        padding: '0 10px',
-                        border: '1px solid #E5C2C2',
-                        background: '#fff',
-                        color: '#B42318',
-                        fontSize: 12,
-                        fontWeight: 600,
-                        cursor: 'pointer',
-                      }}
-                    >
-                      {isEn ? 'Delete' : 'Tanggalin'}
-                    </button>
-                  </div>
+                  <AdminCardActions
+                    itemName={item.name}
+                    currentStatus={item.status}
+                    statusOptions={INQUIRY_STATUS_OPTIONS}
+                    disabled={savingId === item.id}
+                    onChangeStatus={(next) => void updateInquiryStatus(item.id, next)}
+                    onDelete={() => void deleteInquiry(item)}
+                    statusLabel={isEn ? 'Change status' : 'Palitan ang status'}
+                    deleteLabel={isEn ? 'Delete' : 'Tanggalin'}
+                  />
                 </div>
 
                 <div style={{ fontSize: 12, fontWeight: 600, color: '#333' }}>

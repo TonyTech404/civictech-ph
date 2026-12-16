@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { Lang } from '../data/i18n';
+import { AdminCardActions, type StatusOption } from './AdminCardActions';
 
 const ACCENT = '#0A44BD';
 
@@ -30,6 +31,13 @@ const STATUS_BADGE: Record<VolunteerStatus, { bg: string; fg: string; label: str
   onboarded: { bg: '#DCFCE7', fg: '#166534', label: 'Onboarded' },
   archived: { bg: '#F3F4F6', fg: '#4B5563', label: 'Archived' },
 };
+
+const VOLUNTEER_STATUS_OPTIONS: readonly StatusOption<VolunteerStatus>[] = [
+  { value: 'new', label: 'New' },
+  { value: 'contacted', label: 'Contacted' },
+  { value: 'onboarded', label: 'Onboarded' },
+  { value: 'archived', label: 'Archived' },
+];
 
 function csvCell(val: unknown): string {
   const s = String(val ?? '');
@@ -317,47 +325,16 @@ export function VolunteersAdminPanel({ lang, getToken }: VolunteersAdminPanelPro
                     </div>
                   </div>
 
-                  <div className="volunteers-card-actions">
-                    <select
-                      aria-label={`Status for ${v.name}`}
-                      value={v.status}
-                      disabled={savingId === v.id}
-                      onChange={(e) =>
-                        void updateVolunteer(v.id, { status: e.target.value as VolunteerStatus })
-                      }
-                      style={{
-                        minHeight: 32,
-                        padding: '0 8px',
-                        border: '1px solid #D4D4D4',
-                        background: '#fff',
-                        fontSize: 12,
-                        fontWeight: 600,
-                        cursor: 'pointer',
-                      }}
-                    >
-                      <option value="new">New</option>
-                      <option value="contacted">Contacted</option>
-                      <option value="onboarded">Onboarded</option>
-                      <option value="archived">Archived</option>
-                    </select>
-                    <button
-                      type="button"
-                      disabled={savingId === v.id}
-                      onClick={() => void deleteVolunteer(v)}
-                      style={{
-                        minHeight: 32,
-                        padding: '0 10px',
-                        border: '1px solid #E5C2C2',
-                        background: '#fff',
-                        color: '#B42318',
-                        fontSize: 12,
-                        fontWeight: 600,
-                        cursor: 'pointer',
-                      }}
-                    >
-                      {isEn ? 'Delete' : 'Tanggalin'}
-                    </button>
-                  </div>
+                  <AdminCardActions
+                    itemName={v.name}
+                    currentStatus={v.status}
+                    statusOptions={VOLUNTEER_STATUS_OPTIONS}
+                    disabled={savingId === v.id}
+                    onChangeStatus={(next) => void updateVolunteer(v.id, { status: next })}
+                    onDelete={() => void deleteVolunteer(v)}
+                    statusLabel={isEn ? 'Change status' : 'Palitan ang status'}
+                    deleteLabel={isEn ? 'Delete' : 'Tanggalin'}
+                  />
                 </div>
 
                 <div style={{ fontSize: 12, fontWeight: 600, color: '#333' }}>
