@@ -68,12 +68,16 @@ function getRouteFromPath(): RouteState {
     if (panel === 'api') return { kind: 'profile', section: 'api' };
     if (panel === 'team' || panel === 'roles') return { kind: 'profile', section: 'roles' };
     if (panel === 'volunteers') return { kind: 'profile', section: 'volunteers' };
+    if (panel === 'inquiries') return { kind: 'profile', section: 'inquiries' };
     if (panel === 'newsletter') return { kind: 'profile', section: 'newsletter' };
     return { kind: 'profile' };
   }
   if (path === '/profile/api') return { kind: 'profile', section: 'api' };
   if (path === '/profile/roles') return { kind: 'profile', section: 'roles' };
   if (path === '/profile/volunteers') return { kind: 'profile', section: 'volunteers' };
+  if (path === '/profile/inquiries' || path === '/inquiries') {
+    return { kind: 'profile', section: 'inquiries' };
+  }
   if (path === '/profile/newsletter') return { kind: 'profile', section: 'newsletter' };
   if (path === '/write') return { kind: 'write', tab: 'write' };
   if (path === '/seeder') return { kind: 'write', tab: 'seeder' };
@@ -349,12 +353,18 @@ export function App({ onLanguageChange }: { onLanguageChange?: (lang: Lang) => v
         api: { en: 'API Keys & MCP', fil: 'Mga API Key at MCP' },
         roles: { en: 'Team Roles', fil: 'Mga Role ng Team' },
         volunteers: { en: 'Volunteer Signups', fil: 'Mga Nagboluntaryo' },
+        inquiries: { en: 'Contact Inquiries', fil: 'Mga Mensahe sa Contact' },
         newsletter: { en: 'Newsletter Studio', fil: 'Studio ng Newsletter' },
       };
       const sub = route.section ? sectionMeta[route.section] : null;
       applyDocumentSeo(
         {
-          path: route.section ? `/profile/${route.section}` : '/profile',
+          path:
+            route.section === 'inquiries'
+              ? '/inquiries'
+              : route.section
+                ? `/profile/${route.section}`
+                : '/profile',
           title: {
             en: sub ? `${sub.en} — CivicTech Journal` : 'Account Profile — CivicTech Journal',
             fil: sub ? `${sub.fil} — CivicTech Journal` : 'Profile ng Account — CivicTech Journal',
@@ -420,7 +430,12 @@ export function App({ onLanguageChange }: { onLanguageChange?: (lang: Lang) => v
     else if (next.kind === 'submit') targetPath = '/civictools/submit';
     else if (next.kind === 'sso-callback') targetPath = '/sso-callback';
     else if (next.kind === 'profile') {
-      targetPath = next.section ? `/profile/${next.section}` : '/profile';
+      targetPath =
+        next.section === 'inquiries'
+          ? '/inquiries'
+          : next.section
+            ? `/profile/${next.section}`
+            : '/profile';
     }
     else if (next.kind === 'write') {
       if (next.tab === 'bookmarks') {
