@@ -202,30 +202,34 @@ export function VolunteersAdminPanel({ lang, getToken }: VolunteersAdminPanelPro
 
   return (
     <section
-      className="profile-section"
+      className="profile-section volunteers-panel"
       style={{
         padding: '20px 22px',
         border: '1px solid #E5E5E5',
         borderTop: `2px solid ${ACCENT}`,
         background: '#fff',
+        minWidth: 0,
       }}
     >
       <div className="volunteers-toolbar">
-        <div className="volunteers-filter-pills">
+        <div className="volunteers-filter-pills" role="tablist" aria-label="Filter volunteer status">
           {(['all', 'new', 'contacted', 'onboarded', 'archived'] as const).map((st) => {
             const active = statusFilter === st;
             return (
               <button
                 key={st}
                 type="button"
+                role="tab"
+                aria-selected={active}
                 onClick={() => setStatusFilter(st)}
                 style={{
-                  padding: '6px 11px',
-                  border: active ? `1px solid ${ACCENT}` : '1px solid #D4D4D4',
-                  background: active ? '#EEF3FC' : '#fff',
-                  color: active ? ACCENT : '#333',
-                  fontSize: 12,
-                  fontWeight: 600,
+                  padding: '8px 10px',
+                  border: 'none',
+                  borderBottom: active ? `2px solid ${ACCENT}` : '2px solid transparent',
+                  background: 'transparent',
+                  color: active ? ACCENT : '#555',
+                  fontSize: 13,
+                  fontWeight: active ? 700 : 500,
                   textTransform: 'capitalize',
                   cursor: 'pointer',
                 }}
