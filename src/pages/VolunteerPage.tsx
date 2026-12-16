@@ -42,7 +42,7 @@ export function VolunteerPage({
   const [email, setEmail] = useState('');
   const [role, setRole] = useState(VOLUNTEER_ROLES[0].id);
   const [location, setLocation] = useState('');
-  const [availability, setAvailability] = useState('1–2 articles per month');
+  const [availability, setAvailability] = useState('Articles per Month');
   const [background, setBackground] = useState('');
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
@@ -384,17 +384,17 @@ export function VolunteerPage({
                         fontSize: 15,
                       }}
                     >
-                      <option value="1–2 articles per month">
-                        {isEn ? '1–2 articles per month' : '1–2 artikulo bawat buwan'}
+                      <option value="Articles per Month">
+                        {isEn ? 'Articles per Month' : 'Artikulo Bawat Buwan'}
                       </option>
-                      <option value="Weekly contributor">
-                        {isEn ? 'Weekly contributor' : 'Lingguhang kontribyutor'}
+                      <option value="Weekly Contributor">
+                        {isEn ? 'Weekly Contributor' : 'Lingguhang Kontribyutor'}
                       </option>
-                      <option value="Event / breaking coverage">
-                        {isEn ? 'Event / breaking coverage' : 'Kaganapan / breaking coverage'}
+                      <option value="Breaking Coverage">
+                        {isEn ? 'Breaking Coverage' : 'Breaking Coverage'}
                       </option>
-                      <option value="Flexible / occasional">
-                        {isEn ? 'Flexible / occasional' : 'Flexible / paminsan-minsan'}
+                      <option value="Occasional">
+                        {isEn ? 'Occasional' : 'Paminsan-minsan'}
                       </option>
                     </select>
                   </div>
