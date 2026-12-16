@@ -2,6 +2,7 @@ import { renderNewsletterIssue } from '../lib/newsletterIssue';
 import { useAuth, useClerk, useUser } from '@clerk/react';
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent, type MouseEvent } from 'react';
 import { Footer } from '../components/Footer';
+import { InquiriesAdminPanel } from '../components/InquiriesAdminPanel';
 import { SiteHeader } from '../components/SiteHeader';
 import { VolunteersAdminPanel } from '../components/VolunteersAdminPanel';
 import { type CategorySlug } from '../data/articles';
@@ -18,7 +19,7 @@ import { optimizeImageToWebp } from '../lib/imageToWebp';
 const ACCENT = '#0A44BD';
 const HAS_CLERK = Boolean(import.meta.env.VITE_CLERK_PUBLISHABLE_KEY);
 
-export type ProfileSection = 'api' | 'roles' | 'volunteers' | 'newsletter';
+export type ProfileSection = 'api' | 'roles' | 'volunteers' | 'inquiries' | 'newsletter';
 
 interface ProfilePageProps {
   section?: ProfileSection;
@@ -367,7 +368,7 @@ function ClerkProfileContent({
     if (onOpenSection) {
       onOpenSection(target);
     } else {
-      const path = target ? `/profile/${target}` : '/profile';
+      const path = target === 'inquiries' ? '/inquiries' : target ? `/profile/${target}` : '/profile';
       window.history.pushState(null, '', path);
       window.dispatchEvent(new PopStateEvent('popstate'));
       window.scrollTo({ top: 0 });
@@ -395,6 +396,13 @@ function ClerkProfileContent({
         desc: isEn
           ? 'Track prospective volunteer writers and reporters, update statuses, and export contacts.'
           : 'Subaybayan ang mga nag-apply na boluntaryong manunulat at reporter.',
+        allowed: isAdmin,
+      },
+      inquiries: {
+        title: isEn ? 'Contact inquiries' : 'Mga mensahe sa contact',
+        desc: isEn
+          ? 'Review messages submitted through the contact form, update statuses, and export contacts.'
+          : 'Suriin ang mga mensaheng ipinadala sa contact form.',
         allowed: isAdmin,
       },
       newsletter: {
@@ -601,6 +609,8 @@ function ClerkProfileContent({
               )}
             </div>
           </section>
+        ) : section === 'inquiries' ? (
+          <InquiriesAdminPanel lang={lang} getToken={getToken} />
         ) : (
           <VolunteersAdminPanel lang={lang} getToken={getToken} />
         )}
@@ -1358,6 +1368,72 @@ function ClerkProfileContent({
               }}
             >
               {isEn ? "Manage volunteers" : "Pamahalaan"}
+            </a>
+          </div>
+        </section>
+      )}
+
+      {isAdmin && (
+        <section
+          className="profile-section"
+          style={{
+            marginTop: 20,
+            padding: "20px 22px",
+            border: "1px solid #E5E5E5",
+            borderTop: `2px solid ${ACCENT}`,
+            background: "#fff",
+          }}
+        >
+          <div
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              justifyContent: "space-between",
+              alignItems: "center",
+              gap: 14,
+            }}
+          >
+            <div style={{ flex: "1 1 200px", minWidth: 0 }}>
+              <h2
+                style={{
+                  margin: "0 0 4px",
+                  fontFamily: 'var(--font-sans)',
+                  fontSize: 18,
+                  fontWeight: 600,
+                }}
+              >
+                {isEn ? "Contact inquiries" : "Mga mensahe sa contact"}
+              </h2>
+              <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5, color: "#555" }}>
+                {isEn
+                  ? "Review messages submitted through the /contact form."
+                  : "Suriin ang mga mensaheng ipinadala sa /contact."}
+              </p>
+            </div>
+
+            <a
+              href="/inquiries"
+              className="btn-press"
+              onClick={navigateSection("inquiries")}
+              style={{
+                flex: "none",
+                width: 170,
+                minHeight: 36,
+                padding: "0 14px",
+                border: "1px solid #D4D4D4",
+                background: "#fff",
+                color: "#111",
+                fontFamily: "inherit",
+                fontSize: 13,
+                fontWeight: 600,
+                whiteSpace: "nowrap",
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                boxSizing: "border-box",
+              }}
+            >
+              {isEn ? "Manage inquiries" : "Pamahalaan"}
             </a>
           </div>
         </section>

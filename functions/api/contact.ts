@@ -1,16 +1,8 @@
+import { ensureContactTable, type ContactD1Database } from '../_lib/contactTable';
 import { validEmail } from '../_lib/email';
-import { verifyTurnstile, type TurnstileConfig } from '../_lib/turnstile';
-interface D1PreparedStatement {
-  bind(...values: unknown[]): D1PreparedStatement;
-  run(): Promise<{ success: boolean }>;
-}
 
-interface D1Database {
-  prepare(query: string): D1PreparedStatement;
-}
-
-interface Env extends TurnstileConfig {
-  DB?: D1Database;
+interface Env {
+  DB?: ContactD1Database;
   RESEND_API_KEY?: string;
   RESEND_FROM_EMAIL?: string;
   CONTACT_TO_EMAIL?: string;
@@ -29,31 +21,12 @@ function json(data: unknown, status = 200) {
   return new Response(JSON.stringify(data), { status, headers: JSON_HEADERS });
 }
 
-let ensuredContactTable = false;
-
-async function ensureContactTable(db: D1Database) {
-  if (ensuredContactTable) return;
-  await db
-    .prepare(
-      `CREATE TABLE IF NOT EXISTS contact_messages (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        name TEXT NOT NULL,
-        email TEXT NOT NULL,
-        topic TEXT NOT NULL,
-        message TEXT NOT NULL,
-        created_at TEXT NOT NULL DEFAULT (datetime('now'))
-      )`
-    )
-    .run();
-  ensuredContactTable = true;
-}
-
 export async function onRequestPost({ request, env }: PagesContext) {
   if (!env.DB) {
     return json({ ok: false, error: 'D1 database binding (DB) is not configured.' }, 503);
   }
 
-  let body: { name?: string; email?: string; topic?: string; message?: string; turnstileToken?: string };
+  let body: { name?: string; email?: string; topic?: string; message?: string };
   try {
     body = (await request.json()) as typeof body;
   } catch {
@@ -72,9 +45,6 @@ export async function onRequestPost({ request, env }: PagesContext) {
     return json({ ok: false, error: 'Name, valid email, and message are required.' }, 400);
   }
 
-  if (!await verifyTurnstile(request, body.turnstileToken, env, 'contact')) {
-    return json({ ok: false, error: 'Please complete the verification and try again.' }, 403);
-  }
   await ensureContactTable(env.DB);
   await env.DB.prepare(
     'INSERT INTO contact_messages (name, email, topic, message) VALUES (?, ?, ?, ?)'
