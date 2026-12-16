@@ -171,10 +171,13 @@ export function VolunteerPage({
             gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
             gap: 40,
             marginTop: 32,
-            alignItems: 'start',
+            alignItems: sent ? 'stretch' : 'start',
           }}
         >
-          <section aria-labelledby="volunteer-form-heading">
+          <section
+            aria-labelledby="volunteer-form-heading"
+            style={sent ? { display: 'flex', flexDirection: 'column' } : undefined}
+          >
             <h2
               id="volunteer-form-heading"
               style={{
@@ -191,44 +194,66 @@ export function VolunteerPage({
             {sent ? (
               <div
                 style={{
-                  padding: '28px 24px',
+                  flex: 1,
+                  padding: '28px 26px',
                   border: '1px solid #C8D9F8',
-                  borderTop: `3px solid ${ACCENT}`,
+                  borderTop: `2px solid ${ACCENT}`,
                   background: '#F4F7FC',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  justifyContent: 'space-between',
+                  boxSizing: 'border-box',
                 }}
               >
-                <p
-                  style={{
-                    margin: '0 0 8px',
-                    fontFamily: 'var(--font-sans)',
-                    fontSize: 22,
-                    fontWeight: 600,
-                    color: '#111',
-                  }}
-                >
-                  {isEn ? 'Application received' : 'Natanggap ang aplikasyon'}
-                </p>
-                <p style={{ margin: '0 0 18px', fontSize: 15, lineHeight: 1.6, color: '#444' }}>
-                  {isEn
-                    ? 'Thank you for volunteering with CivicTech Journal. Our editorial admins review signups regularly and will reach out via email.'
-                    : 'Salamat sa pagboluntaryo sa CivicTech Journal. Susuriin ng aming editorial team ang iyong detalye at makikipag-ugnayan sa email.'}
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setSent(false)}
-                  style={{
-                    padding: '10px 18px',
-                    border: 'none',
-                    background: ACCENT,
-                    color: '#fff',
-                    fontFamily: 'inherit',
-                    fontSize: 13,
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                  }}
-                >
-                  {isEn ? 'Submit another signup' : 'Magpadala ng isa pa'}
-                </button>
+                <div>
+                  <p
+                    style={{
+                      margin: '0 0 8px',
+                      fontSize: 11,
+                      fontWeight: 700,
+                      letterSpacing: '0.12em',
+                      textTransform: 'uppercase',
+                      color: ACCENT,
+                    }}
+                  >
+                    {isEn ? 'Confirmation' : 'Kumpirmasyon'}
+                  </p>
+                  <p
+                    style={{
+                      margin: '0 0 12px',
+                      fontFamily: 'var(--font-sans)',
+                      fontSize: 22,
+                      fontWeight: 600,
+                      color: '#111',
+                    }}
+                  >
+                    {isEn ? 'Application received' : 'Natanggap ang aplikasyon'}
+                  </p>
+                  <p style={{ margin: '0 0 24px', fontSize: 15, lineHeight: 1.6, color: '#444' }}>
+                    {isEn
+                      ? 'Thank you for volunteering with CivicTech Journal. Our editorial admins review signups regularly and will reach out via email.'
+                      : 'Salamat sa pagboluntaryo sa CivicTech Journal. Susuriin ng aming editorial team ang iyong detalye at makikipag-ugnayan sa email.'}
+                  </p>
+                </div>
+                <div>
+                  <button
+                    type="button"
+                    onClick={onBackHome}
+                    className="btn-press"
+                    style={{
+                      padding: '10px 18px',
+                      border: 'none',
+                      background: ACCENT,
+                      color: '#fff',
+                      fontFamily: 'inherit',
+                      fontSize: 13,
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {isEn ? 'Back to Home' : 'Bumalik sa Home'}
+                  </button>
+                </div>
               </div>
             ) : (
               <form
@@ -474,7 +499,7 @@ export function VolunteerPage({
           </section>
 
           <aside
-            className="volunteer-desk-card"
+            className={sent ? 'volunteer-desk-card volunteer-desk-card--sent' : 'volunteer-desk-card'}
             aria-label={isEn ? 'How volunteering works' : 'Paano gumagana ang pagboluntaryo'}
             style={{
               padding: '24px 26px',
