@@ -45,7 +45,6 @@ export function VolunteersAdminPanel({ lang, getToken }: VolunteersAdminPanelPro
   const [notice, setNotice] = useState<string | null>(null);
   const [statusFilter, setStatusFilter] = useState<'all' | VolunteerStatus>('all');
   const [query, setQuery] = useState('');
-  const [notesDraft, setNotesDraft] = useState<Record<number, string>>({});
   const [savingId, setSavingId] = useState<number | null>(null);
 
   const loadVolunteers = useCallback(async () => {
@@ -67,9 +66,6 @@ export function VolunteersAdminPanel({ lang, getToken }: VolunteersAdminPanelPro
       }
       const list = data.volunteers ?? [];
       setVolunteers(list);
-      const nextNotes: Record<number, string> = {};
-      for (const v of list) nextNotes[v.id] = v.admin_notes || '';
-      setNotesDraft(nextNotes);
     } catch {
       setError(isEn ? 'Network error loading volunteer signups.' : 'May error sa pag-load.');
     } finally {
@@ -137,7 +133,6 @@ export function VolunteersAdminPanel({ lang, getToken }: VolunteersAdminPanelPro
         return;
       }
       setVolunteers((prev) => prev.map((v) => (v.id === id ? data.volunteer! : v)));
-      setNotesDraft((prev) => ({ ...prev, [id]: data.volunteer!.admin_notes || '' }));
       setNotice(isEn ? 'Volunteer record updated.' : 'Na-update ang tala.');
     } catch {
       setError(isEn ? 'Network error updating volunteer.' : 'May error sa pag-update.');
@@ -202,30 +197,34 @@ export function VolunteersAdminPanel({ lang, getToken }: VolunteersAdminPanelPro
 
   return (
     <section
-      className="profile-section"
+      className="profile-section volunteers-panel"
       style={{
         padding: '20px 22px',
         border: '1px solid #E5E5E5',
         borderTop: `2px solid ${ACCENT}`,
         background: '#fff',
+        minWidth: 0,
       }}
     >
       <div className="volunteers-toolbar">
-        <div className="volunteers-filter-pills">
+        <div className="volunteers-filter-pills" role="tablist" aria-label="Filter volunteer status">
           {(['all', 'new', 'contacted', 'onboarded', 'archived'] as const).map((st) => {
             const active = statusFilter === st;
             return (
               <button
                 key={st}
                 type="button"
+                role="tab"
+                aria-selected={active}
                 onClick={() => setStatusFilter(st)}
                 style={{
-                  padding: '6px 11px',
-                  border: active ? `1px solid ${ACCENT}` : '1px solid #D4D4D4',
-                  background: active ? '#EEF3FC' : '#fff',
-                  color: active ? ACCENT : '#333',
-                  fontSize: 12,
-                  fontWeight: 600,
+                  padding: '8px 10px',
+                  border: 'none',
+                  borderBottom: active ? `2px solid ${ACCENT}` : '2px solid transparent',
+                  background: 'transparent',
+                  color: active ? ACCENT : '#555',
+                  fontSize: 13,
+                  fontWeight: active ? 700 : 500,
                   textTransform: 'capitalize',
                   cursor: 'pointer',
                 }}
@@ -288,8 +287,6 @@ export function VolunteersAdminPanel({ lang, getToken }: VolunteersAdminPanelPro
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           {filtered.map((v) => {
             const badge = STATUS_BADGE[v.status] ?? STATUS_BADGE.new;
-            const noteVal = notesDraft[v.id] ?? v.admin_notes ?? '';
-            const noteChanged = noteVal !== (v.admin_notes || '');
             return (
               <div key={v.id} className="volunteers-card">
                 <div className="volunteers-card-header">
@@ -371,43 +368,6 @@ export function VolunteersAdminPanel({ lang, getToken }: VolunteersAdminPanelPro
                 <p style={{ margin: 0, fontSize: 14, lineHeight: 1.55, color: '#222', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
                   {v.background}
                 </p>
-
-                <div className="volunteers-notes-row">
-                  <input
-                    type="text"
-                    value={noteVal}
-                    onChange={(e) =>
-                      setNotesDraft((prev) => ({ ...prev, [v.id]: e.target.value }))
-                    }
-                    placeholder={isEn ? 'Add internal admin notes…' : 'Magdagdag ng tala ng admin…'}
-                    style={{
-                      flex: '1 1 240px',
-                      minHeight: 34,
-                      padding: '0 10px',
-                      border: '1px solid #D4D4D4',
-                      background: '#fff',
-                      fontFamily: 'inherit',
-                      fontSize: 13,
-                    }}
-                  />
-                  <button
-                    type="button"
-                    disabled={savingId === v.id || !noteChanged}
-                    onClick={() => void updateVolunteer(v.id, { adminNotes: noteVal })}
-                    style={{
-                      minHeight: 34,
-                      padding: '0 12px',
-                      border: 'none',
-                      background: noteChanged ? ACCENT : '#D4D8E0',
-                      color: '#fff',
-                      fontSize: 12,
-                      fontWeight: 600,
-                      cursor: noteChanged ? 'pointer' : 'default',
-                    }}
-                  >
-                    {isEn ? 'Save note' : 'I-save'}
-                  </button>
-                </div>
               </div>
             );
           })}
