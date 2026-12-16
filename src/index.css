@@ -2532,7 +2532,71 @@ a:hover .ph--photo img {
 .volunteers-card-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
+}
+
+.admin-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid #E5E7EB;
+  background: #fff;
+  color: #4B5563;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.admin-icon-btn:hover:not(:disabled) {
+  border-color: #0A44BD;
+  color: #0A44BD;
+  background: #F4F7FC;
+}
+
+.admin-icon-btn--danger:hover:not(:disabled) {
+  border-color: #E5C2C2;
+  color: #B42318;
+  background: #FEF2F2;
+}
+
+.admin-icon-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.admin-status-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 20;
+  min-width: 148px;
+  padding: 4px;
+  border: 1px solid #D4D4D4;
+  background: #fff;
+  box-shadow: 0 8px 20px rgba(17, 24, 39, 0.1);
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-status-menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 10px;
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.admin-status-menu-item:hover {
+  background: #F4F6FA;
 }
 
 @media (max-width: 640px) {
@@ -2575,29 +2639,9 @@ a:hover .ph--photo img {
   }
 
   .volunteers-card-header {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .volunteers-card-actions {
-    width: 100%;
-  }
-
-  .volunteers-card-actions select {
-    flex: 1 1 auto;
-    min-height: 40px !important;
-    border-radius: 0 !important;
-    -webkit-appearance: none;
-    appearance: none;
-    background-image: linear-gradient(45deg, transparent 50%, #555 50%), linear-gradient(135deg, #555 50%, transparent 50%);
-    background-position: calc(100% - 16px) center, calc(100% - 11px) center;
-    background-size: 5px 5px, 5px 5px;
-    background-repeat: no-repeat;
-    padding-right: 28px !important;
-  }
-
-  .volunteers-card-actions button {
-    min-height: 40px !important;
-    padding: 0 14px !important;
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
   }
 }
