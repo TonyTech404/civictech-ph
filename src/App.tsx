@@ -17,6 +17,7 @@ import { AuthPage } from './pages/AuthPage';
 import { AuthorPage } from './pages/AuthorPage';
 import { CategoryPage } from './pages/CategoryPage';
 import { ContactPage } from './pages/ContactPage';
+import { VolunteerPage } from './pages/VolunteerPage';
 import { DirectoryPage } from './pages/DirectoryPage';
 import { HomePage } from './pages/HomePage';
 import { InfoPage } from './pages/InfoPage';
@@ -53,6 +54,7 @@ type RouteState =
   | { kind: 'article'; slug: string }
   | { kind: 'author'; slug: string }
   | { kind: 'contact' }
+  | { kind: 'volunteer' }
   | { kind: 'newsletter' }
   | { kind: 'info'; slug: InfoPageSlug }
   | { kind: 'not-found' };
@@ -65,13 +67,13 @@ function getRouteFromPath(): RouteState {
     const panel = new URLSearchParams(window.location.search).get('panel');
     if (panel === 'api') return { kind: 'profile', section: 'api' };
     if (panel === 'team' || panel === 'roles') return { kind: 'profile', section: 'roles' };
-    if (panel === 'banners') return { kind: 'profile', section: 'banners' };
+    if (panel === 'volunteers') return { kind: 'profile', section: 'volunteers' };
     if (panel === 'newsletter') return { kind: 'profile', section: 'newsletter' };
     return { kind: 'profile' };
   }
   if (path === '/profile/api') return { kind: 'profile', section: 'api' };
   if (path === '/profile/roles') return { kind: 'profile', section: 'roles' };
-  if (path === '/profile/banners') return { kind: 'profile', section: 'banners' };
+  if (path === '/profile/volunteers') return { kind: 'profile', section: 'volunteers' };
   if (path === '/profile/newsletter') return { kind: 'profile', section: 'newsletter' };
   if (path === '/write') return { kind: 'write', tab: 'write' };
   if (path === '/seeder') return { kind: 'write', tab: 'seeder' };
@@ -82,6 +84,7 @@ function getRouteFromPath(): RouteState {
   if (path === '/archive/draft') return { kind: 'write', tab: 'archive', filter: 'draft' };
   if (path === '/archive/published') return { kind: 'write', tab: 'archive', filter: 'published' };
   if (path === '/contact') return { kind: 'contact' };
+  if (path === '/volunteer') return { kind: 'volunteer' };
   if (path === '/newsletter') return { kind: 'newsletter' };
   if (path === '/login') return { kind: 'auth', mode: 'login' };
   if (path === '/signup') return { kind: 'auth', mode: 'signup' };
@@ -91,7 +94,6 @@ function getRouteFromPath(): RouteState {
     path === '/mission' ||
     path === '/editorial-standards' ||
     path === '/corrections' ||
-    path === '/volunteer' ||
     path === '/privacy' ||
     path === '/terms'
   ) {
@@ -230,6 +232,24 @@ export function App({ onLanguageChange }: { onLanguageChange?: (lang: Lang) => v
       );
       return;
     }
+    if (route.kind === 'volunteer') {
+      applyDocumentSeo(
+        {
+          path: '/volunteer',
+          title: {
+            en: 'Volunteer — CivicTech Journal',
+            fil: 'Magboluntaryo — CivicTech Journal',
+          },
+          description: {
+            en: 'Sign up as a volunteer writer, reporter, or researcher with CivicTech Journal by BetterGov.ph.',
+            fil: 'Mag-sign up bilang boluntaryong manunulat, reporter, o mananaliksik sa CivicTech Journal ng BetterGov.ph.',
+          },
+          type: 'website',
+        },
+        lang
+      );
+      return;
+    }
     if (route.kind === 'author') {
       applyDocumentSeo(
         {
@@ -328,7 +348,7 @@ export function App({ onLanguageChange }: { onLanguageChange?: (lang: Lang) => v
       const sectionMeta: Record<ProfileSection, { en: string; fil: string }> = {
         api: { en: 'API Keys & MCP', fil: 'Mga API Key at MCP' },
         roles: { en: 'Team Roles', fil: 'Mga Role ng Team' },
-        banners: { en: 'Homepage Banners', fil: 'Mga Banner sa Homepage' },
+        volunteers: { en: 'Volunteer Signups', fil: 'Mga Nagboluntaryo' },
         newsletter: { en: 'Newsletter Studio', fil: 'Studio ng Newsletter' },
       };
       const sub = route.section ? sectionMeta[route.section] : null;
@@ -423,7 +443,11 @@ export function App({ onLanguageChange }: { onLanguageChange?: (lang: Lang) => v
       }
     }
     else if (next.kind === 'auth') targetPath = next.mode === 'login' ? '/login' : '/signup';
-    else if (next.kind === 'info') targetPath = `/${next.slug}`;
+    else if (next.kind === 'contact') targetPath = '/contact';
+    else if (next.kind === 'volunteer') targetPath = '/volunteer';
+    else if (next.kind === 'newsletter') targetPath = '/newsletter';
+    else if (next.kind === 'author') targetPath = `/author/${next.slug}`;
+    else if (next.kind === 'info') targetPath = next.slug === 'volunteer' ? '/volunteer' : `/${next.slug}`;
     else if (next.kind === 'category') {
       targetPath = next.slug === 'all' ? '/category' : `/category/${next.slug}`;
     }
@@ -435,7 +459,7 @@ export function App({ onLanguageChange }: { onLanguageChange?: (lang: Lang) => v
     if (window.location.pathname + window.location.hash !== fullUrl) {
       window.history.pushState(null, '', fullUrl);
     }
-    setRoute(next);
+    setRoute(next.kind === 'info' && next.slug === 'volunteer' ? { kind: 'volunteer' } : next);
     if (hash) {
       requestAnimationFrame(() => {
         document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'smooth' });
@@ -537,6 +561,20 @@ export function App({ onLanguageChange }: { onLanguageChange?: (lang: Lang) => v
   if (route.kind === 'contact') {
     return (
       <ContactPage
+        lang={lang}
+        onLangChange={handleLangChange}
+        onBackHome={() => navigate({ kind: 'home' })}
+        onOpenCivicTools={() => navigate({ kind: 'civictools' })}
+        onOpenSubmit={(hash) => navigate({ kind: 'submit' }, hash)}
+        onOpenCategory={(slug) => navigate({ kind: 'category', slug })}
+        onOpenInfo={(slug) => navigate({ kind: 'info', slug })}
+      />
+    );
+  }
+
+  if (route.kind === 'volunteer') {
+    return (
+      <VolunteerPage
         lang={lang}
         onLangChange={handleLangChange}
         onBackHome={() => navigate({ kind: 'home' })}

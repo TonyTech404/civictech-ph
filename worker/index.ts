@@ -14,6 +14,7 @@ import * as unsubscribe from '../functions/api/newsletter/unsubscribe';
 import * as seeder from '../functions/api/seeder';
 import * as uploadImage from '../functions/api/upload-image';
 import * as users from '../functions/api/users';
+import * as volunteers from '../functions/api/volunteers';
 import { onRequestGet as articlePage } from '../functions/article/[slug]';
 import { articlesSitemap, rssFeed } from '../functions/feeds';
 import { serveMedia } from './media';
@@ -60,6 +61,12 @@ const routes: Record<string, Record<string, Handler>> = {
   '/api/seeder': { GET: seeder.onRequestGet },
   '/api/upload-image': { POST: uploadImage.onRequestPost },
   '/api/users': { GET: users.onRequestGet, PATCH: users.onRequestPatch },
+  '/api/volunteers': {
+    GET: volunteers.onRequestGet,
+    POST: volunteers.onRequestPost,
+    PATCH: volunteers.onRequestPatch,
+    DELETE: volunteers.onRequestDelete,
+  },
 };
 
 function secureResponse(response: Response, head: boolean, api: boolean): Response {

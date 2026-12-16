@@ -3,6 +3,7 @@ import { useAuth, useClerk, useUser } from '@clerk/react';
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent, type MouseEvent } from 'react';
 import { Footer } from '../components/Footer';
 import { SiteHeader } from '../components/SiteHeader';
+import { VolunteersAdminPanel } from '../components/VolunteersAdminPanel';
 import { type CategorySlug } from '../data/articles';
 import {
   mapD1RowToArticle,
@@ -17,7 +18,7 @@ import { optimizeImageToWebp } from '../lib/imageToWebp';
 const ACCENT = '#0A44BD';
 const HAS_CLERK = Boolean(import.meta.env.VITE_CLERK_PUBLISHABLE_KEY);
 
-export type ProfileSection = 'api' | 'roles' | 'banners' | 'newsletter';
+export type ProfileSection = 'api' | 'roles' | 'volunteers' | 'newsletter';
 
 interface ProfilePageProps {
   section?: ProfileSection;
@@ -62,10 +63,6 @@ function ClerkProfileContent({
   const [teamLoading, setTeamLoading] = useState(false);
   const [teamNotice, setTeamNotice] = useState<string | null>(null);
   const [updatingUserId, setUpdatingUserId] = useState<string | null>(null);
-  const [banners, setBanners] = useState<Array<{ imageUrl: string; linkUrl: string }>>([]);
-  const [bannersLoading, setBannersLoading] = useState(false);
-  const [bannersSaving, setBannersSaving] = useState(false);
-  const [bannersNotice, setBannersNotice] = useState<string | null>(null);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [avatarNotice, setAvatarNotice] = useState<{ text: string; isError: boolean } | null>(null);
   const avatarInputRef = useRef<HTMLInputElement>(null);
@@ -109,8 +106,6 @@ function ClerkProfileContent({
     if (!isSignedIn) return;
     if (section === 'roles' && isAdmin) {
       if (teamUsers.length === 0 && !teamLoading) loadTeamUsers();
-    } else if (section === 'banners' && isAdmin) {
-      if (banners.length === 0 && !bannersLoading) loadBanners();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [section, isSignedIn, isAdmin]);
@@ -326,75 +321,6 @@ function ClerkProfileContent({
     }
   };
 
-  const loadBanners = async () => {
-    if (!isAdmin) return;
-    setBannersLoading(true);
-    setBannersNotice(null);
-    try {
-      const res = await fetch('/api/banners');
-      const data = (await res.json().catch(() => ({}))) as {
-        ok?: boolean;
-        banners?: Array<{ imageUrl: string; linkUrl?: string }>;
-      };
-      if (res.ok && data.ok) {
-        setBanners(
-          (data.banners ?? []).map((b) => ({
-            imageUrl: b.imageUrl || '',
-            linkUrl: b.linkUrl || '',
-          }))
-        );
-      }
-    } catch {
-      setBannersNotice(isEn ? 'Could not load banners.' : 'Hindi ma-load ang mga banner.');
-    } finally {
-      setBannersLoading(false);
-    }
-  };
-
-  const handleSaveBanners = async (e: FormEvent) => {
-    e.preventDefault();
-    setBannersSaving(true);
-    setBannersNotice(null);
-    try {
-      const token = await getToken();
-      const cleaned = banners
-        .map((b) => ({ imageUrl: b.imageUrl.trim(), linkUrl: b.linkUrl.trim() }))
-        .filter((b) => Boolean(b.imageUrl));
-      const res = await fetch('/api/banners', {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify({ banners: cleaned }),
-      });
-      const data = (await res.json().catch(() => ({}))) as {
-        ok?: boolean;
-        banners?: Array<{ imageUrl: string; linkUrl?: string }>;
-        error?: string;
-      };
-      if (!res.ok || !data.ok) {
-        setBannersNotice(data.error || (isEn ? 'Could not save banners.' : 'Hindi ma-save ang mga banner.'));
-        return;
-      }
-      const next = (data.banners ?? []).map((b) => ({
-        imageUrl: b.imageUrl || '',
-        linkUrl: b.linkUrl || '',
-      }));
-      setBanners(next);
-      try {
-        window.localStorage.setItem('civictech_homepage_banners_v1', JSON.stringify(next));
-      } catch {
-        // ignore
-      }
-      setBannersNotice(isEn ? 'Homepage banners saved.' : 'Nai-save ang mga homepage banner.');
-    } catch {
-      setBannersNotice(isEn ? 'Network error saving banners.' : 'May error sa pag-save.');
-    } finally {
-      setBannersSaving(false);
-    }
-  };
-
   const handleRoleChange = async (targetUserId: string, nextRole: string) => {
     setUpdatingUserId(targetUserId);
     setTeamNotice(null);
@@ -464,11 +390,11 @@ function ClerkProfileContent({
           : 'Mag-promote ng mga writer, editor, o admin.',
         allowed: isAdmin,
       },
-      banners: {
-        title: isEn ? 'Homepage banners' : 'Mga banner sa homepage',
+      volunteers: {
+        title: isEn ? 'Volunteer signups' : 'Mga nagboluntaryo',
         desc: isEn
-          ? 'Paste direct image URLs for the scrolling banner under the header.'
-          : 'Maglagay ng mga image URL para sa scrolling banner sa homepage.',
+          ? 'Track prospective volunteer writers and reporters, update statuses, and export contacts.'
+          : 'Subaybayan ang mga nag-apply na boluntaryong manunulat at reporter.',
         allowed: isAdmin,
       },
       newsletter: {
@@ -676,156 +602,7 @@ function ClerkProfileContent({
             </div>
           </section>
         ) : (
-          <section
-            className="profile-section"
-            style={{
-              padding: '20px 22px',
-              border: '1px solid #E5E5E5',
-              borderTop: `2px solid ${ACCENT}`,
-              background: '#fff',
-            }}
-          >
-            <form
-              onSubmit={handleSaveBanners}
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 12,
-              }}
-            >
-              {bannersLoading ? (
-                <p style={{ margin: 0, fontSize: 13, color: '#666' }}>
-                  {isEn ? 'Loading banners…' : 'Nilo-load ang mga banner…'}
-                </p>
-              ) : (
-                <>
-                  {banners.map((b, idx) => (
-                    <div
-                      key={idx}
-                      style={{
-                        display: 'flex',
-                        flexWrap: 'wrap',
-                        gap: 8,
-                        alignItems: 'center',
-                        background: '#FAFAFA',
-                        padding: 10,
-                        border: '1px solid #E5E5E5',
-                      }}
-                    >
-                      <input
-                        type="url"
-                        required
-                        value={b.imageUrl}
-                        onChange={(e) =>
-                          setBanners((prev) =>
-                            prev.map((item, i) =>
-                              i === idx ? { ...item, imageUrl: e.target.value } : item
-                            )
-                          )
-                        }
-                        placeholder="https://example.com/banner.jpg"
-                        style={{
-                          flex: '2 1 220px',
-                          minHeight: 38,
-                          padding: '0 10px',
-                          border: '1px solid #D4D4D4',
-                          fontFamily: 'inherit',
-                          fontSize: 13,
-                          boxSizing: 'border-box',
-                        }}
-                      />
-                      <input
-                        type="url"
-                        value={b.linkUrl}
-                        onChange={(e) =>
-                          setBanners((prev) =>
-                            prev.map((item, i) =>
-                              i === idx ? { ...item, linkUrl: e.target.value } : item
-                            )
-                          )
-                        }
-                        placeholder={isEn ? 'Optional click link URL' : 'Opsyonal na link URL'}
-                        style={{
-                          flex: '1.5 1 180px',
-                          minHeight: 38,
-                          padding: '0 10px',
-                          border: '1px solid #D4D4D4',
-                          fontFamily: 'inherit',
-                          fontSize: 13,
-                          boxSizing: 'border-box',
-                        }}
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setBanners((prev) => prev.filter((_, i) => i !== idx))}
-                        style={{
-                          minHeight: 38,
-                          padding: '0 12px',
-                          border: '1px solid #D4D4D4',
-                          background: '#fff',
-                          color: '#C62828',
-                          fontSize: 12,
-                          fontWeight: 600,
-                          cursor: 'pointer',
-                        }}
-                      >
-                        {isEn ? 'Remove' : 'Alisin'}
-                      </button>
-                    </div>
-                  ))}
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setBanners((prev) => [...prev, { imageUrl: '', linkUrl: '' }])
-                      }
-                      style={{
-                        minHeight: 38,
-                        padding: '0 14px',
-                        border: '1px solid #111',
-                        background: '#fff',
-                        color: '#111',
-                        fontFamily: 'inherit',
-                        fontSize: 13,
-                        fontWeight: 600,
-                        cursor: 'pointer',
-                      }}
-                    >
-                      + {isEn ? 'Add banner' : 'Magdagdag ng banner'}
-                    </button>
-                    <button
-                      type="submit"
-                      disabled={bannersSaving}
-                      style={{
-                        minHeight: 38,
-                        padding: '0 18px',
-                        border: 'none',
-                        background: ACCENT,
-                        color: '#fff',
-                        fontFamily: 'inherit',
-                        fontSize: 13,
-                        fontWeight: 600,
-                        cursor: bannersSaving ? 'wait' : 'pointer',
-                      }}
-                    >
-                      {bannersSaving
-                        ? isEn
-                          ? 'Saving…'
-                          : 'Sine-save…'
-                        : isEn
-                          ? 'Save banners'
-                          : 'I-save ang mga banner'}
-                    </button>
-                    {bannersNotice && (
-                      <span style={{ fontSize: 12, fontWeight: 600, color: ACCENT }}>
-                        {bannersNotice}
-                      </span>
-                    )}
-                  </div>
-                </>
-              )}
-            </form>
-          </section>
+          <VolunteersAdminPanel lang={lang} getToken={getToken} />
         )}
       </>
     );
@@ -1549,19 +1326,19 @@ function ClerkProfileContent({
                   fontWeight: 600,
                 }}
               >
-                {isEn ? "Homepage banners" : "Mga banner sa homepage"}
+                {isEn ? "Volunteer signups" : "Mga nagboluntaryo"}
               </h2>
               <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5, color: "#555" }}>
                 {isEn
-                  ? "Paste direct image URLs for the scrolling banner under the header."
-                  : "Maglagay ng mga image URL para sa scrolling banner sa homepage."}
+                  ? "Track prospective volunteer writers and reporters who signed up at /volunteer."
+                  : "Subaybayan ang mga nag-apply na boluntaryong manunulat at reporter."}
               </p>
             </div>
 
             <a
-              href="/profile/banners"
+              href="/profile/volunteers"
               className="btn-press"
-              onClick={navigateSection("banners")}
+              onClick={navigateSection("volunteers")}
               style={{
                 flex: "none",
                 width: 170,
@@ -1580,7 +1357,7 @@ function ClerkProfileContent({
                 boxSizing: "border-box",
               }}
             >
-              {isEn ? "Manage banners" : "Pamahalaan ang mga banner"}
+              {isEn ? "Manage volunteers" : "Pamahalaan"}
             </a>
           </div>
         </section>

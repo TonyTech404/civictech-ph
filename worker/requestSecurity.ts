@@ -38,7 +38,9 @@ export async function secureApiRequest(request: Request, env: Env, path: string)
   const ip = request.headers.get('CF-Connecting-IP') || 'local';
   await quota(env.API_RATE_LIMITER, `ip:${ip}`);
   if (['GET', 'HEAD', 'OPTIONS'].includes(request.method)) return request;
-  const publicForm = ['/api/contact', '/api/newsletter'].includes(path);
+  const publicForm =
+    ['/api/contact', '/api/newsletter'].includes(path) ||
+    (path === '/api/volunteers' && request.method === 'POST');
   const signedLink = ['/api/newsletter/unsubscribe', '/api/newsletter/confirm'].includes(path);
   let user: VerifiedClerkUser | null = null;
   if (!publicForm && !signedLink) {
@@ -60,7 +62,8 @@ export async function secureApiRequest(request: Request, env: Env, path: string)
     if (!body || typeof body !== 'object' || Array.isArray(body)) throw new RequestError('A JSON object is required.', 400);
     const strings = ['email', 'name', 'topic', 'message', 'lang', 'action', 'firstName', 'turnstileToken', 'title', 'deck',
       'content', 'category', 'kicker', 'slug', 'authorName', 'authorBio', 'photoUrl', 'status', 'eventDate', 'eventLocation', 'eventUrl',
-      'subject', 'html', 'text', 'testEmail', 'base64', 'mimeType', 'filename', 'userId', 'role', 'label', 'transferToUserId'];
+      'subject', 'html', 'text', 'testEmail', 'base64', 'mimeType', 'filename', 'userId', 'role', 'label', 'transferToUserId',
+      'location', 'background', 'availability', 'adminNotes'];
     for (const field of strings) {
       if (body[field] !== undefined && typeof body[field] !== 'string') throw new RequestError(`Invalid ${field}.`, 400);
     }

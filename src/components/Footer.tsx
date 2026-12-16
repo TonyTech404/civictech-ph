@@ -225,9 +225,9 @@ export function Footer({
             <h2 className="site-footer-heading">{t.footer.getInvolved}</h2>
             <ul>
               <li>
-                <ExternalLink href="https://about.bettergov.ph/volunteer" lang={lang}>
+                <a href="/volunteer" onClick={handleOpenInfo('volunteer')}>
                   {t.footer.volunteer}
-                </ExternalLink>
+                </a>
               </li>
               <li>
                 <ExternalLink href="https://www.facebook.com/groups/bettergovph" lang={lang}>
