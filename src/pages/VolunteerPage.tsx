@@ -59,6 +59,14 @@ export function VolunteerPage({
       );
       return;
     }
+    if (!turnstileToken) {
+      setError(
+        isEn
+          ? 'Please complete the verification check below before submitting.'
+          : 'Pakikumpleto muna ang verification check sa ibaba bago isumite.'
+      );
+      return;
+    }
 
     setSending(true);
     try {
