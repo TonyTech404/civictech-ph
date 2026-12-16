@@ -2523,10 +2523,15 @@ a:hover .ph--photo img {
 
 .volunteers-card-header {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   justify-content: space-between;
   align-items: flex-start;
   gap: 10px;
+}
+
+.volunteers-card-info {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .volunteers-card-actions {

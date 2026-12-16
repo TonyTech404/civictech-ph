@@ -298,7 +298,7 @@ export function VolunteersAdminPanel({ lang, getToken }: VolunteersAdminPanelPro
             return (
               <div key={v.id} className="volunteers-card">
                 <div className="volunteers-card-header">
-                  <div style={{ minWidth: 0 }}>
+                  <div className="volunteers-card-info">
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                       <strong style={{ fontSize: 16, color: '#111', overflowWrap: 'anywhere' }}>{v.name}</strong>
                       <span
