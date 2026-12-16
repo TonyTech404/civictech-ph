@@ -146,20 +146,20 @@ export function ContactPage({
                 </p>
                 <button
                   type="button"
-                  onClick={() => setSent(false)}
+                  onClick={onBackHome}
                   style={{
                     minHeight: 40,
                     padding: '0 18px',
-                    border: '1px solid #111',
-                    background: '#fff',
-                    color: '#111',
+                    border: 'none',
+                    background: ACCENT,
+                    color: '#fff',
                     fontFamily: 'inherit',
                     fontSize: 13,
                     fontWeight: 600,
                     cursor: 'pointer',
                   }}
                 >
-                  {isEn ? 'Send another message' : 'Magpadala ng isa pang mensahe'}
+                  {isEn ? 'Back to Home' : 'Bumalik sa Home'}
                 </button>
               </div>
             ) : (
