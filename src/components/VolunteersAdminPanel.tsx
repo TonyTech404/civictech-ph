@@ -210,17 +210,8 @@ export function VolunteersAdminPanel({ lang, getToken }: VolunteersAdminPanelPro
         background: '#fff',
       }}
     >
-      <div
-        style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          gap: 10,
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          marginBottom: 14,
-        }}
-      >
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+      <div className="volunteers-toolbar">
+        <div className="volunteers-filter-pills">
           {(['all', 'new', 'contacted', 'onboarded', 'archived'] as const).map((st) => {
             const active = statusFilter === st;
             return (
@@ -245,27 +236,21 @@ export function VolunteersAdminPanel({ lang, getToken }: VolunteersAdminPanelPro
           })}
         </div>
 
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
+        <div className="volunteers-search-row">
           <input
             type="search"
+            className="volunteers-search-input"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={isEn ? 'Search name, email, beat…' : 'Maghanap ng pangalan o email…'}
-            style={{
-              minHeight: 34,
-              padding: '0 10px',
-              border: '1px solid #D4D4D4',
-              fontFamily: 'inherit',
-              fontSize: 13,
-              minWidth: 210,
-            }}
           />
           <button
             type="button"
+            className="volunteers-export-btn"
             onClick={handleExportCsv}
             disabled={filtered.length === 0}
             style={{
-              minHeight: 34,
+              minHeight: 36,
               padding: '0 12px',
               border: '1px solid #111',
               background: '#fff',
@@ -306,29 +291,11 @@ export function VolunteersAdminPanel({ lang, getToken }: VolunteersAdminPanelPro
             const noteVal = notesDraft[v.id] ?? v.admin_notes ?? '';
             const noteChanged = noteVal !== (v.admin_notes || '');
             return (
-              <div
-                key={v.id}
-                style={{
-                  padding: '16px 18px',
-                  border: '1px solid #E5E5E5',
-                  background: '#FAFAFA',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: 10,
-                }}
-              >
-                <div
-                  style={{
-                    display: 'flex',
-                    flexWrap: 'wrap',
-                    justifyContent: 'space-between',
-                    alignItems: 'flex-start',
-                    gap: 10,
-                  }}
-                >
-                  <div>
+              <div key={v.id} className="volunteers-card">
+                <div className="volunteers-card-header">
+                  <div style={{ minWidth: 0 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                      <strong style={{ fontSize: 16, color: '#111' }}>{v.name}</strong>
+                      <strong style={{ fontSize: 16, color: '#111', overflowWrap: 'anywhere' }}>{v.name}</strong>
                       <span
                         style={{
                           padding: '2px 8px',
@@ -344,7 +311,7 @@ export function VolunteersAdminPanel({ lang, getToken }: VolunteersAdminPanelPro
                       </span>
                     </div>
                     <div style={{ marginTop: 4, fontSize: 13, color: '#444', display: 'flex', flexWrap: 'wrap', gap: '4px 12px' }}>
-                      <a href={`mailto:${v.email}`} style={{ color: ACCENT, fontWeight: 600 }}>
+                      <a href={`mailto:${v.email}`} style={{ color: ACCENT, fontWeight: 600, overflowWrap: 'anywhere' }}>
                         {v.email}
                       </a>
                       {v.location && <span>📍 {v.location}</span>}
@@ -353,7 +320,7 @@ export function VolunteersAdminPanel({ lang, getToken }: VolunteersAdminPanelPro
                     </div>
                   </div>
 
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <div className="volunteers-card-actions">
                     <select
                       aria-label={`Status for ${v.name}`}
                       value={v.status}
@@ -401,11 +368,11 @@ export function VolunteersAdminPanel({ lang, getToken }: VolunteersAdminPanelPro
                   <span style={{ fontWeight: 500, color: '#555' }}>{v.roles}</span>
                 </div>
 
-                <p style={{ margin: 0, fontSize: 14, lineHeight: 1.55, color: '#222', whiteSpace: 'pre-wrap' }}>
+                <p style={{ margin: 0, fontSize: 14, lineHeight: 1.55, color: '#222', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
                   {v.background}
                 </p>
 
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', marginTop: 4 }}>
+                <div className="volunteers-notes-row">
                   <input
                     type="text"
                     value={noteVal}
