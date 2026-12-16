@@ -208,7 +208,7 @@ function AdminUserButton({ lang }: { lang: Lang }) {
           )}
           {isAdmin && (
             <UserButton.Action
-              label={lang === 'en' ? 'Manage Banner' : 'Pamahalaan ang Banner'}
+              label={lang === 'en' ? 'Volunteer Signups' : 'Mga Nagboluntaryo'}
               labelIcon={
                 <svg
                   width="14"
@@ -221,12 +221,13 @@ function AdminUserButton({ lang }: { lang: Lang }) {
                   strokeLinejoin="round"
                   aria-hidden="true"
                 >
-                  <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
-                  <circle cx="9" cy="9" r="2" />
-                  <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                  <circle cx="9" cy="7" r="4" />
+                  <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75" />
                 </svg>
               }
-              onClick={() => navigateTo('/profile/banners')}
+              onClick={() => navigateTo('/profile/volunteers')}
             />
           )}
         </UserButton.MenuItems>
@@ -439,6 +440,27 @@ export function SiteHeader({
             }}
           >
             Newsletter
+          </a>
+
+          <a
+            href="/volunteer"
+            onClick={(e) => {
+              e.preventDefault();
+              window.history.pushState(null, '', '/volunteer');
+              window.dispatchEvent(new PopStateEvent('popstate'));
+              window.scrollTo({ top: 0 });
+            }}
+            aria-current={window.location.pathname === '/volunteer' ? 'page' : undefined}
+            style={{
+              color: window.location.pathname === '/volunteer' ? ACCENT : undefined,
+              fontWeight: window.location.pathname === '/volunteer' ? 800 : undefined,
+              borderBottom:
+                window.location.pathname === '/volunteer'
+                  ? `2px solid ${ACCENT}`
+                  : '2px solid transparent',
+            }}
+          >
+            {lang === 'en' ? 'Volunteer' : 'Magboluntaryo'}
           </a>
         </nav>
 

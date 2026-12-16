@@ -391,6 +391,27 @@ export function MobileMenu({
               >
                 {t.subscribe}
               </a>
+
+              <a
+                href="/volunteer"
+                className="btn-press"
+                onClick={handleNavigatePath('/volunteer')}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  width: '100%',
+                  minHeight: 42,
+                  border: '1px solid #D4D4D4',
+                  background: '#fff',
+                  color: '#111',
+                  fontWeight: 600,
+                  fontSize: 14,
+                  boxSizing: 'border-box',
+                }}
+              >
+                {lang === 'en' ? 'Volunteer' : 'Magboluntaryo'}
+              </a>
             </div>
 
             {/* Article categories */}
