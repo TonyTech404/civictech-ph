@@ -20,7 +20,7 @@ function loadWidget(): Promise<TurnstileApi> {
   return loading;
 }
 
-export function Turnstile({ action, onToken, resetKey = 0 }: { action: 'contact' | 'newsletter' | 'directory_submit' | 'volunteer'; onToken: (token: string) => void; resetKey?: number }) {
+export function Turnstile({ action, onToken, resetKey = 0 }: { action: 'contact' | 'newsletter' | 'directory_submit'; onToken: (token: string) => void; resetKey?: number }) {
   const container = useRef<HTMLDivElement>(null);
   const callback = useRef(onToken);
   callback.current = onToken;
