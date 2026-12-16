@@ -24,16 +24,9 @@ const writerUser = async () => ({
 });
 const anonUser = async () => null;
 
-test('POST /api/volunteers validates and stores signups; GET/PATCH/DELETE enforce admin role', async (t) => {
+test('POST /api/volunteers validates and stores signups; GET/PATCH/DELETE enforce admin role', async () => {
   const platform = await getPlatformProxy<Env>({ persist: false });
-  const env = {
-    ...platform.env,
-    TURNSTILE_SECRET_KEY: 'test-turnstile-secret',
-    SITE_URL: 'https://civictech.ph',
-  };
-  t.mock.method(globalThis, 'fetch', async () =>
-    Response.json({ success: true, hostname: 'civictech.ph', action: 'volunteer' })
-  );
+  const env = platform.env;
   try {
     // Reject invalid payload
     const badRes = await onRequestPost({
@@ -56,9 +49,8 @@ test('POST /api/volunteers validates and stores signups; GET/PATCH/DELETE enforc
           email: 'maria@example.org',
           roles: ['Reporter / Field Writer', 'Data & Budget Analyst'],
           location: 'Quezon City',
-          availability: 'Weekly contributor',
+          availability: 'Weekly Contributor',
           background: 'Covered local LGU budgets and open-data projects for 3 years.',
-          turnstileToken: 'test-token',
         }),
       }),
       env,

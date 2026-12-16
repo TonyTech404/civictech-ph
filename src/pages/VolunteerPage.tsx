@@ -1,4 +1,3 @@
-import { Turnstile } from '../components/Turnstile';
 import { useState, type FormEvent } from 'react';
 import { Footer } from '../components/Footer';
 import { SiteHeader } from '../components/SiteHeader';
@@ -36,8 +35,6 @@ export function VolunteerPage({
   onOpenInfo,
 }: VolunteerPageProps) {
   const isEn = lang === 'en';
-  const [turnstileToken, setTurnstileToken] = useState('');
-  const [verificationReset, setVerificationReset] = useState(0);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [role, setRole] = useState(VOLUNTEER_ROLES[0].id);
@@ -72,7 +69,6 @@ export function VolunteerPage({
           location,
           availability,
           background,
-          turnstileToken,
         }),
       });
       const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
@@ -95,7 +91,6 @@ export function VolunteerPage({
       );
     } finally {
       setSending(false);
-      setVerificationReset((value) => value + 1);
     }
   };
 
@@ -473,11 +468,6 @@ export function VolunteerPage({
                         ? 'Submit application'
                         : 'Isumite ang aplikasyon'}
                   </button>
-                  <Turnstile
-                    action="volunteer"
-                    onToken={setTurnstileToken}
-                    resetKey={verificationReset}
-                  />
                 </div>
               </form>
             )}

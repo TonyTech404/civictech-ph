@@ -1,6 +1,5 @@
 import { verifyClerkRequest, type VerifiedClerkUser } from '../_lib/clerkAuth';
 import { validEmail } from '../_lib/email';
-import { verifyTurnstile, type TurnstileConfig } from '../_lib/turnstile';
 
 interface D1PreparedStatement {
   bind(...values: unknown[]): D1PreparedStatement;
@@ -13,7 +12,7 @@ interface D1Database {
   prepare(query: string): D1PreparedStatement;
 }
 
-interface Env extends TurnstileConfig {
+interface Env {
   DB?: D1Database;
   CLERK_SECRET_KEY?: string;
   CLERK_ISSUER?: string;
@@ -118,7 +117,6 @@ export async function onRequestPost({ request, env }: PagesContext) {
     location?: string;
     background?: string;
     availability?: string;
-    turnstileToken?: string;
   };
   try {
     body = (await request.json()) as typeof body;
@@ -145,10 +143,6 @@ export async function onRequestPost({ request, env }: PagesContext) {
       { ok: false, error: 'Name, valid email, role interest, and background are required.' },
       400
     );
-  }
-
-  if (!(await verifyTurnstile(request, body.turnstileToken, env, 'volunteer'))) {
-    return json({ ok: false, error: 'Please complete the verification and try again.' }, 403);
   }
 
   await ensureVolunteersTable(env.DB);
