@@ -2535,14 +2535,6 @@ a:hover .ph--photo img {
   gap: 8px;
 }
 
-.volunteers-notes-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-  margin-top: 4px;
-}
-
 @media (max-width: 640px) {
   .volunteers-panel {
     padding: 16px 0 0 !important;
@@ -2607,24 +2599,5 @@ a:hover .ph--photo img {
   .volunteers-card-actions button {
     min-height: 40px !important;
     padding: 0 14px !important;
-  }
-
-  .volunteers-notes-row {
-    flex-wrap: nowrap;
-  }
-
-  .volunteers-notes-row input {
-    flex: 1 1 auto !important;
-    min-width: 0;
-    min-height: 40px !important;
-    border-radius: 0;
-  }
-
-  .volunteers-notes-row button {
-    flex: 0 0 auto;
-    width: auto;
-    padding: 0 14px !important;
-    min-height: 40px !important;
-    white-space: nowrap;
   }
 }
