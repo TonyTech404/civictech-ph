@@ -2454,4 +2454,10 @@ a:hover .ph--photo img {
     margin-top: 25px;
     min-height: 421px;
   }
+
+  .volunteer-desk-card--sent {
+    margin-top: 0;
+    min-height: 0;
+    height: 100%;
+  }
 }
