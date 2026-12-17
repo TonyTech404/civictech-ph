@@ -56,6 +56,8 @@ test('GET/PATCH/DELETE /api/inquiries enforce admin role, migrate legacy contact
           email: 'ana@example.ph',
           topic: 'Partnership',
           message: 'Interested in collaborating on budget explainers.',
+          website: '',
+          elapsedMs: 15_000,
         }),
       }),
       env: { DB: env.DB } as unknown as Parameters<typeof contactPost>[0]['env'],

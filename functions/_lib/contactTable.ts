@@ -12,6 +12,18 @@ export interface ContactD1Database {
 const ensuredDbs = new WeakSet<ContactD1Database>();
 
 /**
+ * SQLite has no ADD COLUMN IF NOT EXISTS. Right after a deploy, two requests can both see the
+ * column missing; the second ALTER then fails with "duplicate column name", which is fine.
+ */
+async function addColumnIfMissing(db: ContactD1Database, statement: string): Promise<void> {
+  try {
+    await db.prepare(statement).run();
+  } catch (error) {
+    if (!/duplicate column name/i.test(String((error as Error)?.message ?? error))) throw error;
+  }
+}
+
+/**
  * Ensures the `contact_messages` table exists and has the `status` and `updated_at`
  * columns used by the admin inquiries tracker.
  */
@@ -37,15 +49,17 @@ export async function ensureContactTable(db: ContactD1Database): Promise<void> {
   const columns = new Set((pragma.results ?? []).map((col) => col.name).filter(Boolean));
 
   if (!columns.has('status')) {
-    await db
-      .prepare("ALTER TABLE contact_messages ADD COLUMN status TEXT NOT NULL DEFAULT 'new'")
-      .run();
+    await addColumnIfMissing(
+      db,
+      "ALTER TABLE contact_messages ADD COLUMN status TEXT NOT NULL DEFAULT 'new'"
+    );
   }
 
   if (!columns.has('updated_at')) {
-    await db
-      .prepare("ALTER TABLE contact_messages ADD COLUMN updated_at TEXT NOT NULL DEFAULT ''")
-      .run();
+    await addColumnIfMissing(
+      db,
+      "ALTER TABLE contact_messages ADD COLUMN updated_at TEXT NOT NULL DEFAULT ''"
+    );
   }
 
   ensuredDbs.add(db);

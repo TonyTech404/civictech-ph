@@ -88,10 +88,12 @@ test('newsletter changes require verified ownership or a fresh single-use confir
       assert.equal((await request('/api/newsletter', { email: 'denied@example.org', turnstileToken: 'test-token' })).status, 403);
     }
     assert.equal(await status('denied@example.org'), null);
-    verification = { success: true, hostname: 'civictech.test', action: 'contact' };
-    assert.equal((await request('/api/contact', { name: 'Reader', email: 'owner@example.org', message: 'A real message', turnstileToken: 'test-token' })).status, 201);
-    verification.success = false;
-    assert.equal((await request('/api/contact', { name: 'Reader', email: 'owner@example.org', message: 'Spam', turnstileToken: 'invalid' })).status, 403);
+    // /contact has no Turnstile since PR #60; the form guard (honeypot + fill time) filters bots instead.
+    const contact = { name: 'Reader', email: 'owner@example.org', message: 'A real message', website: '', elapsedMs: 12_000 };
+    assert.equal((await request('/api/contact', contact)).status, 201);
+    assert.equal((await request('/api/contact', { ...contact, message: 'Spam', website: 'https://spam.example' })).status, 201, 'honeypot answers like success');
+    assert.equal((await request('/api/contact', { ...contact, message: 'Spam', elapsedMs: 400 })).status, 201, 'too-fast answers like success');
+    assert.equal((await request('/api/contact', { name: 'Reader', email: 'owner@example.org', message: 'Spam' })).status, 400);
     assert.equal((await env.DB.prepare('SELECT COUNT(*) AS n FROM contact_messages').first<{ n: number }>())?.n, 1);
 
   } finally { await platform.dispose(); }

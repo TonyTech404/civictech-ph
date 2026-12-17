@@ -28,34 +28,43 @@ test('POST /api/volunteers validates and stores signups; GET/PATCH/DELETE enforc
   const platform = await getPlatformProxy<Env>({ persist: false });
   const env = platform.env;
   try {
+    const post = (body: Record<string, unknown>) =>
+      onRequestPost({
+        request: new Request('https://civictech.ph/api/volunteers', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        }),
+        env,
+      });
+    const human = { website: '', elapsedMs: 45_000 };
+    const signup = {
+      name: 'Maria Santos',
+      email: 'maria@example.org',
+      roles: ['Reporter / Field Writer', 'Data & Budget Analyst'],
+      location: 'Quezon City',
+      availability: 'Weekly Contributor',
+      background: 'Covered local LGU budgets and open-data projects for 3 years.',
+      ...human,
+    };
+
     // Reject invalid payload
-    const badRes = await onRequestPost({
-      request: new Request('https://civictech.ph/api/volunteers', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: 'Test', email: 'not-an-email', roles: [], background: '' }),
-      }),
-      env,
-    });
+    const badRes = await post({ name: 'Test', email: 'not-an-email', roles: [], background: '', ...human });
     assert.equal(badRes.status, 400);
 
+    // A page loaded before the form guard (no fill time) is asked to reload
+    const { elapsedMs: _omit, ...staleSignup } = signup;
+    assert.equal((await post(staleSignup)).status, 400);
+
+    // Bots are answered like a success but nothing is stored
+    assert.equal((await post({ ...signup, email: 'bot1@example.org', website: 'https://spam.example' })).status, 201);
+    assert.equal((await post({ ...signup, email: 'bot2@example.org', elapsedMs: 800 })).status, 201);
+
     // Public signup succeeds
-    const postRes = await onRequestPost({
-      request: new Request('https://civictech.ph/api/volunteers', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: 'Maria Santos',
-          email: 'maria@example.org',
-          roles: ['Reporter / Field Writer', 'Data & Budget Analyst'],
-          location: 'Quezon City',
-          availability: 'Weekly Contributor',
-          background: 'Covered local LGU budgets and open-data projects for 3 years.',
-        }),
-      }),
-      env,
-    });
-    assert.equal(postRes.status, 201);
+    assert.equal((await post(signup)).status, 201);
+
+    // A repeat from the same email within a day is answered like a success but not stored again
+    assert.equal((await post({ ...signup, background: 'Second copy.' })).status, 201);
 
     // Non-admin / anonymous rejected
     const anonGet = await handleVolunteersGet(

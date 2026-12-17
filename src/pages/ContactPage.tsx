@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Footer } from '../components/Footer';
+import { FormHoneypot, useFormGuard } from '../components/FormHoneypot';
 import { SiteHeader } from '../components/SiteHeader';
 import type { CategorySlug } from '../data/articles';
 import type { Lang } from '../data/i18n';
@@ -34,6 +35,7 @@ export function ContactPage({
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { website, setWebsite, guardFields } = useFormGuard();
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -43,7 +45,7 @@ export function ContactPage({
       const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, email, topic, message }),
+        body: JSON.stringify({ name, email, topic, message, ...guardFields() }),
       });
       const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
       if (!res.ok || !data.ok) {
@@ -164,6 +166,7 @@ export function ContactPage({
               </div>
             ) : (
               <form onSubmit={handleSubmit} style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 16 }}>
+                <FormHoneypot id="contact-website" value={website} onChange={setWebsite} />
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 240px), 1fr))', gap: 16 }}>
                   <div>
                     <label htmlFor="contact-name" style={{ display: 'block', fontSize: 13, fontWeight: 600, marginBottom: 6 }}>

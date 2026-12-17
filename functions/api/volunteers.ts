@@ -1,5 +1,6 @@
 import { verifyClerkRequest, type VerifiedClerkUser } from '../_lib/clerkAuth';
 import { validEmail } from '../_lib/email';
+import { checkFormGuard, withinDailyNotifyLimit } from '../_lib/formGuard';
 
 interface D1PreparedStatement {
   bind(...values: unknown[]): D1PreparedStatement;
@@ -76,6 +77,12 @@ async function ensureVolunteersTable(db: D1Database) {
       )`
     )
     .run();
+  await db
+    .prepare(
+      `CREATE INDEX IF NOT EXISTS idx_volunteer_applications_email_created
+        ON volunteer_applications (email, created_at)`
+    )
+    .run();
   ensuredVolunteersTable = true;
 }
 
@@ -117,6 +124,8 @@ export async function onRequestPost({ request, env }: PagesContext) {
     location?: string;
     background?: string;
     availability?: string;
+    website?: unknown;
+    elapsedMs?: unknown;
   };
   try {
     body = (await request.json()) as typeof body;
@@ -126,6 +135,13 @@ export async function onRequestPost({ request, env }: PagesContext) {
 
   if (!body || typeof body !== 'object' || Array.isArray(body)) {
     return json({ ok: false, error: 'Invalid body.' }, 400);
+  }
+
+  const guard = checkFormGuard(body);
+  // Answer bots as if the signup was saved, so they get no signal to adapt to.
+  if (guard === 'bot') return json({ ok: true }, 201);
+  if (guard === 'stale') {
+    return json({ ok: false, error: 'Please reload the page and submit the form again.' }, 400);
   }
 
   const name = collapseLine(body.name, 120);
@@ -146,6 +162,17 @@ export async function onRequestPost({ request, env }: PagesContext) {
   }
 
   await ensureVolunteersTable(env.DB);
+
+  // One application per email per day is enough; repeats are answered as saved but not stored.
+  const recent = await env.DB.prepare(
+    `SELECT id FROM volunteer_applications
+     WHERE email = ? AND created_at >= datetime('now', '-1 day')
+     LIMIT 1`
+  )
+    .bind(email)
+    .first<{ id: number }>();
+  if (recent) return json({ ok: true }, 201);
+
   await env.DB.prepare(
     `INSERT INTO volunteer_applications (name, email, roles, location, background, availability)
      VALUES (?, ?, ?, ?, ?, ?)`
@@ -153,7 +180,11 @@ export async function onRequestPost({ request, env }: PagesContext) {
     .bind(name, email, roles, location, background, availability)
     .run();
 
-  if (env.RESEND_API_KEY && env.CONTACT_TO_EMAIL) {
+  if (
+    env.RESEND_API_KEY &&
+    env.CONTACT_TO_EMAIL &&
+    (await withinDailyNotifyLimit(env.DB, 'volunteer_applications'))
+  ) {
     const fromEmail = env.RESEND_FROM_EMAIL || 'CivicTech Journal <onboarding@resend.dev>';
     try {
       await fetch('https://api.resend.com/emails', {

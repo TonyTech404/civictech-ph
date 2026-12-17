@@ -1,5 +1,6 @@
 import { ensureContactTable, type ContactD1Database } from '../_lib/contactTable';
 import { validEmail } from '../_lib/email';
+import { checkFormGuard, withinDailyNotifyLimit } from '../_lib/formGuard';
 
 interface Env {
   DB?: ContactD1Database;
@@ -26,15 +27,30 @@ export async function onRequestPost({ request, env }: PagesContext) {
     return json({ ok: false, error: 'D1 database binding (DB) is not configured.' }, 503);
   }
 
-  let body: { name?: string; email?: string; topic?: string; message?: string };
+  let body: {
+    name?: string;
+    email?: string;
+    topic?: string;
+    message?: string;
+    website?: unknown;
+    elapsedMs?: unknown;
+  };
   try {
     body = (await request.json()) as typeof body;
   } catch {
     return json({ ok: false, error: 'Invalid JSON body.' }, 400);
   }
 
-  // Single-line fields feed the email subject, so collapse any line breaks.
   if (!body || typeof body !== 'object') return json({ ok: false, error: 'Invalid body.' }, 400);
+
+  const guard = checkFormGuard(body);
+  // Answer bots as if the message was saved, so they get no signal to adapt to.
+  if (guard === 'bot') return json({ ok: true }, 201);
+  if (guard === 'stale') {
+    return json({ ok: false, error: 'Please reload the page and send your message again.' }, 400);
+  }
+
+  // Single-line fields feed the email subject, so collapse any line breaks.
   const name = (body.name || '').replace(/[\r\n]+/g, ' ').trim().slice(0, 120);
   const email = (body.email || '').trim().toLowerCase();
   const topic = (body.topic || 'General Inquiry').replace(/[\r\n]+/g, ' ').trim().slice(0, 80);
@@ -52,7 +68,11 @@ export async function onRequestPost({ request, env }: PagesContext) {
     .bind(name, email, topic, message)
     .run();
 
-  if (env.RESEND_API_KEY && env.CONTACT_TO_EMAIL) {
+  if (
+    env.RESEND_API_KEY &&
+    env.CONTACT_TO_EMAIL &&
+    (await withinDailyNotifyLimit(env.DB, 'contact_messages'))
+  ) {
     const fromEmail = env.RESEND_FROM_EMAIL || 'CivicTech Journal <onboarding@resend.dev>';
     try {
       await fetch('https://api.resend.com/emails', {
