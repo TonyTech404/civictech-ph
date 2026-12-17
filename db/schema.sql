@@ -71,8 +71,30 @@ CREATE TABLE IF NOT EXISTS contact_messages (
   email TEXT NOT NULL,
   topic TEXT NOT NULL,
   message TEXT NOT NULL,
-  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  status TEXT NOT NULL DEFAULT 'new',
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT ''
 );
+
+CREATE INDEX IF NOT EXISTS idx_contact_messages_created
+  ON contact_messages (created_at);
+
+CREATE TABLE IF NOT EXISTS volunteer_applications (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  email TEXT NOT NULL,
+  roles TEXT NOT NULL,
+  location TEXT NOT NULL DEFAULT '',
+  background TEXT NOT NULL,
+  availability TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'new',
+  admin_notes TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_volunteer_applications_email_created
+  ON volunteer_applications (email, created_at);
 CREATE TABLE newsletter_confirmations (
   email TEXT PRIMARY KEY,
   token_hash TEXT NOT NULL UNIQUE,

@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Footer } from '../components/Footer';
+import { FormHoneypot, useFormGuard } from '../components/FormHoneypot';
 import { SiteHeader } from '../components/SiteHeader';
 import type { CategorySlug } from '../data/articles';
 import type { Lang } from '../data/i18n';
@@ -44,6 +45,7 @@ export function VolunteerPage({
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { website, setWebsite, guardFields } = useFormGuard();
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -69,6 +71,7 @@ export function VolunteerPage({
           location,
           availability,
           background,
+          ...guardFields(),
         }),
       });
       const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
@@ -260,6 +263,7 @@ export function VolunteerPage({
                 onSubmit={handleSubmit}
                 style={{ display: 'flex', flexDirection: 'column', gap: 18 }}
               >
+                <FormHoneypot id="volunteer-website" value={website} onChange={setWebsite} />
                 <div
                   style={{
                     display: 'grid',

@@ -68,7 +68,8 @@ test('Worker routes use real local D1 and R2 bindings', async (t) => {
     const data = await list.json() as { articles: { slug: string; event_date: string }[] };
     assert.equal(data.articles[0].slug, slug);
     assert.equal(data.articles[0].event_date, '2026-12-05');
-    assert.equal((await request('/api/contact', 'POST', { name: 'Test', email: 'test@example.org', message: 'D1 test' })).status, 403);
+    // Without the form guard's fill time, the submission is refused and nothing is stored.
+    assert.equal((await request('/api/contact', 'POST', { name: 'Test', email: 'test@example.org', message: 'D1 test' })).status, 400);
     assert.equal((await env.DB.prepare('SELECT COUNT(*) AS n FROM contact_messages').first<{ n: number }>())?.n, 0);
     assert.equal((await request('/api/newsletter', 'POST', { email: 'test@example.org', lang: 'en' })).status, 403);
     assert.equal((await env.DB.prepare('SELECT COUNT(*) AS n FROM newsletter_subscribers').first<{ n: number }>())?.n, 0);
